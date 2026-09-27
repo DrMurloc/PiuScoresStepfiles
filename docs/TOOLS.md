@@ -955,6 +955,69 @@ by eye - never label a frame you have not looked at - and carries on numbering f
 atlas already holds. A frame is skipped unless it splits into exactly as many glyphs as its
 value has digits, which is what a note scrolling past the digits usually prevents.
 
+**`counter_bench.py freeze | crop | jobs | score | verify | labels | register | grade | gate | throughput | audit | harvest | packets | answers | replay | manifest-baseline | probe-font | record`**
+The counter reader's benchmark (loop bucket 3): how well a set of digit templates reads the
+counter, graded against labels the reader never produced. It writes only under
+`work/counter-bench/`, `work/blind/counter-1/` and `work/blind-keys/counter-1/`; the committed record
+is `sources/counter-bench-<date>.json` (`record`). It never writes a scan, a ledger or a stepfile,
+and every grading phase asserts the three certification ledgers still hash as at the freeze.
+- **`freeze`** fixes, once, what every grade is judged against: the scan manifest (each plain
+  Phoenix 1 scan in `work/combo`, its sha256 and provenance: `ok`, `pre-atlas` (older than the
+  atlas's last change, 3610e97), `cell_reader`, `footage-corrupt`, `broken`), the population from
+  `sources/corpus-grade.json` - every **full combo** (no BAD, no MISS: the counter rests at P+G) is
+  a *finals* play, and every **clean** play (maxcombo = judged) of a PROTECTED exact chart with no
+  flag and no OFF trace audit is a *bench* chart - and the split (tune / validate / sealed, 2:1:1;
+  a video and its song family one group; stratified by channel; salted; every chart named in docs/
+  or tools/ tune-only). A freeze is never rewritten.
+- **`crop <vid> <band> [--stride N] [--tail S]`** decodes a band once, exactly as `combo_reader.scan`
+  does (from 0, every frame, the same timestamps), and keeps what `read_frame` hands the classifier:
+  label found, row height, each digit box's normalized glyph and width, and per glyph its connected
+  components, the rail columns through it (a column of the digit window saturated top to bottom) and
+  how far its component runs below it. That depends on the label templates and the segmentation,
+  never on the digit templates. `--stride 2` crops every other frame (every frame is still
+  decoded, so a kept frame is the one a sequential read returns); `--tail S` only the last S
+  seconds. Keyed by code stamp and parameters (`cachekey`). `jobs crops` writes the supervisor jobs:
+  the bench bands at stride 2 (tune, then validate, then sealed), the two tick ships' bands whole,
+  every other full combo's last 40 s.
+- **`score`** matches every unique crop glyph against every template in the pool
+  (`work/counter-bench/pool/`, by content: the atlas's glyphs, pruned ones kept, harvested
+  candidates). A revision is a list of pool templates, and `Reads` reproduces `read_frame`'s value
+  and confidence from the crops and the score columns; **`verify`** checks every manifest scan with
+  crops row for row (10 of 10 identical on 2026-09-27, whole and stride-2 crops).
+- **`labels`** freezes, per bench chart, the clock (the census alignment, else
+  `trace_audit.measure_clock` from the shared caches; `--decode` lets it decode), the display lag
+  (`tick_repair.measure_lag` on revision 0's reads: step timing, not digits) and each frame's
+  label, F(cut) at a quiet instant only (100 ms from every judged event, outside every hold region
+  and 80 ms around it, before the last event, F >= 4).
+- **`register`** records a revision (its templates in `classify` order, at most 8 a digit) before
+  anything grades it. **`grade --rev N --split S`**, per floor 0.50-0.85: labelled frames,
+  confident and wrong reads, disagreement per label, 9-as-5, 9-as-8, value and digit +-1
+  confusions, per-digit glyph recall and precision (glyphs aligned to F(cut)'s digits by box count,
+  not by the templates), per-template wins; the bench charts' whole traces' confident reads off the
+  longest non-decreasing chain; every full combo's final against P+G. A look at `validate` or
+  `sealed` is logged before and after in `work/counter-bench/heldout-ledger.jsonl` (hash-chained,
+  capped at 24 and 6). **`gate`** is the revision gate: off-chain reads and disagreement fall at
+  every floor, value/digit +-1 and 9->8 confusions do not rise at any floor, no digit's recall or
+  precision regresses; **`throughput`** times `read_frame` itself on the same 600 frames (the gate
+  allows a 15% drop).
+- **`audit --rev N`** per template: wins and precision at 0.6 and 0.7, which true digits it takes,
+  its connected components, and what removing it would do (the runner-up takes its wins).
+  **`harvest`** picks candidate glyphs from TUNE labels only (one component, no rail column, nothing
+  fused below), greedily by the reads they would fix on tune, each pooled with its provenance.
+  **`packets`** writes blind packets (one glyph per item, opaque names, the same question, no
+  expected value; seeded with known-answer glyphs - rest frames of bench charts, whose digits are
+  the certified total's, or `--seed-source p2atlas`, the Phoenix 2 atlas's eye-read glyphs); the key
+  goes to `work/blind-keys/counter-1/`, never into a packet. **`answers`** scores two readers: a
+  missed seed voids that reader's packet; disagreement is `unsure`.
+- **`replay --rev N`** re-runs `tick_repair.survey_chart` on each tick ship's pre-ship file (Love is
+  a Danger Zone S11, 8ee5b6b; YOU AND I D20, 85c1edd) with that revision's reads, under a write guard
+  allowing only `work/counter-bench/`, with `git status simfiles/` checked empty before and after:
+  RE-DERIVES when it ships the block the commit wrote.
+- **`manifest-baseline`** is revision 0 as the manifest's own scans record it (no crops needed).
+  **`jobs backfill|official`** writes jobs that scan every certified (or official) band with an
+  atlas into files keyed by its digest; **`probe-font`** records which font an official upload's
+  band reads in (both atlases on 24 frames), which `jobs official` follows.
+
 **`combo_check.py <combo.jsonl> <notes.json> [<notes.json> ...] [--pass <sprite pass .pkl>] [--span 0] [--list]`**
 Checks an extraction against the combo counter on autoplay footage, one quiet stretch at a time.
 Between two instants where the counter reads the same value, the rows the extraction found (a

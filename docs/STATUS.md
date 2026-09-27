@@ -610,6 +610,65 @@ AiNqD7lZjiM (Beat of The War S21, 66 decode errors and a stop at 15 s). The owne
 now enforced in every worklist that can ship: Slam D24, which sat in the extraction loop's
 worklist as a PARK, is skipped with its reason.
 
+## The combo-counter bench (2026-09-27)
+
+Bucket 3 of the loop plan, iteration 0 (a template audit, not a harvest), on the local branch
+`loops/counter-1`. No stepfile and no atlas glyph changed in this pass; the snapshot is exactly
+as far behind as it was.
+
+**The instrument.** `tools/counter_bench.py` (TOOLS.md, "Reading footage") grades a set of digit
+templates against labels the reader never produced: a PROTECTED exact file's running count F(cut)
+at quiet instants on clean plays, under the clock and display lag frozen at `labels`, plus every
+full combo's final against its certified P+G. A band is decoded once into a glyph crop cache that
+depends on the label templates and the segmentation code only, so any revision is read offline;
+the crops reproduce the scans row for row (10 of 10 manifest scans checked, whole and every-other-
+frame crops).
+
+**The freeze** (`sources/counter-bench-2026-09-27.json`; split sha `b41fc0ab725986ce`). Scan
+manifest: 554 plain Phoenix 1 scans - 496 ok, 52 pre-atlas (older than 3610e97), 3 footage-corrupt
+(0T1_HBRTVLc L/R, 1rcd4MaRTDg C), 3 cell_reader. `fsck --only combo` found no truncated scan (the
+research's four: the one truncated scan was rescanned at the rails integration, the other three are
+corrupt footage), so nothing was rescanned. Population: 308 full combos (finals: tune 193, validate
+55, sealed 60); 126 bench charts (clean, PROTECTED, unflagged: tune 74, validate 27, sealed 25); 50
+charts named in docs or code are tune-only. Edit-derived PROVISIONAL charts are left out of the
+bench because their ticks may have been priced by this very counter.
+
+**Revision 0 on the manifest's own scans** (the atlas as committed, 23 digit templates; 493 scans
+of certified bands, 3,989,367 frames):
+
+| floor | confident reads | above maxcombo | below 4 | full combos: off-chain | finals = P+G, no 9 in P+G | with a 9 |
+|---|---|---|---|---|---|---|
+| 0.60 | 29.1% of frames | 3.12% | 1.03% | 21.77% of 391,341 | 108 of 126 | **0 of 26** |
+| 0.70 | 25.9% | 2.23% | 1.05% | 14.03% of 347,276 | 108 of 126 | **0 of 26** |
+
+"Above maxcombo" is the research's "wrong confident reads" (3.41% / 2.54% on its 534 scans). The
+off-chain share on full combos is far higher because every value holding a 9 in any position is
+read lower (9 as 5): about 27% of three-digit values. On the first two bench charts graded (BSPower
+Explosion S16, Overblow D19), d5_imag1 - a 15-pixel-wide sliver - won 141 of 141 true-9 glyphs at
+0.7 with precision 0; removing it would turn 140 of them into abstentions, not right reads, so the
+atlas needs a real 9 as well as the prune.
+
+**Two findings that changed the instrument.** The counter at rest after the last event shows its
+final for only about half a second before it fades, so the rest frames hold few digit frames (the
+finals are read from the counter's last 3 visible seconds instead). And a first "rail pixel"
+feature (saturated bright pixels around a glyph) fired on every glyph - the digits' own colored
+edge - so a rail is now a column of the digit window saturated from top to bottom; the 13 crops built
+with the old feature were set aside (`work/counter-1-scratch/superseded/`) and are being rebuilt.
+
+**The template audit's blind packet** (`work/blind/counter-1/t0/`, one packet of 32 items: the 23
+templates and 9 seeds from the Phoenix 2 atlas's eye-read glyphs). Machine shape facts, pending the
+readers: d5_imag1 is 15 px wide (a digit is about 39); d2_imag0 (2 components), d6_imag1 (4), d9_1
+(3: 561, 23 and 8 px) and d9_imag2 (2, 57 px wide) are not single components; d0_imag0 is 60 px
+wide; d7_imag2 is 22 px wide with a third of a digit's ink.
+
+**Compute.** The pool was held by other buckets (lanes-1 five of six slots for hours), and a crop
+ran at 20-60 fps there against 172 fps on a quiet machine, so the bench crops read every other
+frame and a non-bench full combo only its last 40 s. The crop run is `counter-1-crops7` (307 jobs:
+126 bench bands at stride 2, tune first; the two tick ships' bands whole; 179 tails). Runs
+`counter-1-crops`/`-crops2` launched nothing (a jobs file naming `cwd: "{root}"`, which supervise
+does not substitute: 248 LAUNCH_ERROR each) and `-crops3` to `-crops6` were stopped to reorder,
+add the stride and fix the rail feature.
+
 ## Beyond the census (sized 2026-09-06, listed in full 2026-09-08)
 
 The census was the *blatantly* wrong 121 — its cut was narrow on purpose: taps above the
