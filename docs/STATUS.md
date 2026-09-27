@@ -620,28 +620,62 @@ as far behind as it was.
 templates against labels the reader never produced: a PROTECTED exact file's running count F(cut)
 at quiet instants on clean plays, under the clock and display lag frozen at `labels`, plus every
 full combo's final against its certified P+G. A band is decoded once into a glyph crop cache that
-depends on the label templates and the segmentation code only, so any revision is read offline;
-the crops reproduce the scans row for row (10 of 10 manifest scans checked, whole and every-other-
-frame crops).
+depends on the label templates and the segmentation code only, so any revision is read offline.
+Whether the crops reproduce the scans row for row is checked by `verify`, per crop code: 10 of 10
+manifest scans were identical under the first crop code (`2755e3a29281daf4`, whole and every-other-
+frame crops), but that code was superseded by the rail-feature change below, and under the current
+one (`5497f5005cbe1980`) only 1 of 1 has been checked so far (YOco1E3RoNw C, the one band cropped
+since; 0 rows differ). `grade`, `audit` and `harvest` now refuse to run until `verify` has passed at
+least 10 manifest scans under the crop code in use, so this cannot go stale again.
 
-**The freeze** (`sources/counter-bench-2026-09-27.json`; split sha `b41fc0ab725986ce`). Scan
-manifest: 554 plain Phoenix 1 scans - 496 ok, 52 pre-atlas (older than 3610e97), 3 footage-corrupt
-(0T1_HBRTVLc L/R, 1rcd4MaRTDg C), 3 cell_reader. `fsck --only combo` found no truncated scan (the
-research's four: the one truncated scan was rescanned at the rails integration, the other three are
-corrupt footage), so nothing was rescanned. Population: 308 full combos (finals: tune 193, validate
-55, sealed 60); 126 bench charts (clean, PROTECTED, unflagged: tune 74, validate 27, sealed 25); 50
-charts named in docs or code are tune-only. Edit-derived PROVISIONAL charts are left out of the
-bench because their ticks may have been priced by this very counter.
+**The freeze** (`sources/counter-bench-2026-09-27.json`; split sha `00113ee320189893`, population
+sha `80572ad1807d3174`). Scan manifest: 554 plain Phoenix 1 scans - 496 ok, 52 pre-atlas (older
+than 3610e97), 3 footage-corrupt (0T1_HBRTVLc L/R, 1rcd4MaRTDg C), 3 cell_reader. `fsck --only
+combo` found no truncated scan (the research's four: the one truncated scan was rescanned at the
+rails integration, the other three are corrupt footage), so nothing was rescanned. Population: 302
+full combos on 302 bands (finals: tune 188, validate 57, sealed 57); 126 bench charts (clean,
+PROTECTED, unflagged: tune 77, validate 28, sealed 21); tune-only are the 48 finals charts named in
+docs or code and 8 more on a band a tune look has read. The 39 flagged charts (34 oracle conflict,
+3 quarantine, 2 owner revisit) are in no population. Edit-derived PROVISIONAL charts are left out
+of the bench because their ticks may have been priced by this very counter. Channel stratification
+does almost nothing here: 299 of the 302 finals are NEVSISTER's and the other 3 are of unknown
+channel.
 
-**Revision 0 on the manifest's own scans** (the atlas as committed, 23 digit templates; 493 scans
-of certified bands, 3,989,367 frames):
+**The freeze was drawn four times, all before any held-out look or bench-label grade**
+(`work/counter-bench/freeze-history.jsonl`, carried in the committed record; the superseded
+freezes are in `work/counter-bench/superseded/<n>/`). (1) At 14:50 the finals were the clean plays
+(249); they were widened to every full combo, 308, because a GOOD neither breaks nor increments the
+counter - the split moved for 131 of the 249. (2) At 15:02 PROVISIONAL charts were taken out of
+the bench (143 to 126; the split did not move). Neither was said here before; both freezes were
+moved aside by hand, although the tool claimed a freeze is never rewritten. (3) The verification of
+this bucket found the 15:09 freeze let flagged charts into the finals: `freeze` decided a full
+combo's finals membership before it looked at flags, so 2 quarantined charts (Houseplan S17,
+Wedding Crashers S10) and 4 oracle-conflict charts (My Way S4, My Way S8, Solitary S6, Final
+Audition 3 S5) sat among the 308, and My Way S8 shares its band with My Way S15 (the census says
+the screen is S15's), so that play counted twice (308 plays on 307 bands). That broke "quarantine:
+never benchmark" and the rule that ORACLE_CONFLICT is applied before any population is drawn. A
+flagged chart now leaves before anything is drawn - bench, finals and split - and a band that more
+than one unflagged chart claims leaves too (none does now), with both rules asserted. The re-draw
+(`freeze --supersede`, its reason recorded) moved 156 of the 302 remaining plays to another split:
+the draw deals groups round-robin in hash order, so one group leaving shifts every later group's
+place. No play whose reads anyone had seen left tune. Every band a tune look reads is now logged
+(`tune-looks.jsonl`) and tune-only at any re-draw; the 12 bands that had crops before that log
+existed (the development test grades and the first rev0 tune audit could read nothing else) were
+entered by hand, which pinned 8 plays, one of them from sealed. The first rev0 tune audit and the
+manifest baseline moved with the old freeze. `freeze` now refuses to replace a freeze without
+`--supersede REASON`, and refuses outright once the held-out ledger holds a row.
+
+**Revision 0 on the manifest's own scans** (the atlas as committed, 23 digit templates; 485 scans
+of certified bands of unflagged charts, 3,925,650 frames; re-run on the re-drawn population):
 
 | floor | confident reads | above maxcombo | below 4 | full combos: off-chain | finals = P+G, no 9 in P+G | with a 9 |
 |---|---|---|---|---|---|---|
-| 0.60 | 29.1% of frames | 3.12% | 1.03% | 21.77% of 391,341 | 108 of 126 | **0 of 26** |
-| 0.70 | 25.9% | 2.23% | 1.05% | 14.03% of 347,276 | 108 of 126 | **0 of 26** |
+| 0.60 | 29.1% of frames | 3.15% | 1.04% | 21.76% of 385,476 | 107 of 125 | **0 of 25** |
+| 0.70 | 25.9% | 2.26% | 1.05% | 14.04% of 342,140 | 107 of 125 | **0 of 25** |
 
-"Above maxcombo" is the research's "wrong confident reads" (3.41% / 2.54% on its 534 scans). The
+(On the first freeze's population, with the flagged charts in: 493 scans, 3.12% / 2.23% above
+maxcombo, finals 108 of 126 and 0 of 26.) "Above maxcombo" is the research's "wrong confident
+reads" (3.41% / 2.54% on its 534 scans). The
 off-chain share on full combos is far higher because every value holding a 9 in any position is
 read lower (9 as 5): about 27% of three-digit values. On the first two bench charts graded (BSPower
 Explosion S16, Overblow D19), d5_imag1 - a 15-pixel-wide sliver - won 141 of 141 true-9 glyphs at
@@ -652,7 +686,7 @@ atlas needs a real 9 as well as the prune.
 final for only about half a second before it fades, so the rest frames hold few digit frames (the
 finals are read from the counter's last 3 visible seconds instead). And a first "rail pixel"
 feature (saturated bright pixels around a glyph) fired on every glyph - the digits' own colored
-edge - so a rail is now a column of the digit window saturated from top to bottom; the 13 crops built
+edge - so a rail is now a column of the digit window saturated from top to bottom; the 12 crops built
 with the old feature were set aside (`work/counter-1-scratch/superseded/`) and are being rebuilt.
 
 **The template audit's blind packet** (`work/blind/counter-1/t0/`, one packet of 32 items: the 23
@@ -671,6 +705,19 @@ the eye-read side of "no full-combo chain holds a value ending in 9". Three prun
 for grading (`work/counter-bench/revisions/`): rev1a drops d5_imag1 (22 templates); rev1b drops
 the plan's five (18); rev1c drops all eight X readings (15, and no 9 at all). None has been graded
 yet: every grade reads the crop cache, which was waiting for a decode slot.
+
+**What the t0 seeds could not catch.** All 9 seeds were clean Phoenix 2 atlas digits, in another
+font and size, and none had the answer X. They show that a reader can read a clean digit; they
+cannot catch a reader who calls a Phoenix 1 fragment a digit, or calls every fragment X, which is
+the very call t0 asked for. And no transcript audit was recorded: the two answer files are
+byte-identical (35ba05a5..., written in the same second), which total agreement in one format
+explains, but nothing kept shows which. `answers` now writes that audit beside the readings
+(`<batch>.audit.json`: each answer file's and transcript's sha256, each reader's digit and X seeds
+right, and a note when the answer files are identical); for t0 it records the identical files and
+no transcript. The next packets (the 9 harvest) take their seeds from rest frames of tune bench
+charts (Phoenix 1, never a held-out chart) and 2 of every 8 are known-X items made from further
+digit seeds: two whole digits side by side, or the left half of a 3 or an 8. The two readers'
+transcripts are to be kept and audited with the answers.
 
 **Compute.** The pool was held by other buckets (lanes-1 five of six slots for hours), and a crop
 ran at 20-60 fps there against 172 fps on a quiet machine, so the bench crops read every other
@@ -691,6 +738,12 @@ flight while its job runs, so it takes its own slot straight back. It was stoppe
 bench band, the 125 remaining bench bands are about 6 slot-hours; the 179 tails (40 s of footage
 each) and the two whole tick-ship bands are not measured yet. It waits first for any slot, and while
 the owner plays the pool is capped at 2 (at 17:36 it held 6, four of them frozen).
+
+`counter-1-crops8` never got a slot, and after the re-draw its order was the old split's (the 76 tune
+bench bands still to crop spread over its first 125 jobs) and 5 of its tails were flagged charts' finals. It
+was stopped at 0 of 306 and replaced by `counter-1-crops9` from the re-drawn freeze (`jobs crops`:
+301 jobs, the 76 tune bench bands not yet cropped first, then validate and sealed, the two tick
+ships whole, the tails), one lane.
 
 ## Beyond the census (sized 2026-09-06, listed in full 2026-09-08)
 

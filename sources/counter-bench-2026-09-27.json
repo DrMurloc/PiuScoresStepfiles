@@ -1,14 +1,14 @@
 {
  "counts": {
   "bench": {
-   "sealed": 25,
-   "tune": 74,
-   "validate": 27
+   "sealed": 21,
+   "tune": 77,
+   "validate": 28
   },
   "finals": {
-   "sealed": 60,
-   "tune": 193,
-   "validate": 55
+   "sealed": 57,
+   "tune": 188,
+   "validate": 57
   },
   "scans": {
    "cell_reader": 3,
@@ -18,6 +18,359 @@
   }
  },
  "date": "2026-09-27",
+ "excluded_flagged": [
+  {
+   "band": "C",
+   "chart": "Adrenaline Blaster D23",
+   "flags": [
+    "oracle_conflict"
+   ],
+   "full_combo": false,
+   "vid": "HkiXTOxUM04"
+  },
+  {
+   "band": "C",
+   "chart": "Avalanche D19",
+   "flags": [
+    "oracle_conflict"
+   ],
+   "full_combo": false,
+   "vid": "BJDhXGnI9s8"
+  },
+  {
+   "band": "C",
+   "chart": "Avalanche D20",
+   "flags": [
+    "oracle_conflict"
+   ],
+   "full_combo": false,
+   "vid": "BJDhXGnI9s8"
+  },
+  {
+   "band": "R",
+   "chart": "Beat of The War S9",
+   "flags": [
+    "oracle_conflict"
+   ],
+   "full_combo": false,
+   "vid": "XNMIAm04k_c"
+  },
+  {
+   "band": "C",
+   "chart": "Cosmical Rhythm D19",
+   "flags": [
+    "oracle_conflict"
+   ],
+   "full_combo": false,
+   "vid": "tI69CsosBgo"
+  },
+  {
+   "band": "C",
+   "chart": "D D19",
+   "flags": [
+    "oracle_conflict"
+   ],
+   "full_combo": false,
+   "vid": "-UdlH4AGPQQ"
+  },
+  {
+   "band": "C",
+   "chart": "D D20",
+   "flags": [
+    "oracle_conflict"
+   ],
+   "full_combo": false,
+   "vid": "-UdlH4AGPQQ"
+  },
+  {
+   "band": "C",
+   "chart": "Destination - SHORT CUT - D21",
+   "flags": [
+    "owner_revisit"
+   ],
+   "full_combo": false,
+   "vid": "9tONP0GeecU"
+  },
+  {
+   "band": "C",
+   "chart": "Dignity D20",
+   "flags": [
+    "oracle_conflict"
+   ],
+   "full_combo": false,
+   "vid": "QRhXZdPcsVo"
+  },
+  {
+   "band": "C",
+   "chart": "Dignity D24",
+   "flags": [
+    "oracle_conflict"
+   ],
+   "full_combo": false,
+   "vid": "QRhXZdPcsVo"
+  },
+  {
+   "band": "C",
+   "chart": "Dignity S15",
+   "flags": [
+    "oracle_conflict"
+   ],
+   "full_combo": false,
+   "vid": "_k_p2osf8x0"
+  },
+  {
+   "band": "C",
+   "chart": "Dignity S21",
+   "flags": [
+    "oracle_conflict"
+   ],
+   "full_combo": false,
+   "vid": "_k_p2osf8x0"
+  },
+  {
+   "band": "R",
+   "chart": "Faster Z S19",
+   "flags": [
+    "oracle_conflict"
+   ],
+   "full_combo": false,
+   "vid": "o6ebPI0HDBw"
+  },
+  {
+   "band": "R",
+   "chart": "Faster Z S21",
+   "flags": [
+    "oracle_conflict"
+   ],
+   "full_combo": false,
+   "vid": "o6ebPI0HDBw"
+  },
+  {
+   "band": "C",
+   "chart": "Final Audition 3 S5",
+   "flags": [
+    "oracle_conflict"
+   ],
+   "full_combo": true,
+   "vid": "f46zP7lxZMM"
+  },
+  {
+   "band": "C",
+   "chart": "Final Audition Ep.1 S4",
+   "flags": [
+    "oracle_conflict"
+   ],
+   "full_combo": false,
+   "vid": "DgLesNMzb1w"
+  },
+  {
+   "band": "R",
+   "chart": "Get Your Groove On S7",
+   "flags": [
+    "oracle_conflict"
+   ],
+   "full_combo": false,
+   "vid": "rJNNDWN5QL8"
+  },
+  {
+   "band": "R",
+   "chart": "Houseplan S17",
+   "flags": [
+    "quarantine"
+   ],
+   "full_combo": true,
+   "vid": "YiV99RHipvM"
+  },
+  {
+   "band": "L",
+   "chart": "Imagination S12",
+   "flags": [
+    "quarantine"
+   ],
+   "full_combo": false,
+   "vid": "i4CncPgOzNU"
+  },
+  {
+   "band": "R",
+   "chart": "My Way S4",
+   "flags": [
+    "oracle_conflict"
+   ],
+   "full_combo": true,
+   "vid": "A-ua4qFcTYQ"
+  },
+  {
+   "band": "R",
+   "chart": "My Way S8",
+   "flags": [
+    "oracle_conflict"
+   ],
+   "full_combo": true,
+   "vid": "bXMj-YNDufs"
+  },
+  {
+   "band": "C",
+   "chart": "Naissance 2 D20",
+   "flags": [
+    "oracle_conflict"
+   ],
+   "full_combo": false,
+   "vid": "IMzEi3T-gYM"
+  },
+  {
+   "band": "C",
+   "chart": "Phantom D19",
+   "flags": [
+    "oracle_conflict"
+   ],
+   "full_combo": false,
+   "vid": "I0_oG-zXra0"
+  },
+  {
+   "band": "C",
+   "chart": "Phantom D21",
+   "flags": [
+    "oracle_conflict"
+   ],
+   "full_combo": false,
+   "vid": "I0_oG-zXra0"
+  },
+  {
+   "band": "R",
+   "chart": "Phantom S18",
+   "flags": [
+    "oracle_conflict"
+   ],
+   "full_combo": false,
+   "vid": "-E5Z5OEkvTc"
+  },
+  {
+   "band": "C",
+   "chart": "Pump me Amadeus D19",
+   "flags": [
+    "oracle_conflict"
+   ],
+   "full_combo": false,
+   "vid": "5e3nzEulFXY"
+  },
+  {
+   "band": "C",
+   "chart": "Pump me Amadeus D21",
+   "flags": [
+    "oracle_conflict"
+   ],
+   "full_combo": false,
+   "vid": "5e3nzEulFXY"
+  },
+  {
+   "band": "R",
+   "chart": "Pump me Amadeus S16",
+   "flags": [
+    "oracle_conflict"
+   ],
+   "full_combo": false,
+   "vid": "PpkLiRF_9kw"
+  },
+  {
+   "band": "R",
+   "chart": "Pump me Amadeus S18",
+   "flags": [
+    "oracle_conflict"
+   ],
+   "full_combo": false,
+   "vid": "PpkLiRF_9kw"
+  },
+  {
+   "band": "R",
+   "chart": "Pumptris 8 Bit ver. S17",
+   "flags": [
+    "oracle_conflict"
+   ],
+   "full_combo": false,
+   "vid": "hxbQAQYt4Co"
+  },
+  {
+   "band": "R",
+   "chart": "Pumptris 8 Bit ver. S18",
+   "flags": [
+    "oracle_conflict"
+   ],
+   "full_combo": false,
+   "vid": "hxbQAQYt4Co"
+  },
+  {
+   "band": "C",
+   "chart": "Slam D24",
+   "flags": [
+    "owner_revisit"
+   ],
+   "full_combo": false,
+   "vid": "OwpO-gz0apE"
+  },
+  {
+   "band": "C",
+   "chart": "Solitary S6",
+   "flags": [
+    "oracle_conflict"
+   ],
+   "full_combo": true,
+   "vid": "obPE9ohrkLw"
+  },
+  {
+   "band": "C",
+   "chart": "Vook S10",
+   "flags": [
+    "oracle_conflict"
+   ],
+   "full_combo": false,
+   "vid": "3PO5ckDXVpc"
+  },
+  {
+   "band": "L",
+   "chart": "Wedding Crashers S10",
+   "flags": [
+    "quarantine"
+   ],
+   "full_combo": true,
+   "vid": "rIXOKDQGaH8"
+  },
+  {
+   "band": "C",
+   "chart": "Witch Doctor #1 D20",
+   "flags": [
+    "oracle_conflict"
+   ],
+   "full_combo": false,
+   "vid": "YuuOqPltYlc"
+  },
+  {
+   "band": "C",
+   "chart": "Witch Doctor #1 D21",
+   "flags": [
+    "oracle_conflict"
+   ],
+   "full_combo": false,
+   "vid": "YuuOqPltYlc"
+  },
+  {
+   "band": "R",
+   "chart": "Witch Doctor #1 S17",
+   "flags": [
+    "oracle_conflict"
+   ],
+   "full_combo": false,
+   "vid": "Aq6KNVdA6N4"
+  },
+  {
+   "band": "R",
+   "chart": "Witch Doctor #1 S19",
+   "flags": [
+    "oracle_conflict"
+   ],
+   "full_combo": false,
+   "vid": "Aq6KNVdA6N4"
+  }
+ ],
  "freeze": {
   "cert_ledgers": {
    "sources/certification-2026-08-30.json": "e08e41278222e4b15bd6f172fc6fa2ee9b092b47c31d94d8dca26ede3cc467bc",
@@ -35,13 +388,13 @@
    0.8,
    0.85
   ],
-  "head": "f27b6ef6af72ba9362a97765766663ca234f9bb7",
+  "head": "ce37d2178a3c333845bd1e1ccf1ca232c8a8ccb1",
   "heldout_cap": {
    "sealed": 6,
    "validate": 24
   },
   "hold_margin": 0.08,
-  "population_sha": "3a980b404c6ef0324647630c32e90f060420d94d23edb859152774328c1cf4ea",
+  "population_sha": "80572ad1807d3174900152c3569c51113e06841eb63d9182aa434c36837ff6d1",
   "quiet": 0.1,
   "rest_gap": 0.3,
   "salt": "counter-bench-2026-09-27",
@@ -60,7 +413,7 @@
     1
    ]
   ],
-  "split_sha": "b41fc0ab725986ce21cbb70ce6512f1a1b965b369eab4a79ca82dfc40ce1bac0",
+  "split_sha": "00113ee32018989329ae50cfc2a13a704d9c3bfc45563ebe89abc013a3f3bf15",
   "stride": 2,
   "tail_s": 40.0,
   "trace_audit_off": [
@@ -76,47 +429,318 @@
    "XX OPENING - SHORT CUT - S6"
   ]
  },
+ "freeze_history": [
+  {
+   "entered_finals": [
+    "Achluoias D14",
+    "Altale S15",
+    "Another Truth D18",
+    "Arcana Force D17",
+    "BRAIN POWER D20",
+    "Betrayer -act.2- D15",
+    "Bluish Rose S20",
+    "Broken Karma (PIU EDIT) S19",
+    "Chase Me S20",
+    "Chopsticks Challenge S17",
+    "Cleaner S17",
+    "Cutie Song S19",
+    "Destination D20",
+    "Do It Reggae Style D16",
+    "Final Audition D19",
+    "Fires of Destiny S16",
+    "Gun Rock S20",
+    "HELIX D12",
+    "Halcyon S12",
+    "Heart Attack D18",
+    "Hyperion - SHORT CUT - S20",
+    "Hyperion S14",
+    "Hypnosis(SynthWulf Mix) S11",
+    "I Want U D18",
+    "Interference - FULL SONG - D16",
+    "Interference S12",
+    "Jogging D18",
+    "Love is a Danger Zone S17",
+    "Love is a Danger Zone pt. 2 S15",
+    "Lucid(PIU Edit) S13",
+    "Magical Vacation S16",
+    "My Way D16",
+    "N S16",
+    "Naissance D12",
+    "Nakakapagpabagabag S19",
+    "Necromancy S10",
+    "Nxde D17",
+    "Nxde S16",
+    "Nyarlathotep S18",
+    "Over The Horizon S11",
+    "Pine Nut S20",
+    "Reminiscence D11",
+    "Reminiscence S10",
+    "Robot battle S14",
+    "STORM D16",
+    "Shub Niggurath S16",
+    "Solitary S6",
+    "Super Fantasy - SHORT CUT - S19",
+    "The Festival of Ghost2 (Sneak) S20",
+    "Ugly Duck Toccata S17",
+    "Utopia S17",
+    "Violet Perfume D18",
+    "WHISPER D18",
+    "WHISPER S16",
+    "With my Lover S12",
+    "XTREE D16",
+    "YOU AND I S7",
+    "Yo! Say!! Fairy!!! D18",
+    "Yog-Sothoth - SHORT CUT - S21"
+   ],
+   "i": 1,
+   "left_finals": [],
+   "moved": [
+    "work/counter-bench/superseded/1/freeze-2026-09-27.json"
+   ],
+   "new": {
+    "bench": 143,
+    "date": "2026-09-27",
+    "finals": 308,
+    "finals_by_split": {
+     "sealed": 60,
+     "tune": 193,
+     "validate": 55
+    },
+    "head": "f27b6ef6af72ba9362a97765766663ca234f9bb7",
+    "path": null,
+    "population_sha": "d8422e6476372d23f6b15652e4b328048f618636940a21b805fcc6cae439cc5b",
+    "scans_sha": "123e4a409438b3bd2eb371a00204a9f5b58f3ef4a9b88ca59d4c35bd3487c22e",
+    "split_sha": "b41fc0ab725986ce21cbb70ce6512f1a1b965b369eab4a79ca82dfc40ce1bac0"
+   },
+   "old": {
+    "bench": 143,
+    "date": "2026-09-27",
+    "finals": 249,
+    "finals_by_split": {
+     "sealed": 40,
+     "tune": 161,
+     "validate": 48
+    },
+    "head": "f27b6ef6af72ba9362a97765766663ca234f9bb7",
+    "path": "work/counter-bench/superseded/1/freeze-2026-09-27.json",
+    "population_sha": "6775ce6ed766cd3316ddae95a8d21ba5c08ad517574cf6ca7de7fd1d3521e807",
+    "scans_sha": "123e4a409438b3bd2eb371a00204a9f5b58f3ef4a9b88ca59d4c35bd3487c22e",
+    "split_sha": "28f7dc6100052f3c9b86661088f68a4473b7fdec7406e81e994a189cc18fabdc"
+   },
+   "old_written": "2026-09-27T14:50:32",
+   "reason": "finals widened from clean plays (maxcombo = judged) to every full combo (no BAD, no MISS): a GOOD neither breaks nor increments the counter, so a full combo rests at P+G; drawn before any grade",
+   "reconstructed": true,
+   "split_changed": 131,
+   "time": "2026-09-27T18:07:37"
+  },
+  {
+   "entered_finals": [],
+   "i": 2,
+   "left_finals": [],
+   "moved": [
+    "work/counter-bench/superseded/2/freeze-2026-09-27.json"
+   ],
+   "new": {
+    "bench": 126,
+    "date": "2026-09-27",
+    "finals": 308,
+    "finals_by_split": {
+     "sealed": 60,
+     "tune": 193,
+     "validate": 55
+    },
+    "head": "f27b6ef6af72ba9362a97765766663ca234f9bb7",
+    "path": null,
+    "population_sha": "3a980b404c6ef0324647630c32e90f060420d94d23edb859152774328c1cf4ea",
+    "scans_sha": "123e4a409438b3bd2eb371a00204a9f5b58f3ef4a9b88ca59d4c35bd3487c22e",
+    "split_sha": "b41fc0ab725986ce21cbb70ce6512f1a1b965b369eab4a79ca82dfc40ce1bac0"
+   },
+   "old": {
+    "bench": 143,
+    "date": "2026-09-27",
+    "finals": 308,
+    "finals_by_split": {
+     "sealed": 60,
+     "tune": 193,
+     "validate": 55
+    },
+    "head": "f27b6ef6af72ba9362a97765766663ca234f9bb7",
+    "path": "work/counter-bench/superseded/2/freeze-2026-09-27.json",
+    "population_sha": "d8422e6476372d23f6b15652e4b328048f618636940a21b805fcc6cae439cc5b",
+    "scans_sha": "123e4a409438b3bd2eb371a00204a9f5b58f3ef4a9b88ca59d4c35bd3487c22e",
+    "split_sha": "b41fc0ab725986ce21cbb70ce6512f1a1b965b369eab4a79ca82dfc40ce1bac0"
+   },
+   "old_written": "2026-09-27T15:02:23",
+   "reason": "PROVISIONAL (edit-derived, not promoted) charts taken out of the bench: their ticks may have been priced by this very counter; the split did not change; drawn before any grade",
+   "reconstructed": true,
+   "split_changed": 0,
+   "time": "2026-09-27T18:07:37"
+  },
+  {
+   "entered_finals": [],
+   "i": 3,
+   "left_finals": [
+    "Final Audition 3 S5",
+    "Houseplan S17",
+    "My Way S4",
+    "My Way S8",
+    "Solitary S6",
+    "Wedding Crashers S10"
+   ],
+   "moved": [
+    "work/counter-bench/superseded/3/freeze-2026-09-27.json",
+    "work/counter-bench/superseded/3/grades",
+    "work/counter-bench/superseded/3/audits"
+   ],
+   "new": {
+    "bench": 126,
+    "date": "2026-09-27",
+    "finals": 302,
+    "finals_by_split": {
+     "sealed": 57,
+     "tune": 188,
+     "validate": 57
+    },
+    "head": "ce37d2178a3c333845bd1e1ccf1ca232c8a8ccb1",
+    "path": null,
+    "population_sha": "80572ad1807d3174900152c3569c51113e06841eb63d9182aa434c36837ff6d1",
+    "scans_sha": "123e4a409438b3bd2eb371a00204a9f5b58f3ef4a9b88ca59d4c35bd3487c22e",
+    "split_sha": "00113ee32018989329ae50cfc2a13a704d9c3bfc45563ebe89abc013a3f3bf15"
+   },
+   "old": {
+    "bench": 126,
+    "date": "2026-09-27",
+    "finals": 308,
+    "finals_by_split": {
+     "sealed": 60,
+     "tune": 193,
+     "validate": 55
+    },
+    "head": "f27b6ef6af72ba9362a97765766663ca234f9bb7",
+    "path": "work/counter-bench/superseded/3/freeze-2026-09-27.json",
+    "population_sha": "3a980b404c6ef0324647630c32e90f060420d94d23edb859152774328c1cf4ea",
+    "scans_sha": "123e4a409438b3bd2eb371a00204a9f5b58f3ef4a9b88ca59d4c35bd3487c22e",
+    "split_sha": "b41fc0ab725986ce21cbb70ce6512f1a1b965b369eab4a79ca82dfc40ce1bac0"
+   },
+   "reason": "verification round 1: freeze() admitted a full combo to the finals before it checked flags, so 2 quarantined and 4 oracle-conflict charts sat in the 308 finals and one band (bXMj-YNDufs R: My Way S15 and the conflicted My Way S8) counted twice; flagged charts now leave before any population is drawn and a band is one play; every band a tune look read is pinned to tune; before any held-out look or bench-label grade",
+   "split_changed": 156,
+   "time": "2026-09-27T18:08:18"
+  }
+ ],
  "heldout_ledger": {
   "head": null,
   "rows": 0
  },
  "labels": null,
+ "looked_bands": [
+  [
+   "-1ObS9u0zz4",
+   "R"
+  ],
+  [
+   "-1UnSaF-7jA",
+   "L"
+  ],
+  [
+   "-1UnSaF-7jA",
+   "R"
+  ],
+  [
+   "-1XV99_DVrc",
+   "C"
+  ],
+  [
+   "-E67Lya68NE",
+   "R"
+  ],
+  [
+   "DqdSB8-v1NU",
+   "R"
+  ],
+  [
+   "GPxYZADEEqU",
+   "R"
+  ],
+  [
+   "JH0ybTeCUt8",
+   "L"
+  ],
+  [
+   "SsBgxZewgwc",
+   "C"
+  ],
+  [
+   "YOco1E3RoNw",
+   "C"
+  ],
+  [
+   "hpiXC2G96Rw",
+   "C"
+  ],
+  [
+   "rpiAVnIZKpQ",
+   "L"
+  ]
+ ],
  "manifest_baseline": {
   "floors": {
    "0.60": {
-    "above_maxcombo": 36294,
-    "below_4": 11964,
-    "confident": 1162030,
-    "fc_confident": 391341,
+    "above_maxcombo": 35959,
+    "below_4": 11828,
+    "confident": 1142516,
+    "fc_confident": 385476,
     "fc_none": 9,
-    "fc_off_chain": 85187,
-    "fc_pg9": 26,
-    "fc_pgno9": 126,
-    "fc_right_pgno9": 108,
-    "fc_scans": 152,
-    "frames": 3989367,
-    "scans": 493
+    "fc_off_chain": 83893,
+    "fc_pg9": 25,
+    "fc_pgno9": 125,
+    "fc_right_pgno9": 107,
+    "fc_scans": 150,
+    "frames": 3925650,
+    "scans": 485
    },
    "0.70": {
-    "above_maxcombo": 23076,
-    "below_4": 10819,
-    "confident": 1035151,
-    "fc_confident": 347276,
+    "above_maxcombo": 22976,
+    "below_4": 10701,
+    "confident": 1017847,
+    "fc_confident": 342140,
     "fc_none": 13,
-    "fc_off_chain": 48737,
-    "fc_pg9": 26,
-    "fc_pgno9": 126,
-    "fc_right_pgno9": 108,
-    "fc_scans": 152,
-    "frames": 3989367,
-    "scans": 493
+    "fc_off_chain": 48043,
+    "fc_pg9": 25,
+    "fc_pgno9": 125,
+    "fc_right_pgno9": 107,
+    "fc_scans": 150,
+    "frames": 3925650,
+    "scans": 485
    }
   },
+  "population_sha": "80572ad1807d3174900152c3569c51113e06841eb63d9182aa434c36837ff6d1",
   "rev": "rev0",
-  "scans_sha": "123e4a409438b3bd2eb371a00204a9f5b58f3ef4a9b88ca59d4c35bd3487c22e"
+  "scans_sha": "123e4a409438b3bd2eb371a00204a9f5b58f3ef4a9b88ca59d4c35bd3487c22e",
+  "split_sha": "00113ee32018989329ae50cfc2a13a704d9c3bfc45563ebe89abc013a3f3bf15"
  },
  "packets": {
   "t0": {
+   "audit": {
+    "answers_identical": true,
+    "readers": {
+     "a": {
+      "answers_sha256": "35ba05a5966a0b8083a6ef69652deb4f0f7fe1afa8a65fe04c45b9350e44143c",
+      "seeds": {
+       "right": 9
+      },
+      "transcript_sha256": null,
+      "x_seeds": {}
+     },
+     "b": {
+      "answers_sha256": "35ba05a5966a0b8083a6ef69652deb4f0f7fe1afa8a65fe04c45b9350e44143c",
+      "seeds": {
+       "right": 9
+      },
+      "transcript_sha256": null,
+      "x_seeds": {}
+     }
+    }
+   },
    "created": "2026-09-27T16:23:43",
    "items": {
     "dd81646a16": {
@@ -415,7 +1039,8 @@
    "chart": "%X (Percent X) D13",
    "clean": true,
    "pg": 564,
-   "split": "validate",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "reVP_2HMx9c"
   },
@@ -425,6 +1050,7 @@
    "chart": "2006. LOVE SONG D14",
    "clean": true,
    "pg": 401,
+   "pin": "named",
    "split": "tune",
    "tune_only": true,
    "vid": "X6t8wL8Bkmc"
@@ -435,6 +1061,7 @@
    "chart": "2006. LOVE SONG S12",
    "clean": true,
    "pg": 415,
+   "pin": "named",
    "split": "tune",
    "tune_only": true,
    "vid": "vtmm-Balch0"
@@ -445,7 +1072,8 @@
    "chart": "8 6 D18",
    "clean": true,
    "pg": 1550,
-   "split": "tune",
+   "pin": null,
+   "split": "validate",
    "tune_only": false,
    "vid": "nJqmP6MUIUg"
   },
@@ -455,6 +1083,7 @@
    "chart": "A Nightmare D14",
    "clean": true,
    "pg": 402,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "wcIaYE8VK2s"
@@ -465,6 +1094,7 @@
    "chart": "A nightmare S6",
    "clean": true,
    "pg": 200,
+   "pin": "named",
    "split": "tune",
    "tune_only": true,
    "vid": "l_6Hc6DSLNc"
@@ -475,6 +1105,7 @@
    "chart": "ASDF D10",
    "clean": true,
    "pg": 497,
+   "pin": "named",
    "split": "tune",
    "tune_only": true,
    "vid": "H9C5F_UYCqw"
@@ -485,7 +1116,8 @@
    "chart": "Achluoias D14",
    "clean": false,
    "pg": 734,
-   "split": "validate",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "kp5czp9arps"
   },
@@ -495,7 +1127,8 @@
    "chart": "Acquire S17",
    "clean": true,
    "pg": 843,
-   "split": "tune",
+   "pin": null,
+   "split": "sealed",
    "tune_only": false,
    "vid": "Oi6GtE1-8Ig"
   },
@@ -505,6 +1138,7 @@
    "chart": "After a thousand years D14",
    "clean": true,
    "pg": 744,
+   "pin": null,
    "split": "sealed",
    "tune_only": false,
    "vid": "hBkhBFwffqM"
@@ -515,6 +1149,7 @@
    "chart": "After a thousand years S12",
    "clean": true,
    "pg": 738,
+   "pin": null,
    "split": "sealed",
    "tune_only": false,
    "vid": "OeDDGNUq5WI"
@@ -525,6 +1160,7 @@
    "chart": "Airplane D16",
    "clean": true,
    "pg": 785,
+   "pin": null,
    "split": "validate",
    "tune_only": false,
    "vid": "yiOpc0wKJec"
@@ -535,6 +1171,7 @@
    "chart": "Airplane S15",
    "clean": true,
    "pg": 792,
+   "pin": null,
    "split": "validate",
    "tune_only": false,
    "vid": "flZno-gZDQA"
@@ -545,7 +1182,8 @@
    "chart": "Altale S12",
    "clean": true,
    "pg": 653,
-   "split": "tune",
+   "pin": null,
+   "split": "sealed",
    "tune_only": false,
    "vid": "LxL2dVuByTg"
   },
@@ -555,7 +1193,8 @@
    "chart": "Altale S15",
    "clean": false,
    "pg": 755,
-   "split": "tune",
+   "pin": null,
+   "split": "sealed",
    "tune_only": false,
    "vid": "HxqZk9w1A6s"
   },
@@ -565,7 +1204,8 @@
    "chart": "Amai Yuuwaku Dangerous D15",
    "clean": true,
    "pg": 757,
-   "split": "validate",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "NHr9IR7bB6Q"
   },
@@ -575,8 +1215,9 @@
    "chart": "Amor Fati S15",
    "clean": true,
    "pg": 700,
-   "split": "sealed",
-   "tune_only": false,
+   "pin": "looked",
+   "split": "tune",
+   "tune_only": true,
    "vid": "-E67Lya68NE"
   },
   {
@@ -585,6 +1226,7 @@
    "chart": "Another Truth D18",
    "clean": false,
    "pg": 652,
+   "pin": "named",
    "split": "tune",
    "tune_only": true,
    "vid": "0AwhvEuKnSM"
@@ -595,7 +1237,8 @@
    "chart": "Arcana Force D17",
    "clean": false,
    "pg": 925,
-   "split": "tune",
+   "pin": null,
+   "split": "sealed",
    "tune_only": false,
    "vid": "4RAYCl4DYGI"
   },
@@ -605,6 +1248,7 @@
    "chart": "Arirang S13",
    "clean": true,
    "pg": 600,
+   "pin": "named",
    "split": "tune",
    "tune_only": true,
    "vid": "b2y0Xm77QSc"
@@ -615,6 +1259,7 @@
    "chart": "Asterios -ReEntry- S4",
    "clean": true,
    "pg": 160,
+   "pin": "named",
    "split": "tune",
    "tune_only": true,
    "vid": "UJjQiElua9w"
@@ -625,7 +1270,8 @@
    "chart": "Avalanche S19",
    "clean": true,
    "pg": 857,
-   "split": "tune",
+   "pin": null,
+   "split": "sealed",
    "tune_only": false,
    "vid": "qDat5R4Zirw"
   },
@@ -635,7 +1281,8 @@
    "chart": "B.P Classic Remix 2 S13",
    "clean": true,
    "pg": 800,
-   "split": "validate",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "QTJpCv2qnSM"
   },
@@ -645,7 +1292,8 @@
    "chart": "B.P Classic Remix 2 S18",
    "clean": true,
    "pg": 1193,
-   "split": "validate",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "QTJpCv2qnSM"
   },
@@ -655,7 +1303,8 @@
    "chart": "B2 S10",
    "clean": true,
    "pg": 525,
-   "split": "tune",
+   "pin": null,
+   "split": "validate",
    "tune_only": false,
    "vid": "hUNCg4YuZbI"
   },
@@ -665,7 +1314,8 @@
    "chart": "B2 S4",
    "clean": true,
    "pg": 330,
-   "split": "tune",
+   "pin": null,
+   "split": "validate",
    "tune_only": false,
    "vid": "ZWwJS2OF-Po"
   },
@@ -675,6 +1325,7 @@
    "chart": "BOCA S14",
    "clean": true,
    "pg": 788,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "XnJDnq6BDk4"
@@ -685,6 +1336,7 @@
    "chart": "BRAIN POWER D20",
    "clean": false,
    "pg": 1025,
+   "pin": null,
    "split": "sealed",
    "tune_only": false,
    "vid": "JFudDYxWtCg"
@@ -695,6 +1347,7 @@
    "chart": "BSPower Explosion D13",
    "clean": true,
    "pg": 647,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "34q8cBdmpvE"
@@ -705,6 +1358,7 @@
    "chart": "BSPower Explosion S16",
    "clean": true,
    "pg": 910,
+   "pin": "named",
    "split": "tune",
    "tune_only": true,
    "vid": "GPxYZADEEqU"
@@ -715,8 +1369,9 @@
    "chart": "Bad Apple!! feat. Nomico - FULL SONG - D12",
    "clean": true,
    "pg": 703,
+   "pin": "looked",
    "split": "tune",
-   "tune_only": false,
+   "tune_only": true,
    "vid": "-1XV99_DVrc"
   },
   {
@@ -725,6 +1380,7 @@
    "chart": "Bad Apple!! feat. Nomico - FULL SONG - S10",
    "clean": true,
    "pg": 768,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "q9wQfVDjoIc"
@@ -735,6 +1391,7 @@
    "chart": "Bad Apple!! feat. Nomico S13",
    "clean": true,
    "pg": 795,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "IU7KHfdzkl4"
@@ -745,7 +1402,8 @@
    "chart": "Banya Classic Remix S13",
    "clean": true,
    "pg": 552,
-   "split": "validate",
+   "pin": null,
+   "split": "sealed",
    "tune_only": false,
    "vid": "WUKyp0-f1hM"
   },
@@ -755,6 +1413,7 @@
    "chart": "Bee S10",
    "clean": true,
    "pg": 312,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "QPQb6uRpJRI"
@@ -765,7 +1424,8 @@
    "chart": "Betrayer -act.2- D15",
    "clean": false,
    "pg": 597,
-   "split": "validate",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "tNIzktZm7jE"
   },
@@ -775,7 +1435,8 @@
    "chart": "Betrayer -act.2- S12",
    "clean": true,
    "pg": 582,
-   "split": "validate",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "_tiAdXGNFlo"
   },
@@ -785,7 +1446,8 @@
    "chart": "Betrayer S13",
    "clean": true,
    "pg": 451,
-   "split": "tune",
+   "pin": null,
+   "split": "sealed",
    "tune_only": false,
    "vid": "ySjzSjejKEM"
   },
@@ -795,7 +1457,8 @@
    "chart": "Betrayer S9",
    "clean": true,
    "pg": 261,
-   "split": "tune",
+   "pin": null,
+   "split": "sealed",
    "tune_only": false,
    "vid": "4xZtdCalJig"
   },
@@ -805,7 +1468,8 @@
    "chart": "Black Swan S15",
    "clean": true,
    "pg": 754,
-   "split": "tune",
+   "pin": null,
+   "split": "validate",
    "tune_only": false,
    "vid": "vv9pzoXKWaU"
   },
@@ -815,6 +1479,7 @@
    "chart": "Bluish Rose D14",
    "clean": true,
    "pg": 440,
+   "pin": "named",
    "split": "tune",
    "tune_only": true,
    "vid": "DKd9AB_j3mA"
@@ -825,6 +1490,7 @@
    "chart": "Bluish Rose S20",
    "clean": false,
    "pg": 976,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "4jHtsutVpzU"
@@ -835,7 +1501,8 @@
    "chart": "Broken Karma (PIU EDIT) S19",
    "clean": false,
    "pg": 1010,
-   "split": "tune",
+   "pin": null,
+   "split": "validate",
    "tune_only": false,
    "vid": "MdQDFZyTVlU"
   },
@@ -845,7 +1512,8 @@
    "chart": "Brown Sky S21",
    "clean": true,
    "pg": 1526,
-   "split": "validate",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "O57ZZBI1VIc"
   },
@@ -855,7 +1523,8 @@
    "chart": "Canon D D23",
    "clean": true,
    "pg": 1019,
-   "split": "sealed",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "sP-blON_Lyg"
   },
@@ -865,7 +1534,8 @@
    "chart": "Caprice of DJ Otada S12",
    "clean": true,
    "pg": 798,
-   "split": "tune",
+   "pin": null,
+   "split": "validate",
    "tune_only": false,
    "vid": "MoWM7Riiti0"
   },
@@ -875,6 +1545,7 @@
    "chart": "Chase Me S20",
    "clean": false,
    "pg": 1076,
+   "pin": "named",
    "split": "tune",
    "tune_only": true,
    "vid": "xKaQQImTQig"
@@ -885,7 +1556,8 @@
    "chart": "Chicken Wing S6",
    "clean": true,
    "pg": 367,
-   "split": "sealed",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "YsqElXWM5sQ"
   },
@@ -895,7 +1567,8 @@
    "chart": "Chopsticks Challenge S17",
    "clean": false,
    "pg": 731,
-   "split": "sealed",
+   "pin": null,
+   "split": "validate",
    "tune_only": false,
    "vid": "3p5h9bsptJU"
   },
@@ -905,6 +1578,7 @@
    "chart": "Cleaner S13",
    "clean": true,
    "pg": 760,
+   "pin": "named",
    "split": "tune",
    "tune_only": true,
    "vid": "KI1wsvBgA90"
@@ -915,6 +1589,7 @@
    "chart": "Cleaner S17",
    "clean": false,
    "pg": 864,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "KI1wsvBgA90"
@@ -925,7 +1600,8 @@
    "chart": "Clematis Rapsodia D13",
    "clean": true,
    "pg": 700,
-   "split": "sealed",
+   "pin": null,
+   "split": "validate",
    "tune_only": false,
    "vid": "_-QpIuAH794"
   },
@@ -935,7 +1611,8 @@
    "chart": "Clematis Rapsodia D19",
    "clean": true,
    "pg": 1100,
-   "split": "sealed",
+   "pin": null,
+   "split": "validate",
    "tune_only": false,
    "vid": "yDhjJQr9-HQ"
   },
@@ -945,7 +1622,8 @@
    "chart": "Clematis Rapsodia S15",
    "clean": true,
    "pg": 800,
-   "split": "sealed",
+   "pin": null,
+   "split": "validate",
    "tune_only": false,
    "vid": "3XRGWcjuilc"
   },
@@ -955,7 +1633,8 @@
    "chart": "Clematis Rapsodia S22",
    "clean": true,
    "pg": 1200,
-   "split": "sealed",
+   "pin": null,
+   "split": "validate",
    "tune_only": false,
    "vid": "GI8z89aCGDY"
   },
@@ -965,7 +1644,8 @@
    "chart": "Close Your Eye S6",
    "clean": true,
    "pg": 201,
-   "split": "sealed",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "3qecyp0VCUA"
   },
@@ -975,6 +1655,7 @@
    "chart": "Clue D18",
    "clean": true,
    "pg": 856,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "SYO8TLpTZUU"
@@ -985,6 +1666,7 @@
    "chart": "Come to Me S17",
    "clean": true,
    "pg": 786,
+   "pin": "named",
    "split": "tune",
    "tune_only": true,
    "vid": "QmNPPq2Vsrk"
@@ -995,6 +1677,7 @@
    "chart": "Come to Me S6",
    "clean": true,
    "pg": 383,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "RPD3DHkj7Dw"
@@ -1005,6 +1688,7 @@
    "chart": "Conflict S6",
    "clean": true,
    "pg": 483,
+   "pin": "named",
    "split": "tune",
    "tune_only": true,
    "vid": "AuIn45rn0EE"
@@ -1015,6 +1699,7 @@
    "chart": "Cosmical Rhythm S8",
    "clean": true,
    "pg": 572,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "QiyrE3w_RaU"
@@ -1025,6 +1710,7 @@
    "chart": "Cutie Song D13",
    "clean": true,
    "pg": 553,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "fhPRCcyO-B8"
@@ -1035,6 +1721,7 @@
    "chart": "Cutie Song S11",
    "clean": true,
    "pg": 490,
+   "pin": "named",
    "split": "tune",
    "tune_only": true,
    "vid": "SsBgxZewgwc"
@@ -1045,8 +1732,9 @@
    "chart": "Cutie Song S19",
    "clean": false,
    "pg": 1031,
+   "pin": "looked",
    "split": "tune",
-   "tune_only": false,
+   "tune_only": true,
    "vid": "-1ObS9u0zz4"
   },
   {
@@ -1055,7 +1743,8 @@
    "chart": "Dance With Me S15",
    "clean": true,
    "pg": 666,
-   "split": "validate",
+   "pin": null,
+   "split": "sealed",
    "tune_only": false,
    "vid": "j2rvVPyCx1k"
   },
@@ -1065,7 +1754,8 @@
    "chart": "Death Moon S14",
    "clean": true,
    "pg": 798,
-   "split": "sealed",
+   "pin": null,
+   "split": "validate",
    "tune_only": false,
    "vid": "qWrR85LuiDQ"
   },
@@ -1075,6 +1765,7 @@
    "chart": "Dement ~After Legend~ S15",
    "clean": true,
    "pg": 779,
+   "pin": "named",
    "split": "tune",
    "tune_only": true,
    "vid": "WGw5_5tkrZs"
@@ -1085,6 +1776,7 @@
    "chart": "Dement ~After Legend~ S18",
    "clean": true,
    "pg": 1191,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "WGw5_5tkrZs"
@@ -1095,7 +1787,8 @@
    "chart": "Destination - SHORT CUT - S11",
    "clean": true,
    "pg": 497,
-   "split": "sealed",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "i2bSH_uxgUY"
   },
@@ -1105,7 +1798,8 @@
    "chart": "Destination D20",
    "clean": false,
    "pg": 833,
-   "split": "sealed",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "qgtRdwsCSps"
   },
@@ -1115,7 +1809,8 @@
    "chart": "Destr0yer D15",
    "clean": true,
    "pg": 777,
-   "split": "sealed",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "eL2jmLJuZsI"
   },
@@ -1125,7 +1820,8 @@
    "chart": "Destr0yer S13",
    "clean": true,
    "pg": 800,
-   "split": "sealed",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "LTYyWonnbk8"
   },
@@ -1135,7 +1831,8 @@
    "chart": "Do It Reggae Style D16",
    "clean": false,
    "pg": 549,
-   "split": "tune",
+   "pin": null,
+   "split": "sealed",
    "tune_only": false,
    "vid": "q-QXUC0empw"
   },
@@ -1145,7 +1842,8 @@
    "chart": "Do U Know That-Old School D20",
    "clean": true,
    "pg": 800,
-   "split": "sealed",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "j-s6qFM9N-8"
   },
@@ -1155,6 +1853,7 @@
    "chart": "Dr. M S9",
    "clean": true,
    "pg": 303,
+   "pin": "named",
    "split": "tune",
    "tune_only": true,
    "vid": "3TTn6FWDZcQ"
@@ -1165,7 +1864,8 @@
    "chart": "ESCAPE D22",
    "clean": true,
    "pg": 1299,
-   "split": "sealed",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "__-xx_njd9g"
   },
@@ -1175,7 +1875,8 @@
    "chart": "ESCAPE S15",
    "clean": true,
    "pg": 766,
-   "split": "sealed",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "Qas12E7vooI"
   },
@@ -1185,7 +1886,8 @@
    "chart": "Elise D12",
    "clean": true,
    "pg": 646,
-   "split": "tune",
+   "pin": null,
+   "split": "validate",
    "tune_only": false,
    "vid": "RgyCGNTjSvc"
   },
@@ -1195,7 +1897,8 @@
    "chart": "Elise S11",
    "clean": true,
    "pg": 569,
-   "split": "tune",
+   "pin": null,
+   "split": "validate",
    "tune_only": false,
    "vid": "dixzvBjaXZQ"
   },
@@ -1205,7 +1908,8 @@
    "chart": "Elise S16",
    "clean": true,
    "pg": 892,
-   "split": "tune",
+   "pin": null,
+   "split": "validate",
    "tune_only": false,
    "vid": "DVR5GATJFU4"
   },
@@ -1215,6 +1919,7 @@
    "chart": "Elysium S14",
    "clean": true,
    "pg": 698,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "X9hqwj8dYDw"
@@ -1225,6 +1930,7 @@
    "chart": "Fallen Angel D16",
    "clean": true,
    "pg": 800,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "VPsLn-_sX2A"
@@ -1235,6 +1941,7 @@
    "chart": "Fallen Angel S11",
    "clean": true,
    "pg": 700,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "kzJV2HjkQOg"
@@ -1242,19 +1949,10 @@
   {
    "band": "C",
    "bench": false,
-   "chart": "Final Audition 3 S5",
-   "clean": true,
-   "pg": 297,
-   "split": "validate",
-   "tune_only": false,
-   "vid": "f46zP7lxZMM"
-  },
-  {
-   "band": "C",
-   "bench": false,
    "chart": "Final Audition D19",
    "clean": false,
    "pg": 698,
+   "pin": "named",
    "split": "tune",
    "tune_only": true,
    "vid": "AXAYju0GBsc"
@@ -1265,7 +1963,8 @@
    "chart": "Final Audition EP. 2-X - SHORT CUT - D20",
    "clean": true,
    "pg": 958,
-   "split": "validate",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "4Q14v9EjmMg"
   },
@@ -1275,7 +1974,8 @@
    "chart": "Final Audition Ep.1 S13",
    "clean": true,
    "pg": 422,
-   "split": "validate",
+   "pin": null,
+   "split": "sealed",
    "tune_only": false,
    "vid": "JcWL-YZdy2c"
   },
@@ -1285,6 +1985,7 @@
    "chart": "Final Audition S18",
    "clean": true,
    "pg": 601,
+   "pin": "named",
    "split": "tune",
    "tune_only": true,
    "vid": "ILkwtynEdoU"
@@ -1295,7 +1996,8 @@
    "chart": "Fires of Destiny S16",
    "clean": false,
    "pg": 751,
-   "split": "tune",
+   "pin": null,
+   "split": "sealed",
    "tune_only": false,
    "vid": "mLiy-UtcWJM"
   },
@@ -1305,6 +2007,7 @@
    "chart": "First Love D15",
    "clean": true,
    "pg": 450,
+   "pin": "named",
    "split": "tune",
    "tune_only": true,
    "vid": "cl7uy-mYWRA"
@@ -1315,7 +2018,8 @@
    "chart": "Fly high D10",
    "clean": true,
    "pg": 442,
-   "split": "tune",
+   "pin": null,
+   "split": "validate",
    "tune_only": false,
    "vid": "CKo7ooX6Qlk"
   },
@@ -1325,7 +2029,8 @@
    "chart": "Forgotten Vampire D14",
    "clean": true,
    "pg": 540,
-   "split": "sealed",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "K1FgSCZIl3k"
   },
@@ -1335,7 +2040,8 @@
    "chart": "Forgotten Vampire S13",
    "clean": true,
    "pg": 500,
-   "split": "sealed",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "Erthyix9XoM"
   },
@@ -1345,7 +2051,8 @@
    "chart": "Forgotten Vampire S18",
    "clean": true,
    "pg": 919,
-   "split": "sealed",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "ZjB7c9xN6U4"
   },
@@ -1355,7 +2062,8 @@
    "chart": "Free Style D15",
    "clean": true,
    "pg": 500,
-   "split": "sealed",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "JUPRZz1N-Ro"
   },
@@ -1365,7 +2073,8 @@
    "chart": "Full Moon S20",
    "clean": true,
    "pg": 1200,
-   "split": "validate",
+   "pin": null,
+   "split": "sealed",
    "tune_only": false,
    "vid": "dy2DG2ALOmY"
   },
@@ -1375,7 +2084,8 @@
    "chart": "Further S11",
    "clean": true,
    "pg": 674,
-   "split": "validate",
+   "pin": null,
+   "split": "sealed",
    "tune_only": false,
    "vid": "0nYglyyJ5u4"
   },
@@ -1385,6 +2095,7 @@
    "chart": "GLORIA S17",
    "clean": true,
    "pg": 961,
+   "pin": null,
    "split": "validate",
    "tune_only": false,
    "vid": "TgHqL2W67WY"
@@ -1395,7 +2106,8 @@
    "chart": "Gargoyle S4",
    "clean": true,
    "pg": 210,
-   "split": "sealed",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "9WSTmLLiA3U"
   },
@@ -1405,6 +2117,7 @@
    "chart": "Get Up! S10",
    "clean": true,
    "pg": 486,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "SaNHvNTzY_8"
@@ -1415,6 +2128,7 @@
    "chart": "Get Your Groove On D10",
    "clean": true,
    "pg": 200,
+   "pin": "named",
    "split": "tune",
    "tune_only": true,
    "vid": "eJ6st0BQtek"
@@ -1425,7 +2139,8 @@
    "chart": "God Mode 2.0 feat. Skizzo S17",
    "clean": true,
    "pg": 971,
-   "split": "tune",
+   "pin": null,
+   "split": "validate",
    "tune_only": false,
    "vid": "xfrx_3iq7FQ"
   },
@@ -1435,6 +2150,7 @@
    "chart": "Good Night S9",
    "clean": true,
    "pg": 577,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "4htbAOavZHY"
@@ -1445,6 +2161,7 @@
    "chart": "Gun Rock S20",
    "clean": false,
    "pg": 898,
+   "pin": "named",
    "split": "tune",
    "tune_only": true,
    "vid": "AMUXSFsvko4"
@@ -1455,6 +2172,7 @@
    "chart": "HELIX D12",
    "clean": false,
    "pg": 581,
+   "pin": null,
    "split": "sealed",
    "tune_only": false,
    "vid": "onUtaq1RIcs"
@@ -1465,7 +2183,8 @@
    "chart": "Halcyon D20",
    "clean": true,
    "pg": 1076,
-   "split": "tune",
+   "pin": null,
+   "split": "sealed",
    "tune_only": false,
    "vid": "AhpM4icx6DM"
   },
@@ -1475,7 +2194,8 @@
    "chart": "Halcyon S12",
    "clean": false,
    "pg": 845,
-   "split": "tune",
+   "pin": null,
+   "split": "sealed",
    "tune_only": false,
    "vid": "35Z4re0L6Ug"
   },
@@ -1485,7 +2205,8 @@
    "chart": "Halcyon S18",
    "clean": true,
    "pg": 1059,
-   "split": "tune",
+   "pin": null,
+   "split": "sealed",
    "tune_only": false,
    "vid": "35Z4re0L6Ug"
   },
@@ -1495,7 +2216,8 @@
    "chart": "Hardkore of the North S12",
    "clean": true,
    "pg": 757,
-   "split": "sealed",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "rNCrJrfrmcU"
   },
@@ -1505,6 +2227,7 @@
    "chart": "Headless Chicken D12",
    "clean": true,
    "pg": 500,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "CJ6Y5E2O0hA"
@@ -1515,6 +2238,7 @@
    "chart": "Headless Chicken S10",
    "clean": true,
    "pg": 444,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "xwhNnhbCAMA"
@@ -1525,7 +2249,8 @@
    "chart": "Heart Attack D10",
    "clean": true,
    "pg": 281,
-   "split": "validate",
+   "pin": null,
+   "split": "sealed",
    "tune_only": false,
    "vid": "99N_DV_RbuM"
   },
@@ -1535,7 +2260,8 @@
    "chart": "Heart Attack D18",
    "clean": false,
    "pg": 766,
-   "split": "validate",
+   "pin": null,
+   "split": "sealed",
    "tune_only": false,
    "vid": "WG-V9lXMtPc"
   },
@@ -1545,7 +2271,8 @@
    "chart": "Hello William D12",
    "clean": true,
    "pg": 428,
-   "split": "validate",
+   "pin": null,
+   "split": "sealed",
    "tune_only": false,
    "vid": "i3AVbbdJ3CI"
   },
@@ -1555,19 +2282,10 @@
    "chart": "Hello William S10",
    "clean": true,
    "pg": 442,
-   "split": "validate",
+   "pin": null,
+   "split": "sealed",
    "tune_only": false,
    "vid": "JZEdD3hboUM"
-  },
-  {
-   "band": "R",
-   "bench": false,
-   "chart": "Houseplan S17",
-   "clean": true,
-   "pg": 903,
-   "split": "tune",
-   "tune_only": true,
-   "vid": "YiV99RHipvM"
   },
   {
    "band": "L",
@@ -1575,7 +2293,8 @@
    "chart": "Hyperion - SHORT CUT - S16",
    "clean": true,
    "pg": 793,
-   "split": "tune",
+   "pin": null,
+   "split": "sealed",
    "tune_only": false,
    "vid": "DqZwBZ8OjZY"
   },
@@ -1585,7 +2304,8 @@
    "chart": "Hyperion - SHORT CUT - S20",
    "clean": false,
    "pg": 1030,
-   "split": "tune",
+   "pin": null,
+   "split": "sealed",
    "tune_only": false,
    "vid": "DqZwBZ8OjZY"
   },
@@ -1595,7 +2315,8 @@
    "chart": "Hyperion S14",
    "clean": false,
    "pg": 790,
-   "split": "tune",
+   "pin": null,
+   "split": "sealed",
    "tune_only": false,
    "vid": "g2hEjGM_vHs"
   },
@@ -1605,7 +2326,8 @@
    "chart": "Hypnosis(SynthWulf Mix) S11",
    "clean": false,
    "pg": 762,
-   "split": "validate",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "ypGviYPJiDo"
   },
@@ -1615,7 +2337,8 @@
    "chart": "I Want U D18",
    "clean": false,
    "pg": 912,
-   "split": "tune",
+   "pin": null,
+   "split": "sealed",
    "tune_only": false,
    "vid": "TLZHLOZXe_c"
   },
@@ -1625,7 +2348,8 @@
    "chart": "INFINITY S10",
    "clean": true,
    "pg": 553,
-   "split": "tune",
+   "pin": null,
+   "split": "validate",
    "tune_only": false,
    "vid": "zw7oZBw3cec"
   },
@@ -1635,7 +2359,8 @@
    "chart": "INFINITY S15",
    "clean": true,
    "pg": 906,
-   "split": "tune",
+   "pin": null,
+   "split": "validate",
    "tune_only": false,
    "vid": "zw7oZBw3cec"
   },
@@ -1645,7 +2370,8 @@
    "chart": "INFINITY S21",
    "clean": true,
    "pg": 1217,
-   "split": "tune",
+   "pin": null,
+   "split": "validate",
    "tune_only": false,
    "vid": "PTx2az8Y-uQ"
   },
@@ -1655,7 +2381,8 @@
    "chart": "Imprinting D16",
    "clean": true,
    "pg": 884,
-   "split": "tune",
+   "pin": null,
+   "split": "validate",
    "tune_only": false,
    "vid": "iIfCYrg_ffI"
   },
@@ -1665,7 +2392,8 @@
    "chart": "Interference - FULL SONG - D16",
    "clean": false,
    "pg": 1080,
-   "split": "tune",
+   "pin": null,
+   "split": "sealed",
    "tune_only": false,
    "vid": "n_ZUTVnti8k"
   },
@@ -1675,7 +2403,8 @@
    "chart": "Interference S12",
    "clean": false,
    "pg": 494,
-   "split": "tune",
+   "pin": null,
+   "split": "sealed",
    "tune_only": false,
    "vid": "DYonO1cZFoM"
   },
@@ -1685,6 +2414,7 @@
    "chart": "Iolite Sky D21",
    "clean": true,
    "pg": 1012,
+   "pin": "named",
    "split": "tune",
    "tune_only": true,
    "vid": "RO0uWNJjwdg"
@@ -1695,6 +2425,7 @@
    "chart": "Jogging D16",
    "clean": true,
    "pg": 782,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "2JBm-E88anA"
@@ -1705,6 +2436,7 @@
    "chart": "Jogging D18",
    "clean": false,
    "pg": 906,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "rIrNmtIOLy8"
@@ -1715,7 +2447,8 @@
    "chart": "Jonathan's Dream S18",
    "clean": true,
    "pg": 1100,
-   "split": "tune",
+   "pin": null,
+   "split": "sealed",
    "tune_only": false,
    "vid": "GLBN4dsfAY8"
   },
@@ -1725,6 +2458,7 @@
    "chart": "K.O.A : Alice in Wonderworld - SHORT CUT - D18",
    "clean": true,
    "pg": 973,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "KV0Qlupj5zo"
@@ -1735,8 +2469,9 @@
    "chart": "K.O.A \\: Alice in Wonderworld - SHORT CUT - S16",
    "clean": true,
    "pg": 757,
+   "pin": "looked",
    "split": "tune",
-   "tune_only": false,
+   "tune_only": true,
    "vid": "-1UnSaF-7jA"
   },
   {
@@ -1745,8 +2480,9 @@
    "chart": "K.O.A \\: Alice in Wonderworld - SHORT CUT - S9",
    "clean": true,
    "pg": 502,
+   "pin": "looked",
    "split": "tune",
-   "tune_only": false,
+   "tune_only": true,
    "vid": "-1UnSaF-7jA"
   },
   {
@@ -1755,7 +2491,8 @@
    "chart": "Kill Them! S10",
    "clean": true,
    "pg": 535,
-   "split": "tune",
+   "pin": null,
+   "split": "sealed",
    "tune_only": false,
    "vid": "4Buxjf4CUt0"
   },
@@ -1765,6 +2502,7 @@
    "chart": "Kokugen Kairou Labyrinth D22",
    "clean": true,
    "pg": 1078,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "lhNpxhatIG8"
@@ -1775,6 +2513,7 @@
    "chart": "Kokugen Kairou Labyrinth S13",
    "clean": true,
    "pg": 616,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "wAE9u738eMg"
@@ -1785,6 +2524,7 @@
    "chart": "Kokugen Kairou Labyrinth S15",
    "clean": true,
    "pg": 770,
+   "pin": "named",
    "split": "tune",
    "tune_only": true,
    "vid": "wAE9u738eMg"
@@ -1795,7 +2535,8 @@
    "chart": "La Cinquantaine D13",
    "clean": true,
    "pg": 522,
-   "split": "sealed",
+   "pin": null,
+   "split": "validate",
    "tune_only": false,
    "vid": "Ri-kCNZ9P4g"
   },
@@ -1805,7 +2546,8 @@
    "chart": "La Cinquantaine S16",
    "clean": true,
    "pg": 864,
-   "split": "sealed",
+   "pin": null,
+   "split": "validate",
    "tune_only": false,
    "vid": "VjUnK51caDg"
   },
@@ -1815,7 +2557,8 @@
    "chart": "La Cinquantaine S19",
    "clean": true,
    "pg": 972,
-   "split": "sealed",
+   "pin": null,
+   "split": "validate",
    "tune_only": false,
    "vid": "VjUnK51caDg"
   },
@@ -1825,6 +2568,7 @@
    "chart": "Lacrimosa S17",
    "clean": true,
    "pg": 825,
+   "pin": "named",
    "split": "tune",
    "tune_only": true,
    "vid": "xqfWnmGKKHg"
@@ -1835,6 +2579,7 @@
    "chart": "Last Rebirth D17",
    "clean": true,
    "pg": 907,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "y7NvHRKR0qc"
@@ -1845,6 +2590,7 @@
    "chart": "Le Grand Bleu D10",
    "clean": true,
    "pg": 445,
+   "pin": null,
    "split": "validate",
    "tune_only": false,
    "vid": "gJnpde2qRHY"
@@ -1855,7 +2601,8 @@
    "chart": "Loki D20",
    "clean": true,
    "pg": 921,
-   "split": "sealed",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "UZQUNIRLnaM"
   },
@@ -1865,6 +2612,7 @@
    "chart": "Love Is A Danger Zone (Cranky Mix) S17",
    "clean": true,
    "pg": 1027,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "z9KzSPaiHo4"
@@ -1875,6 +2623,7 @@
    "chart": "Love is a Danger Zone - SHORT CUT - S13",
    "clean": true,
    "pg": 517,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "5bFAEeGDrv4"
@@ -1885,6 +2634,7 @@
    "chart": "Love is a Danger Zone S11",
    "clean": true,
    "pg": 502,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "jobUTz8pmSQ"
@@ -1895,6 +2645,7 @@
    "chart": "Love is a Danger Zone S17",
    "clean": false,
    "pg": 787,
+   "pin": "named",
    "split": "tune",
    "tune_only": true,
    "vid": "4_clp3QK814"
@@ -1905,6 +2656,7 @@
    "chart": "Love is a Danger Zone pt. 2 S11",
    "clean": true,
    "pg": 563,
+   "pin": "named",
    "split": "tune",
    "tune_only": true,
    "vid": "4Hu8kGknkvs"
@@ -1915,6 +2667,7 @@
    "chart": "Love is a Danger Zone pt. 2 S15",
    "clean": false,
    "pg": 814,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "lDOg-jw0MJI"
@@ -1925,7 +2678,8 @@
    "chart": "Love is a Danger Zone pt.2 [Another] S18",
    "clean": true,
    "pg": 764,
-   "split": "sealed",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "zJ8Wm0UYjug"
   },
@@ -1935,7 +2689,8 @@
    "chart": "Lucid(PIU Edit) S13",
    "clean": false,
    "pg": 591,
-   "split": "validate",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "quKHEuS3a-U"
   },
@@ -1945,7 +2700,8 @@
    "chart": "Lucid(PIU Edit) S7",
    "clean": true,
    "pg": 564,
-   "split": "validate",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "6StCTnDnm30"
   },
@@ -1955,7 +2711,8 @@
    "chart": "MURDOCH D14",
    "clean": true,
    "pg": 714,
-   "split": "sealed",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "Six9FWud9Ig"
   },
@@ -1965,7 +2722,8 @@
    "chart": "MURDOCH S11",
    "clean": true,
    "pg": 611,
-   "split": "sealed",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "oe2g-y-lD5s"
   },
@@ -1975,6 +2733,7 @@
    "chart": "Magical Vacation D13",
    "clean": true,
    "pg": 693,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "mk2hhdOxei8"
@@ -1985,6 +2744,7 @@
    "chart": "Magical Vacation S16",
    "clean": false,
    "pg": 790,
+   "pin": "named",
    "split": "tune",
    "tune_only": true,
    "vid": "pDM7hXmGfpM"
@@ -1995,7 +2755,8 @@
    "chart": "MilK S17",
    "clean": true,
    "pg": 812,
-   "split": "sealed",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "Hmy6l91pEIE"
   },
@@ -2005,7 +2766,8 @@
    "chart": "Mitotsudaira D16",
    "clean": true,
    "pg": 822,
-   "split": "validate",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "a1Va-gmWqH4"
   },
@@ -2015,7 +2777,8 @@
    "chart": "Moment Day D11",
    "clean": true,
    "pg": 473,
-   "split": "tune",
+   "pin": null,
+   "split": "validate",
    "tune_only": false,
    "vid": "B1OjGvnUALE"
   },
@@ -2025,6 +2788,7 @@
    "chart": "Monkey Fingers 2 S17",
    "clean": true,
    "pg": 729,
+   "pin": "named",
    "split": "tune",
    "tune_only": true,
    "vid": "2Wi-Ndy8j9A"
@@ -2035,7 +2799,8 @@
    "chart": "Mopemope S11",
    "clean": true,
    "pg": 500,
-   "split": "tune",
+   "pin": null,
+   "split": "sealed",
    "tune_only": false,
    "vid": "eRN5h7lgKow"
   },
@@ -2045,7 +2810,8 @@
    "chart": "Mopemope S15",
    "clean": true,
    "pg": 800,
-   "split": "tune",
+   "pin": null,
+   "split": "sealed",
    "tune_only": false,
    "vid": "kJEtwqb4QBc"
   },
@@ -2055,7 +2821,8 @@
    "chart": "Mr. Larpus S20",
    "clean": true,
    "pg": 932,
-   "split": "sealed",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "bRghLQqHfmQ"
   },
@@ -2065,6 +2832,7 @@
    "chart": "My Way D16",
    "clean": false,
    "pg": 549,
+   "pin": "named",
    "split": "tune",
    "tune_only": true,
    "vid": "3RtKAjQdWl0"
@@ -2075,28 +2843,9 @@
    "chart": "My Way S15",
    "clean": true,
    "pg": 507,
+   "pin": "named",
    "split": "tune",
    "tune_only": true,
-   "vid": "bXMj-YNDufs"
-  },
-  {
-   "band": "R",
-   "bench": false,
-   "chart": "My Way S4",
-   "clean": true,
-   "pg": 201,
-   "split": "tune",
-   "tune_only": false,
-   "vid": "A-ua4qFcTYQ"
-  },
-  {
-   "band": "R",
-   "bench": false,
-   "chart": "My Way S8",
-   "clean": true,
-   "pg": 507,
-   "split": "tune",
-   "tune_only": false,
    "vid": "bXMj-YNDufs"
   },
   {
@@ -2105,7 +2854,8 @@
    "chart": "N S16",
    "clean": false,
    "pg": 601,
-   "split": "tune",
+   "pin": null,
+   "split": "validate",
    "tune_only": false,
    "vid": "o9CESJhXd0M"
   },
@@ -2115,6 +2865,7 @@
    "chart": "Naissance D12",
    "clean": false,
    "pg": 244,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "lPUSMA2mIu0"
@@ -2125,7 +2876,8 @@
    "chart": "Nakakapagpabagabag D20",
    "clean": true,
    "pg": 1270,
-   "split": "validate",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "Ieozs4zdaZg"
   },
@@ -2135,7 +2887,8 @@
    "chart": "Nakakapagpabagabag S19",
    "clean": false,
    "pg": 1278,
-   "split": "validate",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "riSgyL1JZq0"
   },
@@ -2145,7 +2898,8 @@
    "chart": "Necromancy S10",
    "clean": false,
    "pg": 575,
-   "split": "validate",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "FSf6CTEqirI"
   },
@@ -2155,7 +2909,8 @@
    "chart": "Nemesis S16",
    "clean": true,
    "pg": 1000,
-   "split": "validate",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "ymYZcLGCi3Q"
   },
@@ -2165,7 +2920,8 @@
    "chart": "Nihilism - Another Ver. - D17",
    "clean": true,
    "pg": 912,
-   "split": "tune",
+   "pin": null,
+   "split": "sealed",
    "tune_only": false,
    "vid": "4dUjYYaPCRs"
   },
@@ -2175,7 +2931,8 @@
    "chart": "Nihilism - Another Ver. - S15",
    "clean": true,
    "pg": 807,
-   "split": "tune",
+   "pin": null,
+   "split": "sealed",
    "tune_only": false,
    "vid": "owVgTSjkBEU"
   },
@@ -2185,6 +2942,7 @@
    "chart": "Nxde D17",
    "clean": false,
    "pg": 828,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "IkSI_xMbFTs"
@@ -2195,8 +2953,9 @@
    "chart": "Nxde S14",
    "clean": true,
    "pg": 688,
+   "pin": "looked",
    "split": "tune",
-   "tune_only": false,
+   "tune_only": true,
    "vid": "rpiAVnIZKpQ"
   },
   {
@@ -2205,6 +2964,7 @@
    "chart": "Nxde S16",
    "clean": false,
    "pg": 827,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "rpiAVnIZKpQ"
@@ -2215,6 +2975,7 @@
    "chart": "Nyarlathotep S18",
    "clean": false,
    "pg": 1110,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "PL3pUD3_3aE"
@@ -2225,6 +2986,7 @@
    "chart": "Obelisque D15",
    "clean": true,
    "pg": 776,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "qOc2mNfIpEA"
@@ -2235,7 +2997,8 @@
    "chart": "Obliteration D10",
    "clean": true,
    "pg": 435,
-   "split": "validate",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "1Z084bkHkeI"
   },
@@ -2245,7 +3008,8 @@
    "chart": "Obliteration S10",
    "clean": true,
    "pg": 507,
-   "split": "validate",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "KXqCyxXP6Zk"
   },
@@ -2255,7 +3019,8 @@
    "chart": "Over The Horizon S11",
    "clean": false,
    "pg": 511,
-   "split": "validate",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "KcD-j2sZR-M"
   },
@@ -2265,7 +3030,8 @@
    "chart": "Over The Horizon S14",
    "clean": true,
    "pg": 789,
-   "split": "validate",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "KcD-j2sZR-M"
   },
@@ -2275,6 +3041,7 @@
    "chart": "Overblow D19",
    "clean": true,
    "pg": 1069,
+   "pin": "named",
    "split": "tune",
    "tune_only": true,
    "vid": "YOco1E3RoNw"
@@ -2285,7 +3052,8 @@
    "chart": "Oy Oy Oy D13",
    "clean": true,
    "pg": 679,
-   "split": "tune",
+   "pin": null,
+   "split": "sealed",
    "tune_only": false,
    "vid": "tpf3XxvA0gc"
   },
@@ -2295,6 +3063,7 @@
    "chart": "PANDORA D18",
    "clean": true,
    "pg": 1056,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "eqWKmJoBL6E"
@@ -2305,6 +3074,7 @@
    "chart": "PANDORA S17",
    "clean": true,
    "pg": 1043,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "LRszE2vps1o"
@@ -2315,6 +3085,7 @@
    "chart": "PRIME2 Opening - SHORT CUT - S12",
    "clean": true,
    "pg": 489,
+   "pin": null,
    "split": "sealed",
    "tune_only": false,
    "vid": "lqbeB-ZCBXE"
@@ -2325,6 +3096,7 @@
    "chart": "PRIME2 Opening - SHORT CUT - S17",
    "clean": true,
    "pg": 794,
+   "pin": null,
    "split": "sealed",
    "tune_only": false,
    "vid": "lqbeB-ZCBXE"
@@ -2335,6 +3107,7 @@
    "chart": "PRIME2 Opening - SHORT CUT - S7",
    "clean": true,
    "pg": 226,
+   "pin": null,
    "split": "sealed",
    "tune_only": false,
    "vid": "sNxYAGUxDUA"
@@ -2345,6 +3118,7 @@
    "chart": "PaPa Gonzales S16",
    "clean": true,
    "pg": 597,
+   "pin": "named",
    "split": "tune",
    "tune_only": true,
    "vid": "XX3igOboGV8"
@@ -2355,6 +3129,7 @@
    "chart": "Passacaglia D23",
    "clean": true,
    "pg": 1316,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "hm6VufTBeSc"
@@ -2365,6 +3140,7 @@
    "chart": "Passacaglia S12",
    "clean": true,
    "pg": 550,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "JH0ybTeCUt8"
@@ -2375,6 +3151,7 @@
    "chart": "Passacaglia S4",
    "clean": true,
    "pg": 266,
+   "pin": "named",
    "split": "tune",
    "tune_only": true,
    "vid": "ZrOFrxcff_Q"
@@ -2385,6 +3162,7 @@
    "chart": "Passacaglia S8",
    "clean": true,
    "pg": 527,
+   "pin": "named",
    "split": "tune",
    "tune_only": true,
    "vid": "JH0ybTeCUt8"
@@ -2395,6 +3173,7 @@
    "chart": "Pavane D17",
    "clean": true,
    "pg": 925,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "Zl4oeQISP2E"
@@ -2405,7 +3184,8 @@
    "chart": "Phantom -Intermezzo- S7",
    "clean": true,
    "pg": 446,
-   "split": "sealed",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "yRvUXMSy1Zg"
   },
@@ -2415,6 +3195,7 @@
    "chart": "Phantom D15",
    "clean": true,
    "pg": 507,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "y2jseiLkkVg"
@@ -2425,6 +3206,7 @@
    "chart": "Pine Nut S20",
    "clean": false,
    "pg": 943,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "tckPFQWMcZM"
@@ -2435,6 +3217,7 @@
    "chart": "Point Zero One D11",
    "clean": true,
    "pg": 522,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "6m8v2Fm2QGE"
@@ -2445,6 +3228,7 @@
    "chart": "Point Zero One D17",
    "clean": true,
    "pg": 857,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "xoCKfAgs56w"
@@ -2455,6 +3239,7 @@
    "chart": "Point Zero One S20",
    "clean": true,
    "pg": 1275,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "y_MFgkfc99Q"
@@ -2465,7 +3250,8 @@
    "chart": "Pop The Track - SHORT CUT - D16",
    "clean": true,
    "pg": 882,
-   "split": "tune",
+   "pin": null,
+   "split": "sealed",
    "tune_only": false,
    "vid": "npeDr9bumF4"
   },
@@ -2475,7 +3261,8 @@
    "chart": "Pop The Track S18",
    "clean": true,
    "pg": 1048,
-   "split": "tune",
+   "pin": null,
+   "split": "sealed",
    "tune_only": false,
    "vid": "7E5dzDX5rE8"
   },
@@ -2485,7 +3272,8 @@
    "chart": "Poseidon - SHORT CUT - S11",
    "clean": true,
    "pg": 468,
-   "split": "tune",
+   "pin": null,
+   "split": "validate",
    "tune_only": false,
    "vid": "qYaVIP8efzU"
   },
@@ -2495,7 +3283,8 @@
    "chart": "Poseidon - SHORT CUT - S14",
    "clean": true,
    "pg": 610,
-   "split": "tune",
+   "pin": null,
+   "split": "validate",
    "tune_only": false,
    "vid": "qYaVIP8efzU"
   },
@@ -2505,6 +3294,7 @@
    "chart": "Pumping Up D15",
    "clean": true,
    "pg": 606,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "GePmxcNzbDM"
@@ -2515,6 +3305,7 @@
    "chart": "Pumping Up S10",
    "clean": true,
    "pg": 333,
+   "pin": "named",
    "split": "tune",
    "tune_only": true,
    "vid": "7QISf3hse1A"
@@ -2525,6 +3316,7 @@
    "chart": "Pumping Up S13",
    "clean": true,
    "pg": 490,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "M1nawo2Zu1A"
@@ -2535,7 +3327,8 @@
    "chart": "Pumptris 8Bit ver. - SHORT CUT - S8",
    "clean": true,
    "pg": 483,
-   "split": "validate",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "jc1m7sU4A_g"
   },
@@ -2545,8 +3338,9 @@
    "chart": "Pumptris Quattro S18",
    "clean": true,
    "pg": 1660,
+   "pin": "looked",
    "split": "tune",
-   "tune_only": false,
+   "tune_only": true,
    "vid": "hpiXC2G96Rw"
   },
   {
@@ -2555,7 +3349,8 @@
    "chart": "Ragnarok D13",
    "clean": true,
    "pg": 692,
-   "split": "tune",
+   "pin": null,
+   "split": "validate",
    "tune_only": false,
    "vid": "Na9CeGQytO0"
   },
@@ -2565,7 +3360,8 @@
    "chart": "Ragnarok S12",
    "clean": true,
    "pg": 589,
-   "split": "tune",
+   "pin": null,
+   "split": "validate",
    "tune_only": false,
    "vid": "TkQL-g3Co7A"
   },
@@ -2575,7 +3371,8 @@
    "chart": "Ragnarok S8",
    "clean": true,
    "pg": 540,
-   "split": "tune",
+   "pin": null,
+   "split": "validate",
    "tune_only": false,
    "vid": "TkQL-g3Co7A"
   },
@@ -2585,6 +3382,7 @@
    "chart": "Reality S9",
    "clean": true,
    "pg": 332,
+   "pin": "named",
    "split": "tune",
    "tune_only": true,
    "vid": "P1ycaN8mNZM"
@@ -2595,7 +3393,8 @@
    "chart": "Red Snow D13",
    "clean": true,
    "pg": 567,
-   "split": "tune",
+   "pin": null,
+   "split": "validate",
    "tune_only": false,
    "vid": "7f_dUrjEjqY"
   },
@@ -2605,7 +3404,8 @@
    "chart": "Reminiscence D11",
    "clean": false,
    "pg": 568,
-   "split": "tune",
+   "pin": null,
+   "split": "validate",
    "tune_only": false,
    "vid": "126U8dh3XM8"
   },
@@ -2615,7 +3415,8 @@
    "chart": "Reminiscence S10",
    "clean": false,
    "pg": 551,
-   "split": "tune",
+   "pin": null,
+   "split": "validate",
    "tune_only": false,
    "vid": "Z-E2QcUJk9g"
   },
@@ -2625,6 +3426,7 @@
    "chart": "Requiem S16",
    "clean": true,
    "pg": 900,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "q-y5gpG7O6s"
@@ -2635,7 +3437,8 @@
    "chart": "Robot battle S14",
    "clean": false,
    "pg": 551,
-   "split": "sealed",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "hizQl3XhLxM"
   },
@@ -2645,7 +3448,8 @@
    "chart": "Rock the house - SHORT CUT - S18",
    "clean": true,
    "pg": 805,
-   "split": "tune",
+   "pin": null,
+   "split": "validate",
    "tune_only": false,
    "vid": "zb6XaxyzWBI"
   },
@@ -2655,7 +3459,8 @@
    "chart": "STAGER S11",
    "clean": true,
    "pg": 537,
-   "split": "validate",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "GYOZ8Cp73sU"
   },
@@ -2665,7 +3470,8 @@
    "chart": "STAGER S17",
    "clean": true,
    "pg": 712,
-   "split": "validate",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "q-PvU0sGgVQ"
   },
@@ -2675,7 +3481,8 @@
    "chart": "STORM D16",
    "clean": false,
    "pg": 659,
-   "split": "tune",
+   "pin": null,
+   "split": "validate",
    "tune_only": false,
    "vid": "cGn7Fm6Dh_w"
   },
@@ -2685,6 +3492,7 @@
    "chart": "Sarabande S12",
    "clean": true,
    "pg": 638,
+   "pin": null,
    "split": "validate",
    "tune_only": false,
    "vid": "qdV-rSVLZpc"
@@ -2695,6 +3503,7 @@
    "chart": "Scorpion King S15",
    "clean": true,
    "pg": 796,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "hVBGP2wEI4U"
@@ -2705,6 +3514,7 @@
    "chart": "Set Me Up D17",
    "clean": true,
    "pg": 824,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "hYfaL1fmaVs"
@@ -2715,6 +3525,7 @@
    "chart": "Set Me Up S14",
    "clean": true,
    "pg": 634,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "Ii5LlE3aznY"
@@ -2725,6 +3536,7 @@
    "chart": "Set me up S10",
    "clean": true,
    "pg": 274,
+   "pin": "named",
    "split": "tune",
    "tune_only": true,
    "vid": "Ii5LlE3aznY"
@@ -2735,6 +3547,7 @@
    "chart": "She Likes Pizza D11",
    "clean": true,
    "pg": 300,
+   "pin": "named",
    "split": "tune",
    "tune_only": true,
    "vid": "Cwt1seaJnxM"
@@ -2745,6 +3558,7 @@
    "chart": "She Likes Pizza S10",
    "clean": true,
    "pg": 303,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "IyYNcWMMGjQ"
@@ -2755,7 +3569,8 @@
    "chart": "Shub Niggurath S16",
    "clean": false,
    "pg": 903,
-   "split": "validate",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "wJ1veCzFUQE"
   },
@@ -2765,7 +3580,8 @@
    "chart": "Silhouette Effect S10",
    "clean": true,
    "pg": 640,
-   "split": "validate",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "KVM_tG19cg0"
   },
@@ -2775,7 +3591,8 @@
    "chart": "Skeptic S12",
    "clean": true,
    "pg": 600,
-   "split": "tune",
+   "pin": null,
+   "split": "validate",
    "tune_only": false,
    "vid": "W0B5Q74LgUA"
   },
@@ -2785,6 +3602,7 @@
    "chart": "Slam S5",
    "clean": true,
    "pg": 192,
+   "pin": "named",
    "split": "tune",
    "tune_only": true,
    "vid": "txKtdvCPj8Q"
@@ -2795,6 +3613,7 @@
    "chart": "Smells Like A Chocolate S3",
    "clean": true,
    "pg": 140,
+   "pin": "named",
    "split": "tune",
    "tune_only": true,
    "vid": "9BFsXKRfP18"
@@ -2805,19 +3624,10 @@
    "chart": "Smile Diary D9",
    "clean": true,
    "pg": 460,
-   "split": "validate",
-   "tune_only": false,
-   "vid": "_zP4vcqmS04"
-  },
-  {
-   "band": "C",
-   "bench": false,
-   "chart": "Solitary S6",
-   "clean": false,
-   "pg": 305,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
-   "vid": "obPE9ohrkLw"
+   "vid": "_zP4vcqmS04"
   },
   {
    "band": "C",
@@ -2825,7 +3635,8 @@
    "chart": "Sorceress Elise D13",
    "clean": true,
    "pg": 573,
-   "split": "tune",
+   "pin": null,
+   "split": "validate",
    "tune_only": false,
    "vid": "r8rg62V99ig"
   },
@@ -2835,6 +3646,7 @@
    "chart": "Spray S17",
    "clean": true,
    "pg": 1039,
+   "pin": null,
    "split": "sealed",
    "tune_only": false,
    "vid": "u9q2A4Ntfx4"
@@ -2845,6 +3657,7 @@
    "chart": "Star Command S13",
    "clean": true,
    "pg": 668,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "UICE7WSqB3A"
@@ -2855,6 +3668,7 @@
    "chart": "Stardream (feat. Romelon) D11",
    "clean": true,
    "pg": 455,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "gHbPRLYgnp0"
@@ -2865,6 +3679,7 @@
    "chart": "Stardream (feat. Romelon) S10",
    "clean": true,
    "pg": 477,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "H9_i-4cECmk"
@@ -2875,6 +3690,7 @@
    "chart": "Stardream (feat. Romelon) S15",
    "clean": true,
    "pg": 727,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "H9_i-4cECmk"
@@ -2885,7 +3701,8 @@
    "chart": "Stardust Overdrive D16",
    "clean": true,
    "pg": 854,
-   "split": "tune",
+   "pin": null,
+   "split": "sealed",
    "tune_only": false,
    "vid": "JuRRG8AgI1k"
   },
@@ -2895,7 +3712,8 @@
    "chart": "Stardust Overdrive S18",
    "clean": true,
    "pg": 1147,
-   "split": "tune",
+   "pin": null,
+   "split": "sealed",
    "tune_only": false,
    "vid": "XZue6oZdY4E"
   },
@@ -2905,7 +3723,8 @@
    "chart": "Street Show Down S16",
    "clean": true,
    "pg": 714,
-   "split": "tune",
+   "pin": null,
+   "split": "sealed",
    "tune_only": false,
    "vid": "RY4lKbYhhRg"
   },
@@ -2915,7 +3734,8 @@
    "chart": "Sudden Appearance Image S13",
    "clean": true,
    "pg": 550,
-   "split": "tune",
+   "pin": null,
+   "split": "validate",
    "tune_only": false,
    "vid": "VEeAndlorfw"
   },
@@ -2925,7 +3745,8 @@
    "chart": "Sugar Conspiracy Theory S10",
    "clean": true,
    "pg": 589,
-   "split": "tune",
+   "pin": null,
+   "split": "sealed",
    "tune_only": false,
    "vid": "Iek3NU_C3m0"
   },
@@ -2935,7 +3756,8 @@
    "chart": "Sugar Plum D11",
    "clean": true,
    "pg": 407,
-   "split": "sealed",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "XWCjV0uRUvw"
   },
@@ -2945,7 +3767,8 @@
    "chart": "Super Fantasy - SHORT CUT - S19",
    "clean": false,
    "pg": 825,
-   "split": "tune",
+   "pin": null,
+   "split": "validate",
    "tune_only": false,
    "vid": "Ip9-ro43B1M"
   },
@@ -2955,7 +3778,8 @@
    "chart": "Super Stylin' D21",
    "clean": true,
    "pg": 1000,
-   "split": "sealed",
+   "pin": null,
+   "split": "validate",
    "tune_only": false,
    "vid": "SgpXK2Xr9gw"
   },
@@ -2965,7 +3789,8 @@
    "chart": "Switronic S11",
    "clean": true,
    "pg": 551,
-   "split": "sealed",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "o65hZ2_NpSc"
   },
@@ -2975,6 +3800,7 @@
    "chart": "TOMBOY S17",
    "clean": true,
    "pg": 1014,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "KDa7nObCKsg"
@@ -2985,7 +3811,8 @@
    "chart": "Take Out S11",
    "clean": true,
    "pg": 618,
-   "split": "tune",
+   "pin": null,
+   "split": "sealed",
    "tune_only": false,
    "vid": "YxpRcZ0lR7E"
   },
@@ -2995,6 +3822,7 @@
    "chart": "Teddy Bear D15",
    "clean": true,
    "pg": 560,
+   "pin": "named",
    "split": "tune",
    "tune_only": true,
    "vid": "OUZl9CRwJJM"
@@ -3005,8 +3833,9 @@
    "chart": "Teddy Bear S17",
    "clean": true,
    "pg": 867,
+   "pin": "looked",
    "split": "tune",
-   "tune_only": false,
+   "tune_only": true,
    "vid": "DqdSB8-v1NU"
   },
   {
@@ -3015,6 +3844,7 @@
    "chart": "Telling Fortune Flower D13",
    "clean": true,
    "pg": 531,
+   "pin": null,
    "split": "validate",
    "tune_only": false,
    "vid": "MDaqbqHgScI"
@@ -3025,6 +3855,7 @@
    "chart": "The Festival of Ghost2 (Sneak) S20",
    "clean": false,
    "pg": 899,
+   "pin": null,
    "split": "sealed",
    "tune_only": false,
    "vid": "lCI1UWHNfUg"
@@ -3035,7 +3866,8 @@
    "chart": "Till The End Of Time D13",
    "clean": true,
    "pg": 500,
-   "split": "validate",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "Z624XAMdKXQ"
   },
@@ -3045,6 +3877,7 @@
    "chart": "Timing S15",
    "clean": true,
    "pg": 863,
+   "pin": "named",
    "split": "tune",
    "tune_only": true,
    "vid": "xznzRCtN_C0"
@@ -3055,7 +3888,8 @@
    "chart": "Tropicanic S16",
    "clean": true,
    "pg": 905,
-   "split": "sealed",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "MADC6ZgZYj4"
   },
@@ -3065,6 +3899,7 @@
    "chart": "U Got 2 Know S19",
    "clean": true,
    "pg": 866,
+   "pin": null,
    "split": "sealed",
    "tune_only": false,
    "vid": "3LvLb4K7cYM"
@@ -3075,6 +3910,7 @@
    "chart": "U Got 2 Know S20",
    "clean": true,
    "pg": 903,
+   "pin": null,
    "split": "sealed",
    "tune_only": false,
    "vid": "wuBXEISCSxE"
@@ -3085,6 +3921,7 @@
    "chart": "U Got Me Rocking S9",
    "clean": true,
    "pg": 498,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "TIwZThg3QPs"
@@ -3095,7 +3932,8 @@
    "chart": "Ugly Dee D18",
    "clean": true,
    "pg": 1001,
-   "split": "validate",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "rp_kBjCp1nM"
   },
@@ -3105,7 +3943,8 @@
    "chart": "Ugly Dee S10",
    "clean": true,
    "pg": 432,
-   "split": "validate",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "wG1i5lTIvS8"
   },
@@ -3115,6 +3954,7 @@
    "chart": "Ugly Duck Toccata S17",
    "clean": false,
    "pg": 887,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "JsRq0UcqSJk"
@@ -3125,7 +3965,8 @@
    "chart": "Uranium D17",
    "clean": true,
    "pg": 700,
-   "split": "sealed",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "WpE2wpdrnQ8"
   },
@@ -3135,6 +3976,7 @@
    "chart": "Utopia S17",
    "clean": false,
    "pg": 974,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "8mxC1fy8ZAk"
@@ -3145,6 +3987,7 @@
    "chart": "V3 S14",
    "clean": true,
    "pg": 753,
+   "pin": null,
    "split": "sealed",
    "tune_only": false,
    "vid": "DiApgl7bQYI"
@@ -3155,6 +3998,7 @@
    "chart": "VANISH D10",
    "clean": true,
    "pg": 411,
+   "pin": null,
    "split": "validate",
    "tune_only": false,
    "vid": "RLOBO63gCdQ"
@@ -3165,6 +4009,7 @@
    "chart": "VANISH D13",
    "clean": true,
    "pg": 619,
+   "pin": null,
    "split": "validate",
    "tune_only": false,
    "vid": "No_5ynaNr5g"
@@ -3175,6 +4020,7 @@
    "chart": "VANISH S12",
    "clean": true,
    "pg": 769,
+   "pin": null,
    "split": "validate",
    "tune_only": false,
    "vid": "WkWAcnMrrrw"
@@ -3185,7 +4031,8 @@
    "chart": "Vacuum S19",
    "clean": true,
    "pg": 1190,
-   "split": "sealed",
+   "pin": null,
+   "split": "validate",
    "tune_only": false,
    "vid": "2ZZsfVHO83w"
   },
@@ -3195,7 +4042,8 @@
    "chart": "Versailles D12",
    "clean": true,
    "pg": 475,
-   "split": "tune",
+   "pin": null,
+   "split": "sealed",
    "tune_only": false,
    "vid": "2p9eK3U1N9c"
   },
@@ -3205,7 +4053,8 @@
    "chart": "Versailles S16",
    "clean": true,
    "pg": 864,
-   "split": "tune",
+   "pin": null,
+   "split": "sealed",
    "tune_only": false,
    "vid": "5c-ia3qOrWM"
   },
@@ -3215,7 +4064,8 @@
    "chart": "Violet Perfume D18",
    "clean": false,
    "pg": 954,
-   "split": "tune",
+   "pin": null,
+   "split": "validate",
    "tune_only": false,
    "vid": "rdOftxOAIcc"
   },
@@ -3225,6 +4075,7 @@
    "chart": "Visual Dream II (In Fiction) D11",
    "clean": true,
    "pg": 596,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "5VRef5sXdNc"
@@ -3235,7 +4086,8 @@
    "chart": "WHISPER D18",
    "clean": false,
    "pg": 818,
-   "split": "tune",
+   "pin": null,
+   "split": "sealed",
    "tune_only": false,
    "vid": "yIXwhYNToq0"
   },
@@ -3245,7 +4097,8 @@
    "chart": "WHISPER S16",
    "clean": false,
    "pg": 816,
-   "split": "tune",
+   "pin": null,
+   "split": "sealed",
    "tune_only": false,
    "vid": "spVLZd_pyQ8"
   },
@@ -3255,6 +4108,7 @@
    "chart": "We will meet again D11",
    "clean": true,
    "pg": 300,
+   "pin": "named",
    "split": "tune",
    "tune_only": true,
    "vid": "SqpYgEUEARk"
@@ -3265,6 +4119,7 @@
    "chart": "We will meet again S13",
    "clean": true,
    "pg": 510,
+   "pin": "named",
    "split": "tune",
    "tune_only": true,
    "vid": "j63He18RRoU"
@@ -3275,19 +4130,10 @@
    "chart": "Wedding Crashers - SHORT CUT - S4",
    "clean": true,
    "pg": 284,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "0LMEZTnDzKM"
-  },
-  {
-   "band": "L",
-   "bench": false,
-   "chart": "Wedding Crashers S10",
-   "clean": true,
-   "pg": 545,
-   "split": "tune",
-   "tune_only": true,
-   "vid": "rIXOKDQGaH8"
   },
   {
    "band": "R",
@@ -3295,6 +4141,7 @@
    "chart": "Wedding Crashers S16",
    "clean": true,
    "pg": 900,
+   "pin": "named",
    "split": "tune",
    "tune_only": true,
    "vid": "rIXOKDQGaH8"
@@ -3305,6 +4152,7 @@
    "chart": "Wicked Legend S20",
    "clean": true,
    "pg": 1000,
+   "pin": null,
    "split": "validate",
    "tune_only": false,
    "vid": "owRRU54fiBk"
@@ -3315,6 +4163,7 @@
    "chart": "Will-O-The-Wisp S16",
    "clean": true,
    "pg": 500,
+   "pin": "named",
    "split": "tune",
    "tune_only": true,
    "vid": "Dkpv7LP8LGI"
@@ -3325,6 +4174,7 @@
    "chart": "Windmill D14",
    "clean": true,
    "pg": 618,
+   "pin": null,
    "split": "validate",
    "tune_only": false,
    "vid": "1Rl3S9KBimA"
@@ -3335,6 +4185,7 @@
    "chart": "Windmill S13",
    "clean": true,
    "pg": 622,
+   "pin": null,
    "split": "validate",
    "tune_only": false,
    "vid": "lov48h4aM8A"
@@ -3345,6 +4196,7 @@
    "chart": "With my Lover S12",
    "clean": false,
    "pg": 352,
+   "pin": "named",
    "split": "tune",
    "tune_only": true,
    "vid": "v58t4Vqw4ZE"
@@ -3355,6 +4207,7 @@
    "chart": "X-Rave - SHORT CUT - S16",
    "clean": true,
    "pg": 811,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "E2ffqX-1kvY"
@@ -3365,7 +4218,8 @@
    "chart": "XTREE D16",
    "clean": false,
    "pg": 707,
-   "split": "sealed",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "IZ12SgIbZi4"
   },
@@ -3375,7 +4229,8 @@
    "chart": "XTREE D22",
    "clean": true,
    "pg": 1097,
-   "split": "sealed",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "Dj2YnGZqnqY"
   },
@@ -3385,7 +4240,8 @@
    "chart": "XTREE S14",
    "clean": true,
    "pg": 601,
-   "split": "sealed",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "at1O_SlDHKM"
   },
@@ -3395,7 +4251,8 @@
    "chart": "XTREE S9",
    "clean": true,
    "pg": 507,
-   "split": "sealed",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "at1O_SlDHKM"
   },
@@ -3405,7 +4262,8 @@
    "chart": "XX OPENING - SHORT CUT - S6",
    "clean": true,
    "pg": 325,
-   "split": "validate",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "0-ihickoY9M"
   },
@@ -3415,6 +4273,7 @@
    "chart": "YOU AND I D20",
    "clean": true,
    "pg": 1200,
+   "pin": "named",
    "split": "tune",
    "tune_only": true,
    "vid": "BsuEsYfbLjw"
@@ -3425,6 +4284,7 @@
    "chart": "YOU AND I S7",
    "clean": false,
    "pg": 456,
+   "pin": null,
    "split": "tune",
    "tune_only": false,
    "vid": "j2W1CPb_of0"
@@ -3435,7 +4295,8 @@
    "chart": "Yo! Say!! Fairy!!! D18",
    "clean": false,
    "pg": 772,
-   "split": "sealed",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "qiVtq1X09Lo"
   },
@@ -3445,7 +4306,8 @@
    "chart": "Yo! Say!! Fairy!!! S11",
    "clean": true,
    "pg": 465,
-   "split": "sealed",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "xHgkQQXqM7g"
   },
@@ -3455,7 +4317,8 @@
    "chart": "Yog-Sothoth - SHORT CUT - S14",
    "clean": true,
    "pg": 637,
-   "split": "sealed",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "z43q5LY0KRk"
   },
@@ -3465,7 +4328,8 @@
    "chart": "Yog-Sothoth - SHORT CUT - S21",
    "clean": false,
    "pg": 1036,
-   "split": "sealed",
+   "pin": null,
+   "split": "tune",
    "tune_only": false,
    "vid": "idRhD0rAON8"
   },
@@ -3475,6 +4339,7 @@
    "chart": "You Got Me Crazy S17",
    "clean": true,
    "pg": 861,
+   "pin": null,
    "split": "validate",
    "tune_only": false,
    "vid": "sU1kDxB0-Wg"
@@ -3485,6 +4350,7 @@
    "chart": "You Got Me Crazy S18",
    "clean": true,
    "pg": 1026,
+   "pin": null,
    "split": "validate",
    "tune_only": false,
    "vid": "sU1kDxB0-Wg"
@@ -3522,36 +4388,38 @@
     "manifest": {
      "floors": {
       "0.60": {
-       "above_maxcombo": 36294,
-       "below_4": 11964,
-       "confident": 1162030,
-       "fc_confident": 391341,
+       "above_maxcombo": 35959,
+       "below_4": 11828,
+       "confident": 1142516,
+       "fc_confident": 385476,
        "fc_none": 9,
-       "fc_off_chain": 85187,
-       "fc_pg9": 26,
-       "fc_pgno9": 126,
-       "fc_right_pgno9": 108,
-       "fc_scans": 152,
-       "frames": 3989367,
-       "scans": 493
+       "fc_off_chain": 83893,
+       "fc_pg9": 25,
+       "fc_pgno9": 125,
+       "fc_right_pgno9": 107,
+       "fc_scans": 150,
+       "frames": 3925650,
+       "scans": 485
       },
       "0.70": {
-       "above_maxcombo": 23076,
-       "below_4": 10819,
-       "confident": 1035151,
-       "fc_confident": 347276,
+       "above_maxcombo": 22976,
+       "below_4": 10701,
+       "confident": 1017847,
+       "fc_confident": 342140,
        "fc_none": 13,
-       "fc_off_chain": 48737,
-       "fc_pg9": 26,
-       "fc_pgno9": 126,
-       "fc_right_pgno9": 108,
-       "fc_scans": 152,
-       "frames": 3989367,
-       "scans": 493
+       "fc_off_chain": 48043,
+       "fc_pg9": 25,
+       "fc_pgno9": 125,
+       "fc_right_pgno9": 107,
+       "fc_scans": 150,
+       "frames": 3925650,
+       "scans": 485
       }
      },
+     "population_sha": "80572ad1807d3174900152c3569c51113e06841eb63d9182aa434c36837ff6d1",
      "rev": "rev0",
-     "scans_sha": "123e4a409438b3bd2eb371a00204a9f5b58f3ef4a9b88ca59d4c35bd3487c22e"
+     "scans_sha": "123e4a409438b3bd2eb371a00204a9f5b58f3ef4a9b88ca59d4c35bd3487c22e",
+     "split_sha": "00113ee32018989329ae50cfc2a13a704d9c3bfc45563ebe89abc013a3f3bf15"
     }
    },
    "name": "rev0",
@@ -7190,5 +8058,33 @@
    "ok"
   ]
  ],
- "tool": "counter_bench"
+ "tool": "counter_bench",
+ "tune_looks": [
+  {
+   "bands": 12,
+   "kind": "pre-log",
+   "note": "reconstructed 2026-09-27: the development test grades and the rev0 tune audit ran before this log existed and could read only bands with crops; these are every band that had crops (the 12 superseded old-feature crops and the one current crop)",
+   "rev": "rev0",
+   "time": "2026-09-27T18:06:56"
+  }
+ ],
+ "verify": {
+  "code": "5497f5005cbe1980",
+  "diff_rows": 0,
+  "labels": "5f8640f8766721a5",
+  "n": 1,
+  "same": 1,
+  "scans": [
+   {
+    "band": "C",
+    "crops": "YOco1E3RoNw.C.k643eec30e2ad.npz",
+    "differ": 0,
+    "rows": 3670,
+    "stride": 2,
+    "vid": "YOco1E3RoNw"
+   }
+  ],
+  "stride_code": "79cec208a9e4676a",
+  "time": "2026-09-27T18:15:02"
+ }
 }
