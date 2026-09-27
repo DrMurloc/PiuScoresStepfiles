@@ -127,7 +127,285 @@
    "key_sha256": "9b37d34a67849a3e3ff7658a3f515dc915ae4170df7043d0b990f67ada0359c7",
    "packets": [
     "dd81646a16"
-   ]
+   ],
+   "readings": {
+    "d0_1": {
+     "readers": [
+      "0",
+      "0"
+     ],
+     "reading": "0",
+     "sha": "ef1bbce2ae7982d1",
+     "voided": [
+      false,
+      false
+     ]
+    },
+    "d0_imag0": {
+     "readers": [
+      "X",
+      "X"
+     ],
+     "reading": "X",
+     "sha": "a5016c54c743ccf6",
+     "voided": [
+      false,
+      false
+     ]
+    },
+    "d1_1": {
+     "readers": [
+      "1",
+      "1"
+     ],
+     "reading": "1",
+     "sha": "032064d55332df56",
+     "voided": [
+      false,
+      false
+     ]
+    },
+    "d1_2": {
+     "readers": [
+      "1",
+      "1"
+     ],
+     "reading": "1",
+     "sha": "a5c7227776455aae",
+     "voided": [
+      false,
+      false
+     ]
+    },
+    "d2_1": {
+     "readers": [
+      "2",
+      "2"
+     ],
+     "reading": "2",
+     "sha": "2746f20f97ab2909",
+     "voided": [
+      false,
+      false
+     ]
+    },
+    "d2_imag0": {
+     "readers": [
+      "X",
+      "X"
+     ],
+     "reading": "X",
+     "sha": "5c5adb976d970c48",
+     "voided": [
+      false,
+      false
+     ]
+    },
+    "d3_1": {
+     "readers": [
+      "3",
+      "3"
+     ],
+     "reading": "3",
+     "sha": "96a1e42d83d5db72",
+     "voided": [
+      false,
+      false
+     ]
+    },
+    "d4_1": {
+     "readers": [
+      "4",
+      "4"
+     ],
+     "reading": "4",
+     "sha": "82eb914085846add",
+     "voided": [
+      false,
+      false
+     ]
+    },
+    "d4_2": {
+     "readers": [
+      "4",
+      "4"
+     ],
+     "reading": "4",
+     "sha": "2b246065fc4f38ae",
+     "voided": [
+      false,
+      false
+     ]
+    },
+    "d4_3": {
+     "readers": [
+      "4",
+      "4"
+     ],
+     "reading": "4",
+     "sha": "dccf489b3e4d4e1f",
+     "voided": [
+      false,
+      false
+     ]
+    },
+    "d5_1": {
+     "readers": [
+      "5",
+      "5"
+     ],
+     "reading": "5",
+     "sha": "47f891650c5fc7c9",
+     "voided": [
+      false,
+      false
+     ]
+    },
+    "d5_2": {
+     "readers": [
+      "5",
+      "5"
+     ],
+     "reading": "5",
+     "sha": "b7607cf58c629494",
+     "voided": [
+      false,
+      false
+     ]
+    },
+    "d5_3": {
+     "readers": [
+      "5",
+      "5"
+     ],
+     "reading": "5",
+     "sha": "6c75400bc9551e1b",
+     "voided": [
+      false,
+      false
+     ]
+    },
+    "d5_4": {
+     "readers": [
+      "X",
+      "X"
+     ],
+     "reading": "X",
+     "sha": "09378974d4542ef0",
+     "voided": [
+      false,
+      false
+     ]
+    },
+    "d5_imag1": {
+     "readers": [
+      "X",
+      "X"
+     ],
+     "reading": "X",
+     "sha": "b53fddbd5965626b",
+     "voided": [
+      false,
+      false
+     ]
+    },
+    "d6_1": {
+     "readers": [
+      "6",
+      "6"
+     ],
+     "reading": "6",
+     "sha": "a71826e286f16346",
+     "voided": [
+      false,
+      false
+     ]
+    },
+    "d6_imag1": {
+     "readers": [
+      "X",
+      "X"
+     ],
+     "reading": "X",
+     "sha": "7f21c1a1f926c83a",
+     "voided": [
+      false,
+      false
+     ]
+    },
+    "d7_1": {
+     "readers": [
+      "7",
+      "7"
+     ],
+     "reading": "7",
+     "sha": "614f57e4080cc5f8",
+     "voided": [
+      false,
+      false
+     ]
+    },
+    "d7_imag2": {
+     "readers": [
+      "X",
+      "X"
+     ],
+     "reading": "X",
+     "sha": "bd1f096b7e800c88",
+     "voided": [
+      false,
+      false
+     ]
+    },
+    "d8_1": {
+     "readers": [
+      "8",
+      "8"
+     ],
+     "reading": "8",
+     "sha": "91d26ef49c9ea612",
+     "voided": [
+      false,
+      false
+     ]
+    },
+    "d8_2": {
+     "readers": [
+      "8",
+      "8"
+     ],
+     "reading": "8",
+     "sha": "07f93b290459880c",
+     "voided": [
+      false,
+      false
+     ]
+    },
+    "d9_1": {
+     "readers": [
+      "X",
+      "X"
+     ],
+     "reading": "X",
+     "sha": "04897ff036da684a",
+     "voided": [
+      false,
+      false
+     ]
+    },
+    "d9_imag2": {
+     "readers": [
+      "X",
+      "X"
+     ],
+     "reading": "X",
+     "sha": "789b85d970dbaaa6",
+     "voided": [
+      false,
+      false
+     ]
+    }
+   }
   }
  },
  "population": [
@@ -3341,6 +3619,248 @@
     "07f93b290459880c",
     "04897ff036da684a",
     "789b85d970dbaaa6"
+   ]
+  },
+  "rev1a": {
+   "digest": "3f1af9d16bad54e8",
+   "digits": [
+    "0",
+    "0",
+    "1",
+    "1",
+    "2",
+    "2",
+    "3",
+    "4",
+    "4",
+    "4",
+    "5",
+    "5",
+    "5",
+    "5",
+    "6",
+    "6",
+    "7",
+    "7",
+    "8",
+    "8",
+    "9",
+    "9"
+   ],
+   "grades": {},
+   "name": "rev1a",
+   "names": [
+    "d0_1",
+    "d0_imag0",
+    "d1_1",
+    "d1_2",
+    "d2_1",
+    "d2_imag0",
+    "d3_1",
+    "d4_1",
+    "d4_2",
+    "d4_3",
+    "d5_1",
+    "d5_2",
+    "d5_3",
+    "d5_4",
+    "d6_1",
+    "d6_imag1",
+    "d7_1",
+    "d7_imag2",
+    "d8_1",
+    "d8_2",
+    "d9_1",
+    "d9_imag2"
+   ],
+   "note": "rev0 without d5_imag1 (research: wins 90/90 sampled 9-as-5 frames; partial bench precision 0 of 141; blind t0: both readers X)",
+   "parent": "rev0",
+   "per_digit": {
+    "0": 2,
+    "1": 2,
+    "2": 2,
+    "3": 1,
+    "4": 3,
+    "5": 4,
+    "6": 2,
+    "7": 2,
+    "8": 2,
+    "9": 2
+   },
+   "registered": "2026-09-27T16:33:01",
+   "templates": [
+    "ef1bbce2ae7982d1",
+    "a5016c54c743ccf6",
+    "032064d55332df56",
+    "a5c7227776455aae",
+    "2746f20f97ab2909",
+    "5c5adb976d970c48",
+    "96a1e42d83d5db72",
+    "82eb914085846add",
+    "2b246065fc4f38ae",
+    "dccf489b3e4d4e1f",
+    "47f891650c5fc7c9",
+    "b7607cf58c629494",
+    "6c75400bc9551e1b",
+    "09378974d4542ef0",
+    "a71826e286f16346",
+    "7f21c1a1f926c83a",
+    "614f57e4080cc5f8",
+    "bd1f096b7e800c88",
+    "91d26ef49c9ea612",
+    "07f93b290459880c",
+    "04897ff036da684a",
+    "789b85d970dbaaa6"
+   ]
+  },
+  "rev1b": {
+   "digest": "8ca82201b17639b2",
+   "digits": [
+    "0",
+    "0",
+    "1",
+    "1",
+    "2",
+    "3",
+    "4",
+    "4",
+    "4",
+    "5",
+    "5",
+    "5",
+    "5",
+    "6",
+    "7",
+    "8",
+    "8",
+    "9"
+   ],
+   "grades": {},
+   "name": "rev1b",
+   "names": [
+    "d0_1",
+    "d0_imag0",
+    "d1_1",
+    "d1_2",
+    "d2_1",
+    "d3_1",
+    "d4_1",
+    "d4_2",
+    "d4_3",
+    "d5_1",
+    "d5_2",
+    "d5_3",
+    "d5_4",
+    "d6_1",
+    "d7_1",
+    "d8_1",
+    "d8_2",
+    "d9_imag2"
+   ],
+   "note": "rev0 without the spec's prune list; blind t0: both readers read all five as X (not one clean digit)",
+   "parent": "rev0",
+   "per_digit": {
+    "0": 2,
+    "1": 2,
+    "2": 1,
+    "3": 1,
+    "4": 3,
+    "5": 4,
+    "6": 1,
+    "7": 1,
+    "8": 2,
+    "9": 1
+   },
+   "registered": "2026-09-27T16:33:02",
+   "templates": [
+    "ef1bbce2ae7982d1",
+    "a5016c54c743ccf6",
+    "032064d55332df56",
+    "a5c7227776455aae",
+    "2746f20f97ab2909",
+    "96a1e42d83d5db72",
+    "82eb914085846add",
+    "2b246065fc4f38ae",
+    "dccf489b3e4d4e1f",
+    "47f891650c5fc7c9",
+    "b7607cf58c629494",
+    "6c75400bc9551e1b",
+    "09378974d4542ef0",
+    "a71826e286f16346",
+    "614f57e4080cc5f8",
+    "91d26ef49c9ea612",
+    "07f93b290459880c",
+    "789b85d970dbaaa6"
+   ]
+  },
+  "rev1c": {
+   "digest": "ecb076994b61a484",
+   "digits": [
+    "0",
+    "1",
+    "1",
+    "2",
+    "3",
+    "4",
+    "4",
+    "4",
+    "5",
+    "5",
+    "5",
+    "6",
+    "7",
+    "8",
+    "8"
+   ],
+   "grades": {},
+   "name": "rev1c",
+   "names": [
+    "d0_1",
+    "d1_1",
+    "d1_2",
+    "d2_1",
+    "d3_1",
+    "d4_1",
+    "d4_2",
+    "d4_3",
+    "d5_1",
+    "d5_2",
+    "d5_3",
+    "d6_1",
+    "d7_1",
+    "d8_1",
+    "d8_2"
+   ],
+   "note": "rev0 without every template blind t0 read as X by both readers (the spec's five plus d0_imag0, d5_4, d9_imag2)",
+   "parent": "rev0",
+   "per_digit": {
+    "0": 1,
+    "1": 2,
+    "2": 1,
+    "3": 1,
+    "4": 3,
+    "5": 3,
+    "6": 1,
+    "7": 1,
+    "8": 2
+   },
+   "registered": "2026-09-27T16:33:03",
+   "templates": [
+    "ef1bbce2ae7982d1",
+    "032064d55332df56",
+    "a5c7227776455aae",
+    "2746f20f97ab2909",
+    "96a1e42d83d5db72",
+    "82eb914085846add",
+    "2b246065fc4f38ae",
+    "dccf489b3e4d4e1f",
+    "47f891650c5fc7c9",
+    "b7607cf58c629494",
+    "6c75400bc9551e1b",
+    "a71826e286f16346",
+    "614f57e4080cc5f8",
+    "91d26ef49c9ea612",
+    "07f93b290459880c"
    ]
   }
  },

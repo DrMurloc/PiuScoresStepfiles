@@ -1941,6 +1941,10 @@ def op_record():
         kj = A.load_json(k)
         packets[kj["batch"]] = dict(packets=sorted(kj["packets"]), key_sha256=sha_file(k), created=kj.get("created"),
                                     items={pid: dict(Counter(v["kind"] for v in kp.values())) for pid, kp in kj["packets"].items()})
+        rp = k[:-5] + ".readings.json"
+        if os.path.exists(rp):      # the readers' verdicts on the real items (the seeds' answers stay in the key)
+            packets[kj["batch"]]["readings"] = {n: dict(sha=v["sha"], readers=v["readers"], reading=v["reading"], voided=v["voided"])
+                                                for n, v in sorted(A.load_json(rp).items())}
     rows = ledger_rows()
     out = dict(tool="counter_bench", date=date, freeze=dict(
         head=fz["head"], salt=fz["salt"], quiet=fz["quiet"], hold_margin=fz["hold_margin"], rest_gap=fz["rest_gap"], floors=fz["floors"],

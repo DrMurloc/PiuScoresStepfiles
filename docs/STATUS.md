@@ -656,10 +656,21 @@ edge - so a rail is now a column of the digit window saturated from top to botto
 with the old feature were set aside (`work/counter-1-scratch/superseded/`) and are being rebuilt.
 
 **The template audit's blind packet** (`work/blind/counter-1/t0/`, one packet of 32 items: the 23
-templates and 9 seeds from the Phoenix 2 atlas's eye-read glyphs). Machine shape facts, pending the
-readers: d5_imag1 is 15 px wide (a digit is about 39); d2_imag0 (2 components), d6_imag1 (4), d9_1
-(3: 561, 23 and 8 px) and d9_imag2 (2, 57 px wide) are not single components; d0_imag0 is 60 px
-wide; d7_imag2 is 22 px wide with a third of a digit's ink.
+templates and 9 seeds from the Phoenix 2 atlas's eye-read glyphs). Machine shape facts: d5_imag1 is
+15 px wide (a digit is about 39); d2_imag0 (2 components), d6_imag1 (4), d9_1 (3: 561, 23 and 8 px)
+and d9_imag2 (2, 57 px wide) are not single components; d0_imag0 is 60 px wide; d7_imag2 is 22 px
+wide with a third of a digit's ink.
+
+**The readers' verdict (t0).** Two independent readers, each shown only the packet (no predicted
+value, no chart name), got all 9 seeds right, so neither packet was voided, and they agreed on all
+23 templates. 15 read as the digit they are filed under (d0_1, d1_1, d1_2, d2_1, d3_1, d4_1-3,
+d5_1-3, d6_1, d7_1, d8_1, d8_2). **8 read as no digit at all** (X): the five the plan named -
+d5_imag1, d9_1, d2_imag0, d6_imag1, d7_imag2 - and three more, d0_imag0, d5_4 and d9_imag2. Both 9
+templates are among them: the Phoenix 1 atlas holds no glyph a reader recognizes as a 9, which is
+the eye-read side of "no full-combo chain holds a value ending in 9". Three prunes are registered
+for grading (`work/counter-bench/revisions/`): rev1a drops d5_imag1 (22 templates); rev1b drops
+the plan's five (18); rev1c drops all eight X readings (15, and no 9 at all). None has been graded
+yet: every grade reads the crop cache, which was waiting for a decode slot.
 
 **Compute.** The pool was held by other buckets (lanes-1 five of six slots for hours), and a crop
 ran at 20-60 fps there against 172 fps on a quiet machine, so the bench crops read every other
