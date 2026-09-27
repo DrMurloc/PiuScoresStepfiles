@@ -964,11 +964,18 @@ and every grading phase asserts the three certification ledgers still hash as at
 - **`freeze`** fixes, once, what every grade is judged against: the scan manifest (each plain
   Phoenix 1 scan in `work/combo`, its sha256 and provenance: `ok`, `pre-atlas` (older than the
   atlas's last change, 3610e97), `cell_reader`, `footage-corrupt`, `broken`), the population from
-  `sources/corpus-grade.json` - every **full combo** (no BAD, no MISS: the counter rests at P+G) is
-  a *finals* play, and every **clean** play (maxcombo = judged) of a PROTECTED exact chart with no
-  flag and no OFF trace audit is a *bench* chart - and the split (tune / validate / sealed, 2:1:1;
-  a video and its song family one group; stratified by channel; salted; every chart named in docs/
-  or tools/ tune-only). A freeze is never rewritten.
+  `sources/corpus-grade.json` - a **flagged** chart (quarantine, owner revisit, oracle conflict,
+  demoted) leaves first and is in no population, nor is a band more than one unflagged chart
+  claims; every other **full combo** (no BAD, no MISS: the counter rests at P+G) is a *finals*
+  play, one per band, and every **clean** play (maxcombo = judged) of a PROTECTED exact chart with
+  no OFF trace audit is a *bench* chart - and the split (tune / validate / sealed, 2:1:1; a video
+  and its song family one group; stratified by channel; salted; tune-only: every chart named in
+  docs/ or tools/, and every band a tune look has read, from `tune-looks.jsonl`, which `grade`,
+  `audit` and `harvest` append to). A freeze is replaced only by `freeze --supersede REASON`, and
+  only while the held-out ledger is empty: the old freeze and every grade, audit and label set made
+  on it move to `work/counter-bench/superseded/<n>/`, and `freeze-history.jsonl` records the reason,
+  both freezes' hashes and counts and how many plays changed split (the committed record carries
+  it).
 - **`crop <vid> <band> [--stride N] [--tail S]`** decodes a band once, exactly as `combo_reader.scan`
   does (from 0, every frame, the same timestamps), and keeps what `read_frame` hands the classifier:
   label found, row height, each digit box's normalized glyph and width, and per glyph its connected
@@ -983,7 +990,10 @@ and every grading phase asserts the three certification ledgers still hash as at
   (`work/counter-bench/pool/`, by content: the atlas's glyphs, pruned ones kept, harvested
   candidates). A revision is a list of pool templates, and `Reads` reproduces `read_frame`'s value
   and confidence from the crops and the score columns; **`verify`** checks every manifest scan with
-  crops row for row (10 of 10 identical on 2026-09-27, whole and stride-2 crops).
+  crops row for row and records the crop code it checked in `work/counter-bench/verify.json`.
+  `grade`, `audit` and `harvest` refuse to run until at least 10 scans have come back identical
+  under the crop code in use (on 2026-09-27: 10 of 10 under the first crop code, superseded by the
+  rail feature; 1 of 1 under the current one so far).
 - **`labels`** freezes, per bench chart, the clock (the census alignment, else
   `trace_audit.measure_clock` from the shared caches; `--decode` lets it decode), the display lag
   (`tick_repair.measure_lag` on revision 0's reads: step timing, not digits) and each frame's
@@ -994,26 +1004,36 @@ and every grading phase asserts the three certification ledgers still hash as at
   confident and wrong reads, disagreement per label, 9-as-5, 9-as-8, value and digit +-1
   confusions, per-digit glyph recall and precision (glyphs aligned to F(cut)'s digits by box count,
   not by the templates), per-template wins; the bench charts' whole traces' confident reads off the
-  longest non-decreasing chain; every full combo's final against P+G. A look at `validate` or
+  longest non-decreasing chain; every full combo's final against P+G (a play without crops counts
+  as one with no final: the denominator is the freeze's). A grade carries the freeze's population
+  and split hashes and the crop code; a tune grade logs the bands it read. A look at `validate` or
   `sealed` is logged before and after in `work/counter-bench/heldout-ledger.jsonl` (hash-chained,
   capped at 24 and 6). **`gate`** is the revision gate: off-chain reads and disagreement fall at
   every floor, value/digit +-1 and 9->8 confusions do not rise at any floor, no digit's recall or
   precision regresses; **`throughput`** times `read_frame` itself on the same 600 frames (the gate
   allows a 15% drop).
 - **`audit --rev N`** per template: wins and precision at 0.6 and 0.7, which true digits it takes,
-  its connected components, and what removing it would do (the runner-up takes its wins).
+  its connected components, and what removing it would do (the runner-up takes its wins). Tune
+  only: a held-out split is read by `grade --rev` alone, through the ledger.
   **`harvest`** picks candidate glyphs from TUNE labels only (one component, no rail column, nothing
   fused below), greedily by the reads they would fix on tune, each pooled with its provenance.
   **`packets`** writes blind packets (one glyph per item, opaque names, the same question, no
-  expected value; seeded with known-answer glyphs - rest frames of bench charts, whose digits are
-  the certified total's, or `--seed-source p2atlas`, the Phoenix 2 atlas's eye-read glyphs); the key
-  goes to `work/blind-keys/counter-1/`, never into a packet. **`answers`** scores two readers: a
-  missed seed voids that reader's packet; disagreement is `unsure`.
+  expected value, at most 40 items and 20 packets; seeded with known-answer glyphs - rest frames of
+  tune bench charts, whose digits are the certified total's, or `--seed-source p2atlas`, the
+  Phoenix 2 atlas's eye-read glyphs - and, of every packet's 8 seeds, `--x-seeds-per-packet` (2)
+  known-X items made from further digit seeds: two whole digits side by side, or the left half of a
+  3 or an 8, so a reader who calls a fragment a digit is caught as surely as one who calls a digit
+  X); the key goes to `work/blind-keys/counter-1/`, never into a packet. **`answers`** scores two
+  readers: a missed seed (digit or X) voids that reader's packet; disagreement is `unsure`. It
+  writes the transcript audit beside the readings (`<batch>.audit.json`: each answer file's and
+  transcript's sha256 - pass `--a-transcript`/`--b-transcript` - each reader's digit and X seeds
+  right, and a note when the two answer files are byte-identical).
 - **`replay --rev N`** re-runs `tick_repair.survey_chart` on each tick ship's pre-ship file (Love is
   a Danger Zone S11, 8ee5b6b; YOU AND I D20, 85c1edd) with that revision's reads, under a write guard
   allowing only `work/counter-bench/`, with `git status simfiles/` checked empty before and after:
   RE-DERIVES when it ships the block the commit wrote.
-- **`manifest-baseline`** is revision 0 as the manifest's own scans record it (no crops needed).
+- **`manifest-baseline`** is revision 0 as the manifest's own scans record it (no crops needed),
+  over the bands of unflagged charts.
   **`jobs backfill|official`** writes jobs that scan every certified (or official) band with an
   atlas into files keyed by its digest; **`probe-font`** records which font an official upload's
   band reads in (both atlases on 24 frames), which `jobs official` follows.

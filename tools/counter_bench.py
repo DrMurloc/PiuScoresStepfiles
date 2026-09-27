@@ -15,19 +15,26 @@
 # three frozen at `labels` and never refitted, so every revision is graded against the same numbers. A
 # frame is labelled only at a QUIET instant: its cut at least QUIET from every judged event, outside
 # every hold region (and HOLD_MARGIN around it), before the file's last event, and F(cut) >= 4 (the
-# counter draws nothing below). The BENCH is the clean plays of PROTECTED exact charts in
-# sources/corpus-grade.json (an edit-derived chart's ticks may have been priced by this counter), minus
-# every flagged chart (quarantine, owner revisit, oracle conflict, demoted), the trace audit's OFF
-# charts, corrupt footage and cell_reader videos. The FINALS are every full combo (no BAD, no MISS:
-# the counter never resets and rests at P+G, a GOOD neither breaking nor incrementing it), exact or
-# not: a second oracle that needs no clock - the value at least 5 confident reads agree on in the
-# counter's last 3 visible seconds against the certified P+G.
+# counter draws nothing below). A FLAGGED chart (quarantine, owner revisit, oracle conflict, demoted)
+# leaves before any population is drawn: it is in neither the bench, the finals nor the split, and
+# neither is a band that more than one unflagged chart claims. The BENCH is the clean plays of
+# PROTECTED exact charts in sources/corpus-grade.json (an edit-derived chart's ticks may have been
+# priced by this counter), minus the trace audit's OFF charts, corrupt footage and cell_reader videos.
+# The FINALS are every other full combo (no BAD, no MISS: the counter never resets and rests at P+G, a
+# GOOD neither breaking nor incrementing it), exact or not, one play per band: a second oracle that
+# needs no clock - the value at least 5 confident reads agree on in the counter's last 3 visible
+# seconds against the certified P+G.
 #
 # THE SPLIT is three-way (tune / validate / sealed, 2:1:1), grouped so a video and every chart of one
 # song family land in one split, stratified by channel, seeded by a fixed salt; every chart named in
-# docs/ or tools/ is tune-only. It is frozen and hashed at `freeze`. Held-out looks (validate,
-# sealed) are appended to a hash-chained ledger (work/counter-bench/heldout-ledger.jsonl) and capped;
-# a revision is registered (`register`, its templates by content) before anything grades it.
+# docs/ or tools/ is tune-only, and so is every band a tune look has read (tune-looks.jsonl: grade,
+# audit and harvest log the bands they read), so a re-drawn split never moves a play whose reads were
+# seen into a held-out split. It is frozen and hashed at `freeze`, and a freeze is replaced only by
+# `freeze --supersede REASON`, only while no held-out look exists: the old freeze and every grade and
+# audit made on it move to work/counter-bench/superseded/<n>/, and freeze-history.jsonl (in the
+# committed record) says why. Held-out looks (validate, sealed) are appended to a hash-chained ledger
+# (work/counter-bench/heldout-ledger.jsonl) and capped; a revision is registered (`register`, its
+# templates by content) before anything grades it.
 #
 # THE GLYPH CROP CACHE makes a revision gradable offline. `crop` decodes a band once and keeps, for
 # every frame it keeps, exactly what combo_reader.read_frame hands the classifier - whether the COMBO
@@ -36,11 +43,12 @@
 # glyph against every template in the pool (the atlas's glyphs, pruned ones included, and
 # candidates), and any atlas is then a subset of columns: `Reads` reproduces read_frame's value and
 # confidence per frame without decoding (`verify` checks that against the manifest's scans, row for
-# row). The bench reads every STRIDE-th frame (every frame is decoded, one in two cropped: the shared
+# row, and records the crop code it checked; nothing grades until at least VERIFY_MIN scans have
+# verified under the crop code in use). The bench reads every STRIDE-th frame (every frame is decoded, one in two cropped: the shared
 # machine ran a whole-frame crop at 20 fps); the tick ships' bands are cropped whole for `replay`,
 # and a non-bench full combo only in its last TAIL_S seconds.
 #
-#   python -X utf8 -B tools/counter_bench.py freeze [--date YYYY-MM-DD]
+#   python -X utf8 -B tools/counter_bench.py freeze [--date YYYY-MM-DD] [--supersede REASON]
 #   python -X utf8 -B tools/counter_bench.py crop <vid> <band> [--tail S] [--stride N]
 #   python -X utf8 -B tools/counter_bench.py jobs crops|backfill|official --out <jobs.jsonl> [--atlas <dir>]
 #   python -X utf8 -B tools/counter_bench.py score [--workers N]
@@ -52,8 +60,8 @@
 #   python -X utf8 -B tools/counter_bench.py throughput --revs rev0,revN [--vid V --band B] [--frames N]
 #   python -X utf8 -B tools/counter_bench.py audit --rev NAME [--split tune]
 #   python -X utf8 -B tools/counter_bench.py harvest --rev NAME --batch B [--per-digit N] [--digits 0123456789] [--floor F]
-#   python -X utf8 -B tools/counter_bench.py packets --batch B [--templates REV] [--candidates B] [--seed-source rest|p2atlas]
-#   python -X utf8 -B tools/counter_bench.py answers --batch B --a <answers.json> --b <answers.json>
+#   python -X utf8 -B tools/counter_bench.py packets --batch B [--templates REV] [--candidates B] [--seed-source rest|p2atlas] [--x-seeds-per-packet N]
+#   python -X utf8 -B tools/counter_bench.py answers --batch B --a <answers.json> --b <answers.json> [--a-transcript P --b-transcript P]
 #   python -X utf8 -B tools/counter_bench.py replay --rev NAME
 #   python -X utf8 -B tools/counter_bench.py manifest-baseline
 #   python -X utf8 -B tools/counter_bench.py probe-font <vid> <band>
@@ -94,6 +102,11 @@ SCORES = os.path.join(BENCH, "scores")
 LABELS = os.path.join(BENCH, "labels")
 POOL = os.path.join(BENCH, "pool")                 # every template ever scored, by content sha
 LEDGER = os.path.join(BENCH, "heldout-ledger.jsonl")
+TUNE_LOOKS = os.path.join(BENCH, "tune-looks.jsonl")     # every band a tune look read: tune-only at any re-draw
+FREEZE_HISTORY = os.path.join(BENCH, "freeze-history.jsonl")
+SUPERSEDED = os.path.join(BENCH, "superseded")
+VERIFY_REC = os.path.join(BENCH, "verify.json")
+VERIFY_MIN = 10        # scans verified row for row under the crop code in use before anything grades
 PY = sys.executable
 
 QUIET = 0.100          # s: a labelled frame's cut is at least this far from every judged event
@@ -203,6 +216,21 @@ def scan_manifest(cert_bands):
     return out
 
 
+def looked_bands():
+    """Every band a tune look has read (grade, audit and harvest append the bands they read to
+    tune-looks.jsonl): a re-drawn split keeps each of them in tune, so a play whose reads were seen
+    never lands in a held-out split."""
+    return {(v, b) for row in (A.read_jsonl(TUNE_LOOKS, quiet=True) or []) for v, b in row.get("bands") or []}
+
+
+def note_tune_look(kind, rev, bands, note=""):
+    """Append a tune look's bands to tune-looks.jsonl (the whole file rewritten atomically)."""
+    rows = A.read_jsonl(TUNE_LOOKS, quiet=True) or []
+    rows.append(dict(time=time.strftime("%Y-%m-%dT%H:%M:%S"), kind=kind, rev=rev, note=note, bands=sorted([list(b) for b in set(bands)])))
+    os.makedirs(BENCH, exist_ok=True)
+    A.write_text(TUNE_LOOKS, "".join(json.dumps(r, sort_keys=True) + "\n" for r in rows), encoding="utf-8")
+
+
 def freeze(date):
     import corpus_map
     cert = corpus_map.certification()
@@ -232,30 +260,45 @@ def freeze(date):
         # also counts every judged event, which the F(cut) labels need
         full_combo = B == 0 and M == 0 and P is not None and Gr is not None and MC == P + Gr
         why = []
+        if g["flags"]:
+            # quarantine, owner revisit, oracle conflict, demotion: out before any population is
+            # drawn - never benchmarked, neither in the bench nor in the finals nor in the split
+            why.append("flagged " + ",".join(g["flags"]))
         if not full_combo:
             why.append("not a full combo")
         if G.footage_corrupt_reason(vid, band):
             why.append("footage corrupt")
         if vid in cell:
             why.append("cell_reader video")
-        finals_ok = not why
-        if full_combo and not clean:
-            why.append("GOODs (not a clean play)")
-        if not g["exact"]:
-            why.append("not exact")
-        elif g.get("tier") != "PROTECTED":
-            # an edit-derived chart the trace audit has not promoted: its ticks may have been priced
-            # by this very counter, which then cannot also define its labels
-            why.append("PROVISIONAL (edit-derived, not promoted)")
-        if g["flags"]:
-            why.append("flagged " + ",".join(g["flags"]))
-        if g["chart"] in off:
-            why.append("trace audit OFF")
         rows.append(dict(chart=g["chart"], key=g["key"], ssc_rel=g["ssc_rel"], tag=g["tag"], vid=vid, side=side, band=band,
                          channel=chan.get(vid, "?"), tier=g.get("tier"), exact=g["exact"], flags=g["flags"],
                          judged=J, maxcombo=MC, pg=(P or 0) + (Gr or 0) if P is not None and Gr is not None else None,
-                         clean=clean, full_combo=full_combo, finals=finals_ok, bench=not why, why=why, family=song_family(g["chart"])))
+                         clean=clean, full_combo=full_combo, why=why, family=song_family(g["chart"])))
+    # one play per band: a band more than one unflagged chart claims is an attribution the bench
+    # cannot settle (its certified P+G is one play, counted once or not at all)
+    claims = Counter((r["vid"], r["band"]) for r in rows if not r["flags"])
+    for r in rows:
+        n = claims[(r["vid"], r["band"])]
+        if not r["flags"] and n > 1:
+            r["why"].append("band claimed by %d unflagged charts" % n)
+    for r in rows:
+        r["finals"] = not r["why"]
+        why = r["why"]
+        if r["finals"] and not r["clean"]:
+            why.append("GOODs (not a clean play)")
+        if not r["exact"]:
+            why.append("not exact")
+        elif r["tier"] != "PROTECTED":
+            # an edit-derived chart the trace audit has not promoted: its ticks may have been priced
+            # by this very counter, which then cannot also define its labels
+            why.append("PROVISIONAL (edit-derived, not promoted)")
+        if r["chart"] in off:
+            why.append("trace audit OFF")
+        r["bench"] = not why
     finals = [r for r in rows if r["finals"]]
+    fb = Counter((r["vid"], r["band"]) for r in finals)
+    assert max(fb.values(), default=1) == 1, "a band holds two finals plays"
+    assert not any(r["flags"] for r in rows if r["finals"] or r["bench"]), "a flagged chart in a population"
     # groups: a video and a song family are one group, joined transitively (union-find)
     parent = {}
 
@@ -271,13 +314,15 @@ def freeze(date):
     for r in finals:
         union("v:" + r["vid"], "f:" + r["family"])
     named = named_in_docs_or_code({r["chart"] for r in finals})
+    looked = looked_bands()
+    pinned = {r["chart"] for r in finals if r["chart"] in named or (r["vid"], r["band"]) in looked}
     groups = defaultdict(list)
     for r in finals:
         groups[find("v:" + r["vid"])].append(r)
     split = {}
     strata = defaultdict(list)
     for gk, rs in groups.items():
-        if any(r["chart"] in named for r in rs):
+        if any(r["chart"] in pinned for r in rs):
             for r in rs:
                 split[r["chart"]] = "tune"
             continue
@@ -291,38 +336,91 @@ def freeze(date):
                 split[r["chart"]] = order[i % len(order)]
     for r in rows:
         r["split"] = split.get(r["chart"])
-        r["tune_only"] = r["chart"] in named
+        r["tune_only"] = r["chart"] in pinned
+        r["pin"] = ("named" if r["chart"] in named else "looked") if r["chart"] in pinned else None
     cb = {k: v for k, v in cert_bands.items()}
     manifest = scan_manifest(cb)
     out = dict(tool="counter_bench", date=date, head=git_head(), salt=SALT, quiet=QUIET, hold_margin=HOLD_MARGIN, rest_gap=REST_GAP,
                floors=FLOORS, split_ratio=SPLIT_RATIO, heldout_cap=HELDOUT_CAP, trace_audit_off=off,
                cert_ledgers=cert_hashes(), corpus_grade_sha=sha_file(os.path.join(ROOT, "sources", "corpus-grade.json")),
-               scans=manifest, charts=rows)
+               looked_bands=sorted([list(b) for b in looked]), scans=manifest, charts=rows)
     out["scans_sha"] = sha_obj(manifest)
     out["split_sha"] = sha_obj(sorted((r["chart"], r["split"]) for r in rows if r["split"]))
     out["population_sha"] = sha_obj([(r["chart"], r["vid"], r["band"], r["bench"], r["finals"]) for r in rows])
     path = os.path.join(BENCH, "freeze-%s.json" % date)
-    if os.path.exists(path):
-        old = A.load_json(path)
-        if old and (old.get("split_sha"), old.get("population_sha")) != (out["split_sha"], out["population_sha"]):
-            print("REFUSED: %s exists with another split or population; a freeze is never rewritten" % rel(path), file=sys.stderr)
-            sys.exit(2)
-        if old:
+    old_paths = sorted(glob.glob(os.path.join(BENCH, "freeze-*.json")))
+    if old_paths:
+        old = A.load_json(old_paths[-1])
+        if old and old_paths[-1] == path and (old.get("split_sha"), old.get("population_sha")) == (out["split_sha"], out["population_sha"]):
             print("freeze %s already exists (same split and population); left as it is" % rel(path))
             return old
+        reason = arg("--supersede")
+        if not reason:
+            print("REFUSED: %s exists with another split or population (or date); a freeze is replaced only by "
+                  "`freeze --supersede REASON`, before any held-out look" % rel(old_paths[-1]), file=sys.stderr)
+            sys.exit(2)
+        if ledger_rows():
+            print("REFUSED: the held-out ledger has %d rows: a population never changes after a held-out look" % len(ledger_rows()),
+                  file=sys.stderr)
+            sys.exit(2)
+        if old is None:
+            sys.exit("REFUSED: %s does not load; look at it before superseding it" % rel(old_paths[-1]))
+        supersede(old_paths, old, out, reason)
     os.makedirs(BENCH, exist_ok=True)
     A.write_json(path, out, encoding="utf-8", indent=1)
     pv = Counter(s["provenance"] for s in manifest)
     print("scans %d: %s" % (len(manifest), dict(pv)))
-    print("certified charts %d; full combos usable for finals %d; bench (clean, exact, unflagged) %d" % (
-        len(rows), len(finals), sum(r["bench"] for r in rows)))
+    print("certified charts %d (flagged, out of every population: %d); full combos usable for finals %d on %d bands; "
+          "bench (clean, exact, PROTECTED, unflagged) %d" % (
+              len(rows), sum(1 for r in rows if r["flags"]), len(finals), len(fb), sum(r["bench"] for r in rows)))
     for sp, _ in SPLIT_RATIO:
         print("  %-8s finals %3d  bench %3d  videos %3d" % (sp, sum(1 for r in finals if r["split"] == sp),
                                                           sum(1 for r in rows if r["bench"] and r["split"] == sp),
                                                           len({r["vid"] for r in finals if r["split"] == sp})))
-    print("tune-only (named in docs/code): %d; split sha %s" % (sum(r["tune_only"] for r in finals), out["split_sha"][:16]))
+    print("tune-only: %d named in docs/code, %d more on a band a tune look read; split sha %s" % (
+        sum(1 for r in finals if r["pin"] == "named"), sum(1 for r in finals if r["pin"] == "looked"), out["split_sha"][:16]))
     print("wrote", rel(path))
     return out
+
+
+def freeze_summary(fz, path=None):
+    fin = [r for r in fz["charts"] if r["finals"]]
+    return dict(path=path, date=fz.get("date"), head=fz.get("head"), split_sha=fz["split_sha"], population_sha=fz["population_sha"],
+                scans_sha=fz["scans_sha"], finals=len(fin), bench=sum(1 for r in fz["charts"] if r["bench"]),
+                finals_by_split={sp: sum(1 for r in fin if r["split"] == sp) for sp, _ in SPLIT_RATIO})
+
+
+def supersede(old_paths, old, new, reason):
+    """Move the current freeze, and every grade, audit and label set made on it, to superseded/<n>/,
+    and append why to freeze-history.jsonl."""
+    hist = A.read_jsonl(FREEZE_HISTORY, quiet=True) or []
+    n = len(hist) + 1
+    dest = os.path.join(SUPERSEDED, str(n))
+    if os.path.exists(dest):
+        sys.exit("REFUSED: %s exists" % rel(dest))
+    os.makedirs(dest)
+    moved = []
+    for p in old_paths:
+        os.replace(p, os.path.join(dest, os.path.basename(p)))
+        moved.append(rel(os.path.join(dest, os.path.basename(p))))
+    for sub in ("grades", "audits", "labels"):
+        src = os.path.join(BENCH, sub)
+        if os.path.isdir(src) and os.listdir(src):
+            os.replace(src, os.path.join(dest, sub))
+            moved.append(rel(os.path.join(dest, sub)))
+    li = os.path.join(BENCH, "labels-index.json")
+    if os.path.exists(li):
+        os.replace(li, os.path.join(dest, "labels-index.json"))
+        moved.append(rel(os.path.join(dest, "labels-index.json")))
+    was = {r["chart"]: r["split"] for r in old["charts"] if r.get("split")}
+    now = {r["chart"]: r["split"] for r in new["charts"] if r.get("split")}
+    row = dict(i=n, time=time.strftime("%Y-%m-%dT%H:%M:%S"), reason=reason,
+               old=freeze_summary(old, rel(os.path.join(dest, os.path.basename(old_paths[-1])))), new=freeze_summary(new),
+               split_changed=sum(1 for c in now if c in was and was[c] != now[c]), left_finals=sorted(set(was) - set(now)),
+               entered_finals=sorted(set(now) - set(was)), moved=moved)
+    A.write_text(FREEZE_HISTORY, "".join(json.dumps(r, sort_keys=True) + "\n" for r in hist + [row]), encoding="utf-8")
+    print("superseded %s (#%d): %d charts changed split; left the finals: %s" % (
+        rel(old_paths[-1]), n, row["split_changed"], ", ".join(row["left_finals"]) or "none"))
 
 
 def load_freeze(date=None):
@@ -878,7 +976,7 @@ def op_verify():
     tpls = atlas_templates(cr.ATLAS)
     lim = int(arg("--limit", "100000"))
     n = same = diff_rows = 0
-    worst = []
+    worst, checked = [], []
     for s in fz["scans"]:
         if s["provenance"] != "ok" or n >= lim:
             continue
@@ -899,11 +997,35 @@ def op_verify():
         else:
             diff_rows += d
             worst.append((d, s["vid"], s["band"], len(scan), len(mine)))
+        checked.append(dict(vid=s["vid"], band=s["band"], stride=stride, crops=os.path.basename(cp), rows=len(scan), differ=d))
         _band_cache.clear()
     print("verified %d scans against their crops: %d identical row for row, %d rows differ" % (n, same, diff_rows))
     for w in sorted(worst, reverse=True)[:10]:
         print("  %d rows differ: %s.%s (scan %d rows, crops %d)" % w)
+    A.write_json(VERIFY_REC, dict(time=time.strftime("%Y-%m-%dT%H:%M:%S"), **crop_code(), n=n, same=same, diff_rows=diff_rows,
+                                  scans=checked), encoding="utf-8", indent=1, sort_keys=True)
+    print("wrote %s (crop code %s)" % (rel(VERIFY_REC), crop_code()["code"]))
     return 0 if same == n else 1
+
+
+def crop_code():
+    """The crop code a verify checked: the segmentation and crop functions' stamp (the same one
+    crop_params keys the cache by), the strided scan's, and the label templates'."""
+    p = crop_params("-", "-", None, STRIDE)
+    return dict(code=p["code"], stride_code=p["stride_code"], labels=p["labels"])
+
+
+def require_verified():
+    """Nothing is graded on crops no verify has checked: at least VERIFY_MIN manifest scans must have
+    come back row for row identical under the crop code in use."""
+    v = A.load_json(VERIFY_REC, quiet=True)
+    cc = crop_code()
+    if not v or any(v.get(k) != cc[k] for k in cc) or v.get("n", 0) < VERIFY_MIN or v.get("same") != v.get("n"):
+        print("REFUSED: the crops are not verified under the crop code in use (%s): run `counter_bench.py score` and "
+              "`verify` over at least %d manifest scans first (last verify: %s)" % (
+                  cc["code"], VERIFY_MIN, "none" if not v else "%s of %d identical under code %s" % (v.get("same"), v.get("n", 0), v.get("code"))),
+              file=sys.stderr)
+        sys.exit(2)
 
 
 OPS["score"] = op_score
@@ -1184,6 +1306,7 @@ def final_of(rd, floor, window=3.0, need=5, run_min=5):
 
 
 def grade(tpls, split, floors=FLOORS):
+    require_verified()
     fz = load_freeze()
     labels = load_labels()
     rows = [r for r in fz["charts"] if r["finals"] and r["split"] == split]
@@ -1194,11 +1317,19 @@ def grade(tpls, split, floors=FLOORS):
     tpl_wins = {f: Counter() for f in floors}
     tpl_right = {f: Counter() for f in floors}
     charts = 0
+    read_bands = []
     for r in rows:
         rd = band_reads(r["vid"], r["band"], tpls)
         _band_cache.pop((r["vid"], r["band"], STRIDE), None)      # one band at a time: 300 bands of crops do not fit twice
         if rd is None:
+            # the denominator is the freeze's: a play without crops is a play with no final
+            for f in floors:
+                finals[f]["plays"] += 1
+                finals[f]["pg_has9"] += "9" in str(r["pg"])
+                finals[f]["none"] += 1
+                finals[f]["no_crops"] += 1
             continue
+        read_bands.append((r["vid"], r["band"]))
         z = rd.z
         # finals: every full combo in the split
         for f in floors:
@@ -1262,7 +1393,10 @@ def grade(tpls, split, floors=FLOORS):
                         pf["nine_as_eight"] += 1
                 else:
                     pf["length"] += 1
-    out = dict(split=split, charts=charts, templates=len(tpls), digest=tpl_set_digest(tpls), floors={})
+    if split == "tune":
+        note_tune_look("grade", None, read_bands, "digest %s" % tpl_set_digest(tpls))
+    out = dict(split=split, charts=charts, templates=len(tpls), digest=tpl_set_digest(tpls), population_sha=fz["population_sha"],
+               split_sha=fz["split_sha"], crop_code=crop_code()["code"], floors={})
     for f in floors:
         pf = per_floor[f]
         g = glyph[f]
@@ -1427,15 +1561,21 @@ def op_throughput():
 
 def glyph_rows(tpls, split, floor=0.0):
     """Every aligned labelled glyph of a split: (chart, vid, band, frame, glyph k, true digit,
-    score vector over tpls). Glyph-level, the unit a template wins or loses on."""
+    score vector over tpls). Glyph-level, the unit a template wins or loses on. Tune only (a held-out
+    split is read by `grade`, through the ledger), and logged as a tune look."""
+    if split != "tune":
+        sys.exit("REFUSED: glyph-level reads are tune-only; a held-out split is read only by `grade --rev`, through the ledger")
+    require_verified()
     fz = load_freeze()
     labels = load_labels()
     out = []
+    seen = []
     for r in fz["charts"]:
         if not r["bench"] or r["split"] != split or r["chart"] not in labels:
             continue
         m, lz = labels[r["chart"]]
         key = (r["vid"], r["band"])
+        seen.append(key)
         z = load_crops(*key)
         S = A.load_npz(score_path(*key))
         M = np.stack([S["t" + s] for s, _, _ in tpls], axis=1)
@@ -1446,6 +1586,7 @@ def glyph_rows(tpls, split, floor=0.0):
             for k, d in al:
                 u = int(z["g_uid"][k])
                 out.append((r["chart"], key, i, k, d, M[u], (int(z["g_ncc"][k]), int(z["g_rail"][k]), int(z["g_below"][k]))))
+    note_tune_look("glyph_rows", None, seen, "templates %s" % tpl_set_digest(tpls))
     return out
 
 
@@ -1638,8 +1779,8 @@ def seed_glyphs(n, rng, exclude_vids=(), per_chart=3):
     rng.shuffle(names)
     for chart in names:
         m, lz = labels[chart]
-        if m["vid"] in exclude_vids or not len(lz["rest"]):
-            continue
+        if m["vid"] in exclude_vids or not len(lz["rest"]) or m.get("split") != "tune":
+            continue            # tune charts only: nothing held out is shown to anyone
         z = load_crops(m["vid"], m["band"])
         total = m["judged"]
         rest = lz["rest"].tolist()
@@ -1688,12 +1829,37 @@ def p2_atlas_seeds(n, rng):
     return out
 
 
+def x_seeds(pool, n):
+    """Known-X items made from known-digit seeds, so a reader who calls a fragment a digit is caught
+    as surely as one who calls a digit X: two whole digits side by side (the answer format makes more
+    than one digit X), and the left half of a 3 or an 8 (part of a digit: stubs or an E, no digit's
+    shape - a right half of an 8 would read as a 3, a left half of a 0 as a bracket or a 1, of a 5 or
+    6 as a squarish 6). Alternates the two kinds."""
+    pool, out = list(pool), []
+    while len(out) < n:
+        j = next((i for i, s in enumerate(pool) if s["digit"] in "38"), None)
+        if len(pool) >= 2 and (len(out) % 2 == 0 or j is None):
+            a, b = pool.pop(), pool.pop()
+            gap = np.zeros((a["img"].shape[0], 6), a["img"].dtype)
+            out.append(dict(img=np.hstack([a["img"], gap, b["img"]]), digit="X", vid=a["vid"], band=a["band"], frame=a["frame"],
+                            chart="pair %s|%s" % (a["chart"], b["chart"]), made="two digits %s%s" % (a["digit"], b["digit"])))
+        elif j is not None:
+            s = pool.pop(j)
+            out.append(dict(img=s["img"][:, :s["img"].shape[1] // 2].copy(), digit="X", vid=s["vid"], band=s["band"], frame=s["frame"],
+                            chart="half %s" % s["chart"], made="left half of a %s" % s["digit"]))
+        else:
+            break
+    return out
+
+
 def op_packets():
-    """packets --batch NAME [--templates REV] [--candidates BATCH] [--seeds-per-packet 8] [--per-packet 32]
-    [--seed-source rest|p2atlas]
+    """packets --batch NAME [--templates REV] [--candidates BATCH] [--seeds-per-packet 8] [--x-seeds-per-packet 2]
+    [--per-packet 32] [--seed-source rest|p2atlas]
     Blind packets: each item is one glyph image (opaque file name) and the same question; seeded
-    known-answer items are mixed in; the key (which item is which template or candidate, and each
-    seed's answer) goes to work/blind-keys/counter-1/<batch>.json, never into a packet."""
+    known-answer items are mixed in - digits (rest frames of tune bench charts by default) and, of
+    those, --x-seeds-per-packet known-X items made from further digit seeds (x_seeds) - and the key
+    (which item is which template or candidate, and each seed's answer) goes to
+    work/blind-keys/counter-1/<batch>.json, never into a packet."""
     batch = arg("--batch")
     rng = random.Random(SALT + "packets" + batch)
     items = []
@@ -1707,12 +1873,23 @@ def op_packets():
             items.append(dict(kind="candidate", sha=c["sha"], name=c["name"], img=pool_img(c["sha"])))
     per = int(arg("--per-packet", "32"))
     nseed = int(arg("--seeds-per-packet", "8"))
+    nx = int(arg("--x-seeds-per-packet", "2"))
+    if not 0 <= nx < nseed:
+        sys.exit("--x-seeds-per-packet must leave at least one digit seed per packet")
     npk = max(1, math.ceil(len(items) / per))
     if npk > 20:
         sys.exit("REFUSED: %d packets (at most 20 per hop)" % npk)
-    seeds = p2_atlas_seeds(nseed * npk, rng) if arg("--seed-source") == "p2atlas" else seed_glyphs(nseed * npk + 4, rng)
-    if len(seeds) < nseed * npk:
-        sys.exit("only %d seed glyphs found for %d packets" % (len(seeds), npk))
+    if per + nseed > 40:
+        sys.exit("REFUSED: %d items per packet (at most 40)" % (per + nseed))
+    want = (nseed - nx) * npk + 6 * nx * npk      # X seeds are made from further digit seeds (a half needs a 3 or an 8)
+    raw = p2_atlas_seeds(want, rng) if arg("--seed-source") == "p2atlas" else seed_glyphs(want + 4, rng)
+    digit_seeds, rest = raw[:(nseed - nx) * npk], raw[(nseed - nx) * npk:]
+    xs = x_seeds(rest, nx * npk)
+    if len(digit_seeds) < (nseed - nx) * npk or len(xs) < nx * npk:
+        sys.exit("only %d digit seeds and %d X seeds found for %d packets" % (len(digit_seeds), len(xs), npk))
+    seeds = []
+    for p in range(npk):     # each packet gets its digit seeds and its X seeds
+        seeds += digit_seeds[p * (nseed - nx):(p + 1) * (nseed - nx)] + xs[p * nx:(p + 1) * nx]
     rng.shuffle(items)
     key = dict(batch=batch, created=time.strftime("%Y-%m-%dT%H:%M:%S"), packets={})
     root = os.path.join(BLIND, batch)
@@ -1739,8 +1916,8 @@ def op_packets():
             fn = iid + ".png"
             cv2.imwrite(os.path.join(pdir, fn), _tile(x["img"]))
             q["items"].append(dict(item=iid, images=[fn], ask=ASK, answer_format=FMT))
-            kp[iid] = dict(kind=kind, answer=x["digit"], vid=x["vid"], band=x["band"], frame=x["frame"], chart=x["chart"]) if kind == "seed" else \
-                dict(kind=x["kind"], sha=x["sha"], name=x["name"])
+            kp[iid] = dict(kind=kind, answer=x["digit"], vid=x["vid"], band=x["band"], frame=x["frame"], chart=x["chart"],
+                           made=x.get("made")) if kind == "seed" else dict(kind=x["kind"], sha=x["sha"], name=x["name"])
         A.write_json(os.path.join(pdir, "question.json"), q, encoding="utf-8", indent=1)
         key["packets"][pid] = kp
     os.makedirs(BLIND_KEYS, exist_ok=True)
@@ -1754,16 +1931,32 @@ def op_packets():
 def op_answers():
     """answers --batch NAME --a answers_a.json --b answers_b.json: score two readers against the seeds
     (a reader who misses a seed has that packet voided), then each real item: both readers giving the
-    same digit is that reading; disagreement, X, or a voided packet is `unsure`."""
+    same digit is that reading; disagreement, X, or a voided packet is `unsure`. The transcript audit
+    goes to <batch>.audit.json beside the readings: each answer file's and transcript's sha256 (pass
+    --a-transcript/--b-transcript), each reader's digit and X seeds right, and whether the two answer
+    files are byte-identical (total agreement in one format, or a copy: the transcripts decide)."""
     batch = arg("--batch")
     key = json.load(open(os.path.join(BLIND_KEYS, batch + ".json"), encoding="utf-8"))
     readers = [json.load(open(arg(k), encoding="utf-8")) for k in ("--a", "--b")]
+    audit = dict(batch=batch, time=time.strftime("%Y-%m-%dT%H:%M:%S"), readers={})
+    for k in ("a", "b"):
+        p, tp = arg("--" + k), arg("--%s-transcript" % k)
+        audit["readers"][k] = dict(answers=os.path.abspath(p), answers_sha256=sha_file(p), answers_bytes=os.path.getsize(p),
+                                   transcript=os.path.abspath(tp) if tp else None, transcript_sha256=sha_file(tp) if tp else None,
+                                   seeds=Counter(), x_seeds=Counter())
+    audit["answers_identical"] = audit["readers"]["a"]["answers_sha256"] == audit["readers"]["b"]["answers_sha256"]
     out = {}
     for pid, kp in key["packets"].items():
         votes = []
-        for rd in readers:
+        for k, rd in zip(("a", "b"), readers):
             ans = rd.get(pid) or {}
-            void = any(str(ans.get(i, "")).strip() != v["answer"] for i, v in kp.items() if v["kind"] == "seed")
+            void = False
+            for i, v in kp.items():
+                if v["kind"] != "seed":
+                    continue
+                ok = str(ans.get(i, "")).strip().upper() == v["answer"]
+                void |= not ok
+                audit["readers"][k]["x_seeds" if v["answer"] == "X" else "seeds"]["right" if ok else "missed"] += 1
             votes.append(None if void else ans)
         for iid, v in kp.items():
             if v["kind"] == "seed":
@@ -1773,8 +1966,16 @@ def op_answers():
             out[v["name"]] = dict(kind=v["kind"], sha=v["sha"], readers=a, reading=reading, packet=pid,
                                   voided=[vv is None for vv in votes])
     A.write_json(os.path.join(BLIND_KEYS, batch + ".readings.json"), out, encoding="utf-8", indent=1, sort_keys=True)
+    for k in audit["readers"]:
+        for c in ("seeds", "x_seeds"):
+            audit["readers"][k][c] = dict(audit["readers"][k][c])
+    A.write_json(os.path.join(BLIND_KEYS, batch + ".audit.json"), audit, encoding="utf-8", indent=1, sort_keys=True)
     for n, r in sorted(out.items()):
         print("  %-22s %-9s readers %s -> %s" % (n, r["kind"], r["readers"], r["reading"]))
+    for k, a in sorted(audit["readers"].items()):
+        print("  reader %s: digit seeds %s, X seeds %s, transcript %s" % (k, a["seeds"], a["x_seeds"], a["transcript"] or "NOT GIVEN"))
+    if audit["answers_identical"]:
+        print("  NOTE: the two answer files are byte-identical - total agreement, or a copy; the transcripts decide")
     return 0
 
 
@@ -1869,7 +2070,8 @@ def op_manifest_baseline():
     fz = load_freeze()
     by_band = defaultdict(list)
     for r in fz["charts"]:
-        by_band[(r["vid"], r["band"])].append(r)
+        if not r["flags"]:          # a flagged chart is never benchmarked (its band only through another chart)
+            by_band[(r["vid"], r["band"])].append(r)
     out = {}
     for f in (0.6, 0.7):
         c = Counter()
@@ -1883,7 +2085,7 @@ def op_manifest_baseline():
             if rows is None:
                 c["unreadable"] += 1
                 continue
-            r = rs[0]
+            r = next((x for x in rs if x["finals"]), rs[0])
             c["scans"] += 1
             c["frames"] += len(rows)
             conf = [(t, v) for t, v, cf in rows if v is not None and cf >= f]
@@ -1909,7 +2111,9 @@ def op_manifest_baseline():
                   f, c["scans"], c["frames"], 100 * c["confident"] / max(1, c["frames"]), c["above_maxcombo"], c["below_4"], c["fc_scans"],
                   100 * c["fc_off_chain"] / max(1, c["fc_confident"]), c["fc_confident"], c["fc_right_pgno9"], c["fc_pgno9"],
                   c["fc_right_pg9"], c["fc_pg9"], c["fc_none"]))
-    A.write_json(os.path.join(BENCH, "grades", "rev0.manifest.json"), dict(rev="rev0", scans_sha=fz["scans_sha"], floors=out),
+    os.makedirs(os.path.join(BENCH, "grades"), exist_ok=True)
+    A.write_json(os.path.join(BENCH, "grades", "rev0.manifest.json"),
+                 dict(rev="rev0", scans_sha=fz["scans_sha"], population_sha=fz["population_sha"], split_sha=fz["split_sha"], floors=out),
                  encoding="utf-8", indent=1, sort_keys=True)
     assert_certification(fz)
     return 0
@@ -1936,11 +2140,16 @@ def op_record():
         revs[r["name"]] = dict(r, grades=grades)
     packets = {}
     for k in sorted(glob.glob(os.path.join(BLIND_KEYS, "*.json"))):
-        if k.endswith(".readings.json"):
+        if k.endswith((".readings.json", ".audit.json")):
             continue
         kj = A.load_json(k)
         packets[kj["batch"]] = dict(packets=sorted(kj["packets"]), key_sha256=sha_file(k), created=kj.get("created"),
                                     items={pid: dict(Counter(v["kind"] for v in kp.values())) for pid, kp in kj["packets"].items()})
+        ap = A.load_json(k[:-5] + ".audit.json", quiet=True)
+        if ap:                      # the transcript audit: hashes and seed scores, never the answers
+            packets[kj["batch"]]["audit"] = dict(answers_identical=ap["answers_identical"], readers={
+                r: dict(answers_sha256=x["answers_sha256"], transcript_sha256=x["transcript_sha256"], seeds=x["seeds"], x_seeds=x["x_seeds"])
+                for r, x in ap["readers"].items()})
         rp = k[:-5] + ".readings.json"
         if os.path.exists(rp):      # the readers' verdicts on the real items (the seeds' answers stay in the key)
             packets[kj["batch"]]["readings"] = {n: dict(sha=v["sha"], readers=v["readers"], reading=v["reading"], voided=v["voided"])
@@ -1953,7 +2162,13 @@ def op_record():
         trace_audit_off=fz["trace_audit_off"]),
         scans=[[s["vid"], s["band"], s["sha256"], s["provenance"]] for s in fz["scans"]],
         population=[dict(chart=r["chart"], vid=r["vid"], band=r["band"], split=r["split"], bench=r["bench"], clean=r["clean"], pg=r["pg"],
-                         tune_only=r["tune_only"]) for r in fz["charts"] if r["finals"]],
+                         tune_only=r["tune_only"], pin=r.get("pin")) for r in fz["charts"] if r["finals"]],
+        excluded_flagged=[dict(chart=r["chart"], vid=r["vid"], band=r["band"], flags=r["flags"], full_combo=r.get("full_combo"))
+                          for r in fz["charts"] if r["flags"]],
+        freeze_history=A.read_jsonl(FREEZE_HISTORY, quiet=True) or [],
+        tune_looks=[dict(time=x["time"], kind=x["kind"], rev=x.get("rev"), note=x.get("note"), bands=len(x["bands"]))
+                    for x in (A.read_jsonl(TUNE_LOOKS, quiet=True) or [])],
+        looked_bands=fz.get("looked_bands"), verify=A.load_json(VERIFY_REC, quiet=True),
         counts=dict(scans=dict(Counter(s["provenance"] for s in fz["scans"])),
                     finals={sp: sum(1 for r in fz["charts"] if r["finals"] and r["split"] == sp) for sp, _ in SPLIT_RATIO},
                     bench={sp: sum(1 for r in fz["charts"] if r["bench"] and r["split"] == sp) for sp, _ in SPLIT_RATIO}),
