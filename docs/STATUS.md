@@ -680,6 +680,18 @@ frame and a non-bench full combo only its last 40 s. The crop run is `counter-1-
 does not substitute: 248 LAUNCH_ERROR each) and `-crops3` to `-crops6` were stopped to reorder,
 add the stride and fix the rail feature.
 
+`counter-1-crops7` (4 lanes) waited 50 minutes for a slot, cropped one bench band (YOco1E3RoNw C:
+3,670 frames kept of about 7,340 decoded, 166 s, about 44 fps decoded) and lost the slot the moment
+the job ended. The reason is in the pool, not the job: a supervisor retries a failed slot request
+every 2 s and does not ask again inside that window, so while three of its four lanes are failing, a
+lane whose job just ended usually finds the window closed and leaves its slot free for up to 2 s,
+long enough for another run's poll to take it. A run with one lane never has a failed request in
+flight while its job runs, so it takes its own slot straight back. It was stopped and resumed as
+`counter-1-crops8` (`--parallel 1`, the same 306 remaining jobs). At the one measured 166 s per
+bench band, the 125 remaining bench bands are about 6 slot-hours; the 179 tails (40 s of footage
+each) and the two whole tick-ship bands are not measured yet. It waits first for any slot, and while
+the owner plays the pool is capped at 2 (at 17:36 it held 6, four of them frozen).
+
 ## Beyond the census (sized 2026-09-06, listed in full 2026-09-08)
 
 The census was the *blatantly* wrong 121 — its cut was narrow on purpose: taps above the
