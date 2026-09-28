@@ -758,6 +758,82 @@ moved and no run was relaunched):
 Plain grades of the two in-flight runs under the new grader name MISSING (147 and 148, all "not
 finished") as their only record refusal.
 
+**Round 3 (2026-09-28, resumed).** No baseline or result is recorded yet: the tune decode is at
+71/155 videos and slot-bound (it held no slot at 08:30), and the author runs chase it chart by
+chart. What changed, and why the two author runs were relaunched:
+- **The 25% guard binds every stage.** The bucket's first guard says a file whose implied count is
+  more than 25% off the counter's final is refused, and only v1 obeyed it (inside `price_ticks`). In
+  the partial runs the baseline authored and scored files v1 was bound to refuse - 1948 D27 (1051 of
+  1850, kind-blind F1 0.692), New Rose D20 (680 of 1088) and New Rose D23 (855 of 1250) - and gate-v1's
+  lost-arrow clause counts every arrow such a file matched as lost by v1, so no v1 could have been
+  accepted against that baseline. The harness (`official_author.refuse_off`) now applies the guard
+  after any stage writes its file. It moved both closures, so `official-1-baseline2-tune` (63 of 156
+  done) and `official-1-v1c-tune` were stopped, both stages re-registered (ledger rows 15-16: baseline
+  `5bf8cfcad2fe3663` over 17 files, v1 `44150670a538b3b1` over 23), and the runs relaunched as
+  `official-1-baseline3-tune` and `official-1-v1d-tune` (v1d is v1c's stage code under the new
+  harness). The anchor reproduces under both: baseline 1446, v1 1461, unchanged.
+  A consequence worth stating: the baseline now refuses files it used to score because its fixed
+  4-ticks-a-beat file is far under the counter - 404 (New Era) D17 derives 711 against 1006 and is
+  refused, although its arrows match at kind-blind F1 0.991. That is the guard doing what it says.
+- **`compare` no longer trusts the grade files** (verification round 2's minor): it re-runs each
+  run's record rules and re-grades both in memory, and refuses a stale grade file. Probe
+  `work/official-1-scratch/r3/compare_probe.py`: 9 checks pass, ledger byte-identical.
+- **The side pass exists** (`official_interior.py`, docs/TOOLS.md): trace_audit's machinery on the
+  decode's own scan and cached pass, the play a full combo. A planted probe
+  (`interior_plant.py`: two ticks moved between two regions of a copy of 404 (New Era) D17 and of
+  SONIC BOOM D18) is found as a -2 level between the two plants on both, and the unplanted files
+  are FLAT with no candidate. Over the 69 tune charts decoded so far: 61 FLAT, 8
+  UNCOVERED (blind stretches, or no strong level), and no region at |level| 2 or more, nor at 1 - no
+  review candidate yet. The counter's final equals the file on 51 of the 56 charts where one is
+  believed.
+- **The validate decode** (`official-1-dec-validate`, 53 videos) was launched, then stopped at 08:30
+  with 2 done, so that the tune decode, which gates the checkpoint, does not compete with it for
+  slots (the tune decode held no slot at that moment). It is relaunched under a new run id once the
+  tune decode finishes; the 2 decodes it made are keyed caches and will be reused.
+
+**Development on tune (not metrics of record; `work/official-1-scratch/r3/`).** Partial runs at the
+stop: v1c had authored 21 of 55 charts (the anchor among them), refused 24 - 17 on tempo, 7 on the
+25% guard - and abstained on 10; the counter's last plateau value (believed or not) equals the file on 42 of 55. The baseline FAILs
+18 of 63 because it writes a hold through a later arrow in its own column (the converter refuses the
+file; v1's `clip_through` exists for this).
+- **Tempo refusals come from the note times, not from tempo changes.** All 17 tempo-refused tune
+  charts are single-tempo in the file (the manifest's tempo test admits every one); 15 are in the
+  `gimmick` class and 16 in `gimmick` or `visible_speed_change`. Per 16-second window, 9 find one
+  tempo in most windows (often two-thirds of the file's, whose lattice holds the file's 16ths), 2
+  find one only weakly or in pieces, and 6 find no coherent tempo in any window (alignment about
+  0.2). On the four measured, the retimed rows' alignment at the file's own tempo is 0.10-0.24, far
+  under the 0.5 the rule wants: an inference that timing noise, not the tempo, fails the rule. On the
+  three charts whose note timing was measured against the file, retimed notes sit 10.4 ms (1948 D27),
+  7.9 ms (ALiVE D21) and 0.5 ms (404 (New Era) D17) off it (standard deviation); variants of `retime`
+  that keep a note's own streak slope where it disagrees with its neighbours were worse on the first
+  two (10.4 -> 14.6-17.3 ms, 7.9 -> 12.6-15.9 ms) and equal on the third. A window-consensus tempo
+  tried after the piecewise split fails rescues 4 of the 17: 2 authored (Alice in Misanthrope D24,
+  kind-blind F1 0.677; Big Daddy D20, 0.716), 2 then refused by the 25% guard. Not adopted yet: the
+  two it authors add 12 absorbed regions, which gate-v1's absorbed clause counts against it.
+- **Unpriced regions.** On v1c's 20 authored charts, 959 regions went unpriced against 756 priced;
+  the largest reason (254 clusters) is "the two readings between them disagree". In blind authoring
+  the file's taps are the likelier error, so a variant reads each side on its own nearest plateau
+  unless one reading is a known misread of the other's level: +269 regions priced, units exact
+  535 -> 541, absorbed 124 -> 129, 0 arrows lost. Not adopted: absorbed rises. A variant allowing only
+  one "musical" rate (1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48) was far worse (units exact 535 -> 287,
+  6 charts pushed past the 25% guard): the real rates against a blind file's tempo are not musical.
+- **The counter-based floor chooser.** Prototype r1 (`floor_counter_exp.py`): the counter's plateaus (runs of 3 or
+  more equal reads on the confident chain) cut the video into stretches; a hold-free stretch's climb
+  must equal a candidate's row count inside it; the chooser picks the (floor, colour) candidate with
+  the most agreeing EVEN stretches and is graded on the ODD ones, as the plan asks. Over 71 decoded
+  tune charts it picks differently from the flash rule on 27, and its own odd-stretch grade says it is
+  not better there (odd agreement up on 9, equal on 6, down on 12); against the file it gains arrow
+  F1 on 11 and loses on 16, mean -0.009, where a perfect choice among the same candidates would gain
+  +0.009 (raw extraction F1, before the author's cleaning). Rejected at development: exact row counts
+  per stretch are too brittle a signal while most errors come from the lanes.
+- **So no v1 revision is launched yet.** On the subsets measured, none of the three candidates would
+  pass gate-v1's accept_tune against v1c's code: consensus and the two-sided dispute each raise
+  absorbed regions, and the floor chooser lowers arrow F1. Each is kept in `work/official-1-scratch/r3/variants.py` for
+  re-measurement once bucket #4's lanes and bucket #5's extractor rules reach the benchmark, since
+  most errors look like the lanes' (kind-blind F1 0.66-0.92 on 17 of v1c's 20 authored charts and
+  0.97-0.99 on the other three; bucket #4 found the current lanes misfit most Phoenix 1 official
+  doubles - an attribution from that bucket, not a measurement here).
+
 ## Beyond the census (sized 2026-09-06, listed in full 2026-09-08)
 
 The census was the *blatantly* wrong 121 — its cut was narrow on purpose: taps above the
