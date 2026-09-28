@@ -1,7 +1,7 @@
 {
  "generated": "2026-09-28",
  "tool": "tools/trace_pricer.py survey (bucket #10, the whole-trace pricer)",
- "pricer_version": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+ "pricer_version": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
  "census": {
   "near": "d36fb582510430b6",
   "extract": "a9fcc126192946c6",
@@ -58,13 +58,21 @@
   "plateau_min_half": 2
  },
  "scan_policy": "complete",
+ "guard1_relaxed": true,
+ "scan_policy_note": "GUARD 1 RELAXED, pending the owner's scan-policy ruling. Bucket #10's guard 1 reads only sealed #3 scans (a missing one is a PARK); this survey read under SCAN_POLICY 'complete', which also admits a legacy scan with no completion sidecar that parses and reaches within 3 s of its video's end (fsck's rule), its sha256 pinned in the record. 74 record(s) rest on a legacy scan, 0 on a sealed one, 1 read none - so every PARK and EXACT below on a legacy scan is a reading of an unsealed scan. No SHIP-CANDIDATE is ever made on one (SHIP_NEEDS_SEALED_SCAN): a chart that would be one parks as 'legacy scan (awaiting the scan-policy ruling)' with its evidence kept (0 here).",
+ "ship_needs_sealed_scan": true,
  "counts": {
   "charts": 75,
   "verdicts": {
    "PARK": 72,
    "SKIP": 1,
    "EXACT": 2
-  }
+  },
+  "scans": {
+   "legacy": 74,
+   "none": 1
+  },
+  "held_by_scan_policy": 0
  },
  "charts": [
   {
@@ -75,18 +83,18 @@
    "side": "1p",
    "expected": 415,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "ff11e88e5a53ce8a",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "4f9b088e397b36b4"
-    }
+    },
+    "scan": "ff11e88e5a53ce8a",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -99,7 +107,7 @@
     "video_seconds": 117.0
    },
    "reason": "file: priced 0 of 1 clusters; their differences sum to +0 against a deficit of -4",
-   "seconds": 4.9,
+   "seconds": 4.0,
    "sides": {
     "file": {
      "path": "simfiles/05 - NX~NX2/(2) D14 - 2006 Love Song/D14 - 2006 Love Song.ssc",
@@ -161,18 +169,18 @@
    "side": "1p",
    "expected": 847,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "684c9d0128d93d4b",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "801a1c467b0c23ec"
-    }
+    },
+    "scan": "684c9d0128d93d4b",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -185,7 +193,7 @@
     "video_seconds": 144.2
    },
    "reason": "file: priced 7 of 18 clusters; their differences sum to -4 against a deficit of -3",
-   "seconds": 6.4,
+   "seconds": 6.2,
    "sides": {
     "file": {
      "path": "simfiles/14 - XX/1627 - Adrenaline Blaster/1627 - Adrenaline Blaster.ssc",
@@ -508,7 +516,7 @@
    "side": "1p",
    "expected": 1102,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
@@ -517,7 +525,7 @@
    },
    "verdict": "SKIP",
    "reason": "ORACLE_CONFLICT",
-   "seconds": 0.2,
+   "seconds": 0.1,
    "sides": {},
    "sides_clusters": {}
   },
@@ -529,18 +537,18 @@
    "side": "1p",
    "expected": 839,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "86b202fe530defb8",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "801a1c467b0c23ec"
-    }
+    },
+    "scan": "86b202fe530defb8",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -553,7 +561,7 @@
     "video_seconds": 141.6167
    },
    "reason": "file: closes on 8 of 20 clusters, but the play is not a full combo (maxcombo 742 of 839 judged): an unread cluster could hide a GOOD or a break",
-   "seconds": 4.9,
+   "seconds": 6.1,
    "sides": {
     "file": {
      "path": "simfiles/14 - XX/1627 - Adrenaline Blaster/1627 - Adrenaline Blaster.ssc",
@@ -902,19 +910,19 @@
    "side": "1p",
    "expected": 892,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "3a26e958adfa7fb8",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "d23f24aa78da54eb",
      "candidate": "d1e27a138ac8e068"
-    }
+    },
+    "scan": "3a26e958adfa7fb8",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -927,7 +935,7 @@
     "video_seconds": 141.8667
    },
    "reason": "file: priced 1 of 9 clusters; their differences sum to +0 against a deficit of +4; candidate: priced 1 of 9 clusters; their differences sum to +0 against a deficit of +3",
-   "seconds": 4.9,
+   "seconds": 11.4,
    "sides": {
     "file": {
      "path": "simfiles/09 - FIESTA EX/1122 - Allegro Con Fuoco/1122 - Allegro Con Fuoco.ssc",
@@ -1395,19 +1403,19 @@
    "side": "1p",
    "expected": 915,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "f460c42bd735b0c4",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "ac943d3c72e3f0ab",
      "candidate": "29d3b2ade0002193"
-    }
+    },
+    "scan": "f460c42bd735b0c4",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -1420,7 +1428,7 @@
     "video_seconds": 127.2833
    },
    "reason": "file: priced 0 of 9 clusters; their differences sum to +0 against a deficit of +5; candidate: priced 0 of 9 clusters; their differences sum to +0 against a deficit of +5",
-   "seconds": 4.0,
+   "seconds": 13.6,
    "sides": {
     "file": {
      "path": "simfiles/05 - NX~NX2/(2) D02 - Arch of Darkness/D02 - Arch of Darkness.ssc",
@@ -1880,19 +1888,19 @@
    "side": "2p",
    "expected": 934,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "a552142b1e695d82",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "7f2d3fedc4a13286",
      "candidate": "7ce212b867e2e4a2"
-    }
+    },
+    "scan": "a552142b1e695d82",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -1905,7 +1913,7 @@
     "video_seconds": 121.8
    },
    "reason": "file: priced 1 of 6 clusters; their differences sum to +0 against a deficit of -3; candidate: priced 1 of 6 clusters; their differences sum to +0 against a deficit of +1",
-   "seconds": 4.3,
+   "seconds": 7.6,
    "sides": {
     "file": {
      "path": "simfiles/08 - FIESTA/1023 - Arirang/1023 - Arirang.ssc",
@@ -2323,18 +2331,18 @@
    "side": "1p",
    "expected": 1025,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "36f5a4532bfeda81",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "dad09c2db69f736e"
-    }
+    },
+    "scan": "36f5a4532bfeda81",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -2347,7 +2355,7 @@
     "video_seconds": 137.4833
    },
    "reason": "file: priced 1 of 7 clusters; their differences sum to +0 against a deficit of -2",
-   "seconds": 4.1,
+   "seconds": 5.5,
    "sides": {
     "file": {
      "path": "simfiles/13 - PRIME 2/15B0 - Asterios -ReEntry-/15B0 - Asterios -ReEntry-.ssc",
@@ -2536,18 +2544,18 @@
    "side": "1p",
    "expected": 1450,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "8d13ce64f9d2cfa3",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "188058bf8574cfdd"
-    }
+    },
+    "scan": "8d13ce64f9d2cfa3",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -2560,7 +2568,7 @@
     "video_seconds": 146.05
    },
    "reason": "file: priced 0 of 8 clusters; their differences sum to +0 against a deficit of +1",
-   "seconds": 5.0,
+   "seconds": 6.3,
    "sides": {
     "file": {
      "path": "simfiles/12 - PRIME/1408 - Avalanche/1408 - Avalanche.ssc",
@@ -2842,18 +2850,18 @@
    "side": "1p",
    "expected": 647,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "27a1b69b1aac5c14",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "94555c87abb613bd"
-    }
+    },
+    "scan": "27a1b69b1aac5c14",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -2866,7 +2874,7 @@
     "video_seconds": 135.75
    },
    "reason": "file: priced 3 of 12 clusters; their differences sum to +0 against a deficit of +1",
-   "seconds": 7.6,
+   "seconds": 6.4,
    "sides": {
     "file": {
      "path": "simfiles/13 - PRIME 2/15A1 - BSPower Explosion/15A1 - BSPower Explosion.ssc",
@@ -3128,19 +3136,19 @@
    "side": "1p",
    "expected": 552,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "8fd70ba4aa4d6d18",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "192f5c32fffd12e8",
      "candidate": "6483749d55af9c93"
-    }
+    },
+    "scan": "8fd70ba4aa4d6d18",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -3153,7 +3161,7 @@
     "video_seconds": 173.3167
    },
    "reason": "file: priced 2 of 6 clusters; their differences sum to +0 against a deficit of -1; candidate: priced 2 of 6 clusters; their differences sum to +0 against a deficit of +1",
-   "seconds": 6.8,
+   "seconds": 5.2,
    "sides": {
     "file": {
      "path": "simfiles/04 - EXCEED~ZERO/(2) B29 - [Remix] Banya Classic Remix/B29 - [Remix] Banya Classic Remix.ssc",
@@ -3395,18 +3403,18 @@
    "side": "1p",
    "expected": 699,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "7e72ca7251662851",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "d228e9e3bd2a81cf"
-    }
+    },
+    "scan": "7e72ca7251662851",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -3419,7 +3427,7 @@
     "video_seconds": 141.9
    },
    "reason": "file: priced 1 of 5 clusters; their differences sum to +0 against a deficit of -4",
-   "seconds": 5.5,
+   "seconds": 5.6,
    "sides": {
     "file": {
      "path": "simfiles/10 - FIESTA 2/(1) 1304 - Baroque Virus/1304 - Baroque Virus.ssc",
@@ -3736,19 +3744,19 @@
    "side": "1p",
    "expected": 884,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "9ab496229923641d",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "3927c35f5ded90cb",
      "candidate": "d34486afbdf8da9e"
-    }
+    },
+    "scan": "9ab496229923641d",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -3761,7 +3769,7 @@
     "video_seconds": 134.2333
    },
    "reason": "file: priced 0 of 9 clusters; their differences sum to +0 against a deficit of +2; candidate: priced 0 of 9 clusters; their differences sum to +0 against a deficit of +1",
-   "seconds": 11.7,
+   "seconds": 5.6,
    "sides": {
     "file": {
      "path": "simfiles/06 - NX ABSOLUTE/F01 - Blaze Emotion/F01 - Blaze Emotion.ssc",
@@ -4217,19 +4225,19 @@
    "side": "1p",
    "expected": 400,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "ee0d93bd182a728d",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "473b6d3ca19c811c",
      "candidate": "7a8bca71fd9a511e"
-    }
+    },
+    "scan": "ee0d93bd182a728d",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -4242,7 +4250,7 @@
     "video_seconds": 74.0833
    },
    "reason": "file: priced 1 of 4 clusters; their differences sum to -1 against a deficit of +1; candidate: priced 1 of 4 clusters; their differences sum to +1 against a deficit of +3",
-   "seconds": 4.6,
+   "seconds": 4.8,
    "sides": {
     "file": {
      "path": "simfiles/14 - XX/16F2 - [Short Cut] Can-can ~Orpheus in The Party Mix~/16F2 - [Short Cut] Can-can ~Orpheus in The Party Mix~.ssc",
@@ -4530,18 +4538,18 @@
    "side": "2p",
    "expected": 1285,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "3808138a0659d24f",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "7d2a35b28fbce204"
-    }
+    },
+    "scan": "3808138a0659d24f",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -4554,7 +4562,7 @@
     "video_seconds": 144.2833
    },
    "reason": "file: priced 0 of 3 clusters; their differences sum to +0 against a deficit of -1",
-   "seconds": 4.8,
+   "seconds": 5.4,
    "sides": {
     "file": {
      "path": "simfiles/06 - NX ABSOLUTE/F02 - Cannon X1/F02 - Cannon X1.ssc",
@@ -4666,19 +4674,19 @@
    "side": "1p",
    "expected": 1377,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "3081380957d910f8",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "24a1af07813f0977",
      "candidate": "475a7cf31db2fcf7"
-    }
+    },
+    "scan": "3081380957d910f8",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -4691,7 +4699,7 @@
     "video_seconds": 170.1333
    },
    "reason": "file: priced 1 of 8 clusters; their differences sum to +112 against a deficit of +56; candidate: priced 1 of 8 clusters; their differences sum to +112 against a deficit of -8",
-   "seconds": 6.6,
+   "seconds": 8.0,
    "sides": {
     "file": {
      "path": "simfiles/06 - NX ABSOLUTE/F33 - [Remix] Caprice of DJ Otada/F33 - [Remix] Caprice of DJ Otada.ssc",
@@ -5125,18 +5133,18 @@
    "side": "2p",
    "expected": 1195,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "0eb34d1501362fc9",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "6c68740f822450cb"
-    }
+    },
+    "scan": "0eb34d1501362fc9",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -5149,7 +5157,7 @@
     "video_seconds": 121.3167
    },
    "reason": "file: priced 0 of 7 clusters; their differences sum to +0 against a deficit of -5",
-   "seconds": 2.9,
+   "seconds": 6.0,
    "sides": {
     "file": {
      "path": "simfiles/02 - S.E.~EXTRA/(1) 911 - Chicken Wing/911 - Chicken Wing.ssc",
@@ -5364,19 +5372,19 @@
    "side": "1p",
    "expected": 1568,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "75b4cd1a82aa5a4b",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "2455de815ad46e28",
      "candidate": "b597407cff5f653c"
-    }
+    },
+    "scan": "75b4cd1a82aa5a4b",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -5389,7 +5397,7 @@
     "video_seconds": 138.4667
    },
    "reason": "file: priced 0 of 3 clusters; their differences sum to +0 against a deficit of +2; candidate: priced 0 of 3 clusters; their differences sum to +0 against a deficit of +7",
-   "seconds": 5.5,
+   "seconds": 7.8,
    "sides": {
     "file": {
      "path": "simfiles/09 - FIESTA EX/1101 - Cleaner/1101 - Cleaner.ssc",
@@ -5679,18 +5687,18 @@
    "side": "1p",
    "expected": 483,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "7a6074de4d55d2f4",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "2489ca4f569d0978"
-    }
+    },
+    "scan": "7a6074de4d55d2f4",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -5703,7 +5711,7 @@
     "video_seconds": 145.1167
    },
    "reason": "file: priced 7 of 23 clusters; their differences sum to +0 against a deficit of +2",
-   "seconds": 3.5,
+   "seconds": 4.3,
    "sides": {
     "file": {
      "path": "simfiles/14 - XX/1676 - Conflict/1676 - Conflict.ssc",
@@ -6106,19 +6114,19 @@
    "side": "1p",
    "expected": 1234,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "c52acde976ac06ac",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "abd7ccb82a32f623",
      "candidate": "31962ab661525dfb"
-    }
+    },
+    "scan": "c52acde976ac06ac",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -6131,7 +6139,7 @@
     "video_seconds": 131.5
    },
    "reason": "file: priced 4 of 12 clusters; their differences sum to +0 against a deficit of -11; candidate: priced 5 of 14 clusters; their differences sum to +0 against a deficit of -1",
-   "seconds": 5.9,
+   "seconds": 5.0,
    "sides": {
     "file": {
      "path": "simfiles/14 - XX/16B4 - Cygnus/16B4 - Cygnus.ssc",
@@ -6715,18 +6723,18 @@
    "side": "2p",
    "expected": 1200,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "0cc344d5b7c78290",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "e4b4c077ad27c84b"
-    }
+    },
+    "scan": "0cc344d5b7c78290",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -6739,7 +6747,7 @@
     "video_seconds": 171.5167
    },
    "reason": "file: priced 0 of 14 clusters; their differences sum to +0 against a deficit of -1",
-   "seconds": 3.3,
+   "seconds": 3.4,
    "sides": {
     "file": {
      "path": "simfiles/06 - NX ABSOLUTE/F34 - [Remix] Dr. KOA/F34 - [Remix] Dr. KOA.ssc",
@@ -7131,18 +7139,18 @@
    "side": "1p",
    "expected": 646,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "d3a25cbe118d53c1",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "4986e9ddfbea89d5"
-    }
+    },
+    "scan": "d3a25cbe118d53c1",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -7155,7 +7163,7 @@
     "video_seconds": 183.3833
    },
    "reason": "file: priced 4 of 7 clusters; their differences sum to +0 against a deficit of +4",
-   "seconds": 6.4,
+   "seconds": 3.7,
    "sides": {
     "file": {
      "path": "simfiles/02 - S.E.~EXTRA/(1) 928 - [Remix] EXTRA BanYa Remix/928 - [Remix] EXTRA BanYa Remix.ssc",
@@ -7257,19 +7265,19 @@
    "side": "1p",
    "expected": 1362,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "1e6ca5fa2907bb58",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "71ca71f57aa71c2a",
      "candidate": "846e51afa1d316b0"
-    }
+    },
+    "scan": "1e6ca5fa2907bb58",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -7282,7 +7290,7 @@
     "video_seconds": 145.75
    },
    "reason": "file: priced 0 of 2 clusters; their differences sum to +0 against a deficit of -8; candidate: priced 0 of 3 clusters; their differences sum to +0 against a deficit of -7",
-   "seconds": 5.5,
+   "seconds": 5.3,
    "sides": {
     "file": {
      "path": "simfiles/10 - FIESTA 2/(1) 1305 - Elise/1305 - Elise.ssc",
@@ -7635,19 +7643,19 @@
    "side": "2p",
    "expected": 1003,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "3f2c120af5d9d618",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "7b07b4e2c3a65d53",
      "candidate": "33fdaeea52bcbd15"
-    }
+    },
+    "scan": "3f2c120af5d9d618",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -7660,7 +7668,7 @@
     "video_seconds": 128.4667
    },
    "reason": "file: priced 5 of 10 clusters; their differences sum to -1 against a deficit of -2; candidate: priced 5 of 10 clusters; their differences sum to -1 against a deficit of -2",
-   "seconds": 4.6,
+   "seconds": 4.5,
    "sides": {
     "file": {
      "path": "simfiles/01 - 1ST~3RD/(2) 205 - Extravaganza/205 - Extravaganza.ssc",
@@ -8036,18 +8044,18 @@
    "side": "2p",
    "expected": 890,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "1ca3697d1b6a0334",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "a5ce37968e985f87"
-    }
+    },
+    "scan": "1ca3697d1b6a0334",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -8060,7 +8068,7 @@
     "video_seconds": 143.9333
    },
    "reason": "file: priced 2 of 10 clusters; their differences sum to +0 against a deficit of +2",
-   "seconds": 4.7,
+   "seconds": 4.9,
    "sides": {
     "file": {
      "path": "simfiles/14 - XX/16A2 - Fires of Destiny/16A2 - Fires of Destiny.ssc",
@@ -8385,19 +8393,19 @@
    "side": "1p",
    "expected": 728,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "29402c54ffc20830",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "39aec3c2e356d626",
      "candidate": "ac95f7efc6ca124f"
-    }
+    },
+    "scan": "29402c54ffc20830",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -8410,7 +8418,7 @@
     "video_seconds": 145.1667
    },
    "reason": "file: priced 7 of 23 clusters; their differences sum to +0 against a deficit of -6; candidate: priced 7 of 23 clusters; their differences sum to +0 against a deficit of -7",
-   "seconds": 4.4,
+   "seconds": 5.1,
    "sides": {
     "file": {
      "path": "simfiles/14 - XX/1645 - Fly high/1645 - Fly high.ssc",
@@ -9230,19 +9238,19 @@
    "side": "1p",
    "expected": 394,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "7c92a23dbee081aa",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "946266c6f904beef",
      "candidate": "7539365a42986d66"
-    }
+    },
+    "scan": "7c92a23dbee081aa",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -9255,7 +9263,7 @@
     "video_seconds": 115.65
    },
    "reason": "file: priced 0 of 6 clusters; their differences sum to +0 against a deficit of +2; candidate: priced 0 of 6 clusters; their differences sum to +0 against a deficit of +1",
-   "seconds": 2.8,
+   "seconds": 3.8,
    "sides": {
     "file": {
      "path": "simfiles/04 - EXCEED~ZERO/(3) A07 - Get Up/A07 - Get Up.ssc",
@@ -9577,19 +9585,19 @@
    "side": "2p",
    "expected": 486,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "52659e0a89b698b8",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "946266c6f904beef",
      "candidate": "348453fd86de7b4c"
-    }
+    },
+    "scan": "52659e0a89b698b8",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -9602,7 +9610,7 @@
     "video_seconds": 119.9167
    },
    "reason": "file: priced 4 of 14 clusters; their differences sum to +0 against a deficit of -4; candidate: priced 4 of 14 clusters; their differences sum to +0 against a deficit of +3",
-   "seconds": 3.6,
+   "seconds": 3.1,
    "sides": {
     "file": {
      "path": "simfiles/04 - EXCEED~ZERO/(3) A07 - Get Up/A07 - Get Up.ssc",
@@ -10116,18 +10124,18 @@
    "side": "1p",
    "expected": 885,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "1be049c79074e1ee",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "93eb0a034199d910"
-    }
+    },
+    "scan": "1be049c79074e1ee",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -10140,7 +10148,7 @@
     "video_seconds": 133.7667
    },
    "reason": "file: priced 5 of 11 clusters; their differences sum to +0 against a deficit of -1",
-   "seconds": 3.3,
+   "seconds": 4.8,
    "sides": {
     "file": {
      "path": "simfiles/12 - PRIME/1498 - Hypercube/1498 - Hypercube.ssc",
@@ -10357,19 +10365,19 @@
    "side": "2p",
    "expected": 863,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "db326beb5ddbb7be",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "f0eadef4ff8bf9c2",
      "candidate": "232c9f1e8422126a"
-    }
+    },
+    "scan": "db326beb5ddbb7be",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -10382,7 +10390,7 @@
     "video_seconds": 141.8667
    },
    "reason": "file: priced 0 of 6 clusters; their differences sum to +0 against a deficit of -2; candidate: priced 0 of 5 clusters; their differences sum to +0 against a deficit of -4",
-   "seconds": 4.2,
+   "seconds": 5.9,
    "sides": {
     "file": {
      "path": "simfiles/13 - PRIME 2/1578 - Heart Attack/1578 - Heart Attack.ssc",
@@ -10764,19 +10772,19 @@
    "side": "1p",
    "expected": 699,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "3c84c2fdaa93226f",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "7926edc94911fe32",
      "candidate": "2920f841717d79ec"
-    }
+    },
+    "scan": "3c84c2fdaa93226f",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -10789,7 +10797,7 @@
     "video_seconds": 109.55
    },
    "reason": "file: priced 2 of 7 clusters; their differences sum to +0 against a deficit of +8; candidate: priced 2 of 11 clusters; their differences sum to +0 against a deficit of +4",
-   "seconds": 3.0,
+   "seconds": 5.0,
    "sides": {
     "file": {
      "path": "simfiles/03 - REBIRTH~PREX 3/(1) 811 - Hello/811 - Hello.ssc",
@@ -11183,19 +11191,19 @@
    "side": "1p",
    "expected": 552,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "26620f14ce0abe7a",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "9d2aa96fd4bd994c",
      "candidate": "7936cc5e1ab320aa"
-    }
+    },
+    "scan": "26620f14ce0abe7a",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -11208,7 +11216,7 @@
     "video_seconds": 123.0333
    },
    "reason": "file: priced 4 of 12 clusters; their differences sum to +0 against a deficit of -3; candidate: priced 4 of 12 clusters; their differences sum to +0 against a deficit of +1",
-   "seconds": 3.1,
+   "seconds": 5.1,
    "sides": {
     "file": {
      "path": "simfiles/05 - NX~NX2/(1) E24 - Higgledy Piggledy/E24 - Higgledy Piggledy.ssc",
@@ -11630,19 +11638,19 @@
    "side": "1p",
    "expected": 660,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "4dda86bf7be329a3",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "9d2aa96fd4bd994c",
      "candidate": "b0e26290ca68a5a1"
-    }
+    },
+    "scan": "4dda86bf7be329a3",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -11655,7 +11663,7 @@
     "video_seconds": 123.45
    },
    "reason": "file: priced 0 of 9 clusters; their differences sum to +0 against a deficit of -6; candidate: priced 0 of 9 clusters; their differences sum to +0 against a deficit of +1",
-   "seconds": 3.1,
+   "seconds": 3.7,
    "sides": {
     "file": {
      "path": "simfiles/05 - NX~NX2/(1) E24 - Higgledy Piggledy/E24 - Higgledy Piggledy.ssc",
@@ -12169,19 +12177,19 @@
    "side": "1p",
    "expected": 909,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "8e7c076dca9b6c97",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "8c5f6b44ecfa419e",
      "candidate": null
-    }
+    },
+    "scan": "8e7c076dca9b6c97",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -12194,7 +12202,7 @@
     "video_seconds": 131.1167
    },
    "reason": "file: priced 9 of 23 clusters; their differences sum to +0 against a deficit of +6; candidate: the extraction candidate no longer matches the file outside its block",
-   "seconds": 2.7,
+   "seconds": 3.1,
    "sides": {
     "file": {
      "path": "simfiles/14 - XX/1692 - Houseplan/1692 - Houseplan.ssc",
@@ -12600,19 +12608,19 @@
    "side": "1p",
    "expected": 1006,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "5672c675cca2dc1f",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "5a8a45bcf8f742f3",
      "candidate": "540c5f7aa543ff6c"
-    }
+    },
+    "scan": "5672c675cca2dc1f",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -12625,7 +12633,7 @@
     "video_seconds": 126.35
    },
    "reason": "file: priced 9 of 19 clusters; their differences sum to +0 against a deficit of +2; candidate: priced 9 of 19 clusters; their differences sum to +0 against a deficit of +3",
-   "seconds": 3.0,
+   "seconds": 3.7,
    "sides": {
     "file": {
      "path": "simfiles/09 - FIESTA EX/1123 - Hungarian Dance V/1123 - Hungarian Dance V.ssc",
@@ -13257,19 +13265,19 @@
    "side": "1p",
    "expected": 1025,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "09b70a954c9e58d0",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "7e1ca9f8ef80961f",
      "candidate": "9127c15647bcebf6"
-    }
+    },
+    "scan": "09b70a954c9e58d0",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -13282,7 +13290,7 @@
     "video_seconds": 139.85
    },
    "reason": "file: priced 0 of 10 clusters; their differences sum to +0 against a deficit of -1; candidate: priced 0 of 10 clusters; their differences sum to +0 against a deficit of -2",
-   "seconds": 4.2,
+   "seconds": 5.6,
    "sides": {
     "file": {
      "path": "simfiles/13 - PRIME 2/15B2 - INFINITY/15B2 - INFINITY.ssc",
@@ -13868,19 +13876,19 @@
    "side": "1p",
    "expected": 2342,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "c8b50c24caed4699",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "9c2ad164973a305a",
      "candidate": "e4882c0d2a7f20fa"
-    }
+    },
+    "scan": "c8b50c24caed4699",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -13893,7 +13901,7 @@
     "video_seconds": 290.4333
    },
    "reason": "file: priced 1 of 10 clusters; their differences sum to +0 against a deficit of -8; candidate: priced 1 of 10 clusters; their differences sum to +0 against a deficit of -7",
-   "seconds": 5.4,
+   "seconds": 7.1,
    "sides": {
     "file": {
      "path": "simfiles/05 - NX~NX2/(2) D41 - [Full Song] Love is a Danger Zone 2/D41 - [Full Song] Love is a Danger Zone 2.ssc",
@@ -14693,18 +14701,18 @@
    "side": "2p",
    "expected": 502,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "aae41970a1c92204",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "bd4454900fe29df7"
-    }
+    },
+    "scan": "aae41970a1c92204",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "EXACT",
    "scan": {
@@ -14717,7 +14725,7 @@
     "video_seconds": 124.25
    },
    "reason": "already exact at 502, and the counter prices nothing off it",
-   "seconds": 2.2,
+   "seconds": 3.4,
    "sides": {
     "file": {
      "path": "simfiles/03 - REBIRTH~PREX 3/(2) 704 - Love is a Danger Zone/704 - Love is a Danger Zone.ssc",
@@ -14851,19 +14859,19 @@
    "side": "1p",
    "expected": 563,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "34cf4f77420b62d1",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "38ae3a154cd32ed1",
      "candidate": "eb11ee53d39b53ea"
-    }
+    },
+    "scan": "34cf4f77420b62d1",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -14876,7 +14884,7 @@
     "video_seconds": 122.6167
    },
    "reason": "the candidate closes and the file does not (priced 3 of 9 clusters; their differences sum to +0 against a deficit of +16)",
-   "seconds": 17.9,
+   "seconds": 30.7,
    "sides": {
     "file": {
      "path": "simfiles/04 - EXCEED~ZERO/(1) C04 - Love is a Danger Zone 2/C04 - Love is a Danger Zone 2.ssc",
@@ -15289,19 +15297,19 @@
    "side": "2p",
    "expected": 1182,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "9670b3e3053b324a",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "38ae3a154cd32ed1",
      "candidate": "3a1c488831b19e5f"
-    }
+    },
+    "scan": "9670b3e3053b324a",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -15314,7 +15322,7 @@
     "video_seconds": 125.9167
    },
    "reason": "file: priced 1 of 7 clusters; their differences sum to +0 against a deficit of +7; candidate: priced 1 of 7 clusters; their differences sum to +0 against a deficit of +5",
-   "seconds": 3.4,
+   "seconds": 4.7,
    "sides": {
     "file": {
      "path": "simfiles/04 - EXCEED~ZERO/(1) C04 - Love is a Danger Zone 2/C04 - Love is a Danger Zone 2.ssc",
@@ -15766,19 +15774,19 @@
    "side": "2p",
    "expected": 592,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "6a4ecdadc7325293",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "fe235582c3fa7099",
      "candidate": "944ea4629d9b8a69"
-    }
+    },
+    "scan": "6a4ecdadc7325293",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -15791,7 +15799,7 @@
     "video_seconds": 131.5833
    },
    "reason": "file: priced 4 of 12 clusters; their differences sum to +0 against a deficit of +4; candidate: priced 4 of 12 clusters; their differences sum to +0 against a deficit of +4",
-   "seconds": 2.8,
+   "seconds": 4.6,
    "sides": {
     "file": {
      "path": "simfiles/10 - FIESTA 2/(1) 1314 - Lucid (PIU Edit)/1314 - Lucid (PIU Edit).ssc",
@@ -16241,18 +16249,18 @@
    "side": "1p",
    "expected": 888,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "a461ea1ffd18c5d4",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "bee59558d2d4fecb"
-    }
+    },
+    "scan": "a461ea1ffd18c5d4",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -16265,7 +16273,7 @@
     "video_seconds": 135.4
    },
    "reason": "file: priced 0 of 7 clusters; their differences sum to +0 against a deficit of +1",
-   "seconds": 2.9,
+   "seconds": 5.0,
    "sides": {
     "file": {
      "path": "simfiles/10 - FIESTA 2/(1) 1390 - Mental Rider/1390 - Mental Rider.ssc",
@@ -16532,19 +16540,19 @@
    "side": "2p",
    "expected": 828,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "d10d37f757a39729",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "ff153c4d71fc95ff",
      "candidate": "d5397a9663ebdda3"
-    }
+    },
+    "scan": "d10d37f757a39729",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -16557,7 +16565,7 @@
     "video_seconds": 172.7667
    },
    "reason": "file: priced 2 of 13 clusters; their differences sum to +0 against a deficit of -1; candidate: priced 2 of 13 clusters; their differences sum to +0 against a deficit of -2",
-   "seconds": 4.0,
+   "seconds": 5.9,
    "sides": {
     "file": {
      "path": "simfiles/05 - NX~NX2/(1) E52 - [Remix] Money Fingers/E52 - [Remix] Money Fingers.ssc",
@@ -17199,19 +17207,19 @@
    "side": "1p",
    "expected": 456,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "33785f93e9872b01",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "66e1d9a090613266",
      "candidate": "1ea558f015f9cef6"
-    }
+    },
+    "scan": "33785f93e9872b01",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -17224,7 +17232,7 @@
     "video_seconds": 126.4333
    },
    "reason": "file: priced 0 of 1 clusters; their differences sum to +0 against a deficit of +5; candidate: priced 0 of 2 clusters; their differences sum to +0 against a deficit of +1",
-   "seconds": 3.1,
+   "seconds": 3.2,
    "sides": {
     "file": {
      "path": "simfiles/05 - NX~NX2/(1) E04 - Money/E04 - Money.ssc",
@@ -17348,19 +17356,19 @@
    "side": "1p",
    "expected": 763,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "4be0106a9e70be4b",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "d7bef2e4148fb291",
      "candidate": "7d869070698f16b8"
-    }
+    },
+    "scan": "4be0106a9e70be4b",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -17373,7 +17381,7 @@
     "video_seconds": 120.8833
    },
    "reason": "file: priced 2 of 17 clusters; their differences sum to +0 against a deficit of -9; candidate: priced 2 of 17 clusters; their differences sum to +0 against a deficit of -1",
-   "seconds": 3.4,
+   "seconds": 3.5,
    "sides": {
     "file": {
      "path": "simfiles/05 - NX~NX2/(1) E05 - Monkey Fingers 2/E05 - Monkey Fingers 2.ssc",
@@ -18189,19 +18197,19 @@
    "side": "2p",
    "expected": 729,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "00f27d061cd341da",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "d7bef2e4148fb291",
      "candidate": "2505e12bb205f188"
-    }
+    },
+    "scan": "00f27d061cd341da",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -18214,7 +18222,7 @@
     "video_seconds": 119.6333
    },
    "reason": "file: priced 8 of 21 clusters; their differences sum to +0 against a deficit of -2; candidate: priced 8 of 21 clusters; their differences sum to +0 against a deficit of +1",
-   "seconds": 3.0,
+   "seconds": 8.3,
    "sides": {
     "file": {
      "path": "simfiles/05 - NX~NX2/(1) E05 - Monkey Fingers 2/E05 - Monkey Fingers 2.ssc",
@@ -18908,18 +18916,18 @@
    "side": "1p",
    "expected": 568,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "aa73e04c4abbf300",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "5e9092e90c546d6f"
-    }
+    },
+    "scan": "aa73e04c4abbf300",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -18932,7 +18940,7 @@
     "video_seconds": 128.1167
    },
    "reason": "file: priced 1 of 11 clusters; their differences sum to +0 against a deficit of +1",
-   "seconds": 3.4,
+   "seconds": 5.1,
    "sides": {
     "file": {
      "path": "simfiles/02 - S.E.~EXTRA/(3) 502 - N/502 - N.ssc",
@@ -19215,19 +19223,19 @@
    "side": "2p",
    "expected": 602,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "501c4593a781e563",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "5e9092e90c546d6f",
      "candidate": "76ffce47d32d5f65"
-    }
+    },
+    "scan": "501c4593a781e563",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -19240,7 +19248,7 @@
     "video_seconds": 127.5833
    },
    "reason": "file: priced 0 of 14 clusters; their differences sum to +0 against a deficit of -4; candidate: priced 0 of 14 clusters; their differences sum to +0 against a deficit of +1",
-   "seconds": 3.5,
+   "seconds": 8.7,
    "sides": {
     "file": {
      "path": "simfiles/02 - S.E.~EXTRA/(3) 502 - N/502 - N.ssc",
@@ -19936,18 +19944,18 @@
    "side": "1p",
    "expected": 512,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "f5e35f07a996409c",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "515db39cb2250e03"
-    }
+    },
+    "scan": "f5e35f07a996409c",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -19960,7 +19968,7 @@
     "video_seconds": 123.0
    },
    "reason": "file: priced 3 of 8 clusters; their differences sum to +0 against a deficit of -1",
-   "seconds": 2.9,
+   "seconds": 7.0,
    "sides": {
     "file": {
      "path": "simfiles/14 - XX/1689 - Over The Horizon/1689 - Over The Horizon.ssc",
@@ -20135,19 +20143,19 @@
    "side": "2p",
    "expected": 789,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "6cfbff963feb5a0f",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "515db39cb2250e03",
      "candidate": "4403062adb16beb7"
-    }
+    },
+    "scan": "6cfbff963feb5a0f",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -20160,7 +20168,7 @@
     "video_seconds": 123.0
    },
    "reason": "file: priced 7 of 19 clusters; their differences sum to +0 against a deficit of -1; candidate: priced 7 of 19 clusters; their differences sum to +0 against a deficit of -2",
-   "seconds": 3.6,
+   "seconds": 6.4,
    "sides": {
     "file": {
      "path": "simfiles/14 - XX/1689 - Over The Horizon/1689 - Over The Horizon.ssc",
@@ -20932,18 +20940,18 @@
    "side": "2p",
    "expected": 999,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "c575747cae6574e9",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "a6c40891994f3324"
-    }
+    },
+    "scan": "c575747cae6574e9",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -20956,7 +20964,7 @@
     "video_seconds": 127.45
    },
    "reason": "file: priced 3 of 11 clusters; their differences sum to +0 against a deficit of +4",
-   "seconds": 2.6,
+   "seconds": 5.4,
    "sides": {
     "file": {
      "path": "simfiles/09 - FIESTA EX/1106 - Overblow/1106 - Overblow.ssc",
@@ -21233,19 +21241,19 @@
    "side": "2p",
    "expected": 942,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "f453d16847c5b64a",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "340d3b9a4be4933c",
      "candidate": "3ecb87072c51cd37"
-    }
+    },
+    "scan": "f453d16847c5b64a",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -21258,7 +21266,7 @@
     "video_seconds": 134.4
    },
    "reason": "file: priced 2 of 11 clusters; their differences sum to +0 against a deficit of +4; candidate: priced 2 of 11 clusters; their differences sum to +0 against a deficit of +3",
-   "seconds": 2.6,
+   "seconds": 3.9,
    "sides": {
     "file": {
      "path": "simfiles/13 - PRIME 2/1524 - Passing Rider/1524 - Passing Rider.ssc",
@@ -21788,18 +21796,18 @@
    "side": "1p",
    "expected": 1000,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "8686706770202e81",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "c23d71f3cc68a099"
-    }
+    },
+    "scan": "8686706770202e81",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -21812,7 +21820,7 @@
     "video_seconds": 142.4667
    },
    "reason": "file: priced 0 of 2 clusters; their differences sum to +0 against a deficit of +8",
-   "seconds": 2.6,
+   "seconds": 4.6,
    "sides": {
     "file": {
      "path": "simfiles/14 - XX/1639 - Pop Sequence/1639 - Pop Sequence.ssc",
@@ -21893,19 +21901,19 @@
    "side": "1p",
    "expected": 1102,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "eb300f3b140cb946",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "f620161d6ec767ec",
      "candidate": "b0388751f48333b1"
-    }
+    },
+    "scan": "eb300f3b140cb946",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -21918,7 +21926,7 @@
     "video_seconds": 134.7833
    },
    "reason": "file: priced 0 of 8 clusters; their differences sum to +0 against a deficit of -2; candidate: priced 0 of 7 clusters; their differences sum to +0 against a deficit of -3",
-   "seconds": 3.4,
+   "seconds": 4.4,
    "sides": {
     "file": {
      "path": "simfiles/05 - NX~NX2/(1) E13 - Pumptris Quattro/E13 - Pumptris Quattro.ssc",
@@ -22482,18 +22490,18 @@
    "side": "2p",
    "expected": 1034,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "927294daec605141",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "f620161d6ec767ec"
-    }
+    },
+    "scan": "927294daec605141",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -22506,7 +22514,7 @@
     "video_seconds": 129.6833
    },
    "reason": "file: priced 0 of 8 clusters; their differences sum to +0 against a deficit of -2",
-   "seconds": 3.6,
+   "seconds": 3.3,
    "sides": {
     "file": {
      "path": "simfiles/05 - NX~NX2/(1) E13 - Pumptris Quattro/E13 - Pumptris Quattro.ssc",
@@ -22788,18 +22796,18 @@
    "side": "1p",
    "expected": 501,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "91d31e3738894dc7",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "72e3bfc87bf5987e"
-    }
+    },
+    "scan": "91d31e3738894dc7",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -22914,18 +22922,18 @@
    "side": "2p",
    "expected": 900,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "0b960687ab9a0748",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "7c9f610142f8dd3a"
-    }
+    },
+    "scan": "0b960687ab9a0748",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -22938,7 +22946,7 @@
     "video_seconds": 137.5
    },
    "reason": "file: priced 4 of 9 clusters; their differences sum to +0 against a deficit of -4",
-   "seconds": 2.8,
+   "seconds": 3.3,
    "sides": {
     "file": {
      "path": "simfiles/12 - PRIME/1410 - Requiem/1410 - Requiem.ssc",
@@ -23119,18 +23127,18 @@
    "side": "2p",
    "expected": 929,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "836e52ee9d2db0c7",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "7c9f610142f8dd3a"
-    }
+    },
+    "scan": "836e52ee9d2db0c7",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -23143,7 +23151,7 @@
     "video_seconds": 125.25
    },
    "reason": "file: priced 3 of 10 clusters; their differences sum to +0 against a deficit of +1",
-   "seconds": 3.2,
+   "seconds": 3.4,
    "sides": {
     "file": {
      "path": "simfiles/12 - PRIME/1410 - Requiem/1410 - Requiem.ssc",
@@ -23368,19 +23376,19 @@
    "side": "1p",
    "expected": 1053,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "be56a8e3959bec2e",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "6d2c72db0ef0fcb9",
      "candidate": "f0839580e1e22ce9"
-    }
+    },
+    "scan": "be56a8e3959bec2e",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -23393,7 +23401,7 @@
     "video_seconds": 145.9167
    },
    "reason": "file: closes on 12 of 23 clusters, but the play is not a full combo (maxcombo 407 of 1053 judged): an unread cluster could hide a GOOD or a break; candidate: priced 12 of 23 clusters; their differences sum to -4 against a deficit of +2",
-   "seconds": 4.9,
+   "seconds": 6.1,
    "sides": {
     "file": {
      "path": "simfiles/12 - PRIME/1430 - Scorpion King/1430 - Scorpion King.ssc",
@@ -24017,19 +24025,19 @@
    "side": "1p",
    "expected": 717,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "617f6d9c57f5ba27",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "5ee13fafa41934d6",
      "candidate": "19146e71dda94d65"
-    }
+    },
+    "scan": "617f6d9c57f5ba27",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -24042,7 +24050,7 @@
     "video_seconds": 132.5333
    },
    "reason": "file: priced 0 of 4 clusters; their differences sum to +0 against a deficit of -1; candidate: priced 0 of 4 clusters; their differences sum to +0 against a deficit of +1",
-   "seconds": 4.1,
+   "seconds": 4.7,
    "sides": {
     "file": {
      "path": "simfiles/04 - EXCEED~ZERO/(2) B18 - Solitary 2/B18 - Solitary 2.ssc",
@@ -24280,18 +24288,18 @@
    "side": "1p",
    "expected": 613,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "5c2ed123f187ffcf",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "f4ad0696ba105939"
-    }
+    },
+    "scan": "5c2ed123f187ffcf",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -24304,7 +24312,7 @@
     "video_seconds": 131.7833
    },
    "reason": "file: priced 3 of 12 clusters; their differences sum to +0 against a deficit of -3",
-   "seconds": 2.1,
+   "seconds": 4.3,
    "sides": {
     "file": {
      "path": "simfiles/12 - PRIME/1453 - The Revolution/1453 - The Revolution.ssc",
@@ -24572,18 +24580,18 @@
    "side": "1p",
    "expected": 637,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "243c077048dfc445",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "f481a7cd23289888"
-    }
+    },
+    "scan": "243c077048dfc445",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -24596,7 +24604,7 @@
     "video_seconds": 141.4667
    },
    "reason": "file: priced 22 of 32 clusters; their differences sum to +1 against a deficit of +2",
-   "seconds": 2.1,
+   "seconds": 3.9,
    "sides": {
     "file": {
      "path": "simfiles/09 - FIESTA EX/1104 - Take Out/1104 - Take Out.ssc",
@@ -24891,19 +24899,19 @@
    "side": "2p",
    "expected": 618,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "1ff9c7f5743ed908",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "f481a7cd23289888",
      "candidate": "84fa4d275839e3dd"
-    }
+    },
+    "scan": "1ff9c7f5743ed908",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -24916,7 +24924,7 @@
     "video_seconds": 137.5333
    },
    "reason": "file: priced 27 of 41 clusters; their differences sum to +2 against a deficit of +1; candidate: priced 27 of 41 clusters; their differences sum to +3 against a deficit of +2",
-   "seconds": 3.0,
+   "seconds": 7.3,
    "sides": {
     "file": {
      "path": "simfiles/09 - FIESTA EX/1104 - Take Out/1104 - Take Out.ssc",
@@ -25736,19 +25744,19 @@
    "side": "2p",
    "expected": 991,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "2417aeebc04ce41c",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "7e0362ddc4b6148e",
      "candidate": "5c9e98b484110e73"
-    }
+    },
+    "scan": "2417aeebc04ce41c",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -25761,7 +25769,7 @@
     "video_seconds": 150.1833
    },
    "reason": "file: priced 4 of 10 clusters; their differences sum to +0 against a deficit of -4; candidate: priced 4 of 9 clusters; their differences sum to -1 against a deficit of +2",
-   "seconds": 2.6,
+   "seconds": 5.7,
    "sides": {
     "file": {
      "path": "simfiles/13 - PRIME 2/1539 - Travel to Future/1539 - Travel to Future.ssc",
@@ -26202,19 +26210,19 @@
    "side": "2p",
    "expected": 866,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "a57c56123172a939",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "796c893290e83ded",
      "candidate": "659a63f638980f1f"
-    }
+    },
+    "scan": "a57c56123172a939",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -26227,7 +26235,7 @@
     "video_seconds": 138.8667
    },
    "reason": "file: priced 2 of 13 clusters; their differences sum to +0 against a deficit of -12; candidate: priced 2 of 13 clusters; their differences sum to +0 against a deficit of -2",
-   "seconds": 2.6,
+   "seconds": 4.4,
    "sides": {
     "file": {
      "path": "simfiles/08 - FIESTA/1008 - U Got 2 Know/1008 - U Got 2 Know.ssc",
@@ -26813,19 +26821,19 @@
    "side": "2p",
    "expected": 917,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "0cb2b02ba9e67640",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "65c64d1d308ba9b7",
      "candidate": "80a586d072c97d1b"
-    }
+    },
+    "scan": "0cb2b02ba9e67640",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -26838,7 +26846,7 @@
     "video_seconds": 135.5833
    },
    "reason": "file: priced 2 of 15 clusters; their differences sum to +0 against a deficit of -3; candidate: priced 3 of 15 clusters; their differences sum to +0 against a deficit of -4",
-   "seconds": 2.5,
+   "seconds": 4.3,
    "sides": {
     "file": {
      "path": "simfiles/10 - FIESTA 2/(1) 1313 - U Got Me Rocking/1313 - U Got Me Rocking.ssc",
@@ -27559,19 +27567,19 @@
    "side": "1p",
    "expected": 432,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "15e8fab0dd589bc7",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "610584ce158b5aed",
      "candidate": "c951a97d23f4630f"
-    }
+    },
+    "scan": "15e8fab0dd589bc7",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -27584,7 +27592,7 @@
     "video_seconds": 114.5667
    },
    "reason": "file: priced 9 of 15 clusters; their differences sum to -9 against a deficit of -11; candidate: priced 13 of 18 clusters; their differences sum to +8 against a deficit of +9",
-   "seconds": 2.6,
+   "seconds": 4.2,
    "sides": {
     "file": {
      "path": "simfiles/05 - NX~NX2/(2) D18 - Ugly Dee/D18 - Ugly Dee.ssc",
@@ -28119,18 +28127,18 @@
    "side": "2p",
    "expected": 888,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "85ee4b73621da9e9",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "bd2574b18f8e53c8"
-    }
+    },
+    "scan": "85ee4b73621da9e9",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -28143,7 +28151,7 @@
     "video_seconds": 179.75
    },
    "reason": "file: priced 3 of 14 clusters; their differences sum to +0 against a deficit of -3",
-   "seconds": 2.3,
+   "seconds": 3.7,
    "sides": {
     "file": {
      "path": "simfiles/06 - NX ABSOLUTE/F32 - [Remix] Ugly Duck Toccata/F32 - [Remix] Ugly Duck Toccata.ssc",
@@ -28449,18 +28457,18 @@
    "side": "2p",
    "expected": 927,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "9c71cd140cdcd13e",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "e27258657cea6ebf"
-    }
+    },
+    "scan": "9c71cd140cdcd13e",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -28473,7 +28481,7 @@
     "video_seconds": 149.6333
    },
    "reason": "file: priced 6 of 22 clusters; their differences sum to +0 against a deficit of -2",
-   "seconds": 2.7,
+   "seconds": 3.3,
    "sides": {
     "file": {
      "path": "simfiles/10 - FIESTA 2/(1) 1310 - Unique/1310 - Unique.ssc",
@@ -28940,18 +28948,18 @@
    "side": "2p",
    "expected": 876,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "5544e0e1150368ae",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "4a06b79bb08c76bc"
-    }
+    },
+    "scan": "5544e0e1150368ae",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -28964,7 +28972,7 @@
     "video_seconds": 136.3167
    },
    "reason": "file: priced 1 of 9 clusters; their differences sum to +0 against a deficit of -1",
-   "seconds": 2.3,
+   "seconds": 5.2,
    "sides": {
     "file": {
      "path": "simfiles/14 - XX/1684 - Uranium/1684 - Uranium.ssc",
@@ -29265,19 +29273,19 @@
    "side": "1p",
    "expected": 996,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "e4d2e881ebabf1fe",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "8e5cf2b80bb732f2",
      "candidate": "5940e813af3e6dd2"
-    }
+    },
+    "scan": "e4d2e881ebabf1fe",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -29290,7 +29298,7 @@
     "video_seconds": 190.95
    },
    "reason": "file: priced 3 of 15 clusters; their differences sum to +0 against a deficit of -4; candidate: priced 3 of 15 clusters; their differences sum to +0 against a deficit of -4",
-   "seconds": 3.7,
+   "seconds": 9.0,
    "sides": {
     "file": {
      "path": "simfiles/05 - NX~NX2/(2) D34 - [Remix] Wi-Ex-Doc-Va/D34 - [Remix] Wi-Ex-Doc-Va.ssc",
@@ -29902,18 +29910,18 @@
    "side": "1p",
    "expected": 784,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "511acb4f07dfdaa2",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "65c6ef924010c3f5"
-    }
+    },
+    "scan": "511acb4f07dfdaa2",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -29926,7 +29934,7 @@
     "video_seconds": 124.9667
    },
    "reason": "file: priced 5 of 12 clusters; their differences sum to +0 against a deficit of +4",
-   "seconds": 2.0,
+   "seconds": 4.9,
    "sides": {
     "file": {
      "path": "simfiles/05 - NX~NX2/(2) D01 - Witch Doctor #1/D01 - Witch Doctor #1.ssc",
@@ -30134,18 +30142,18 @@
    "side": "1p",
    "expected": 459,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "0afba37620953048",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "4c76a2fbab245383"
-    }
+    },
+    "scan": "0afba37620953048",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -30158,7 +30166,7 @@
     "video_seconds": 123.3
    },
    "reason": "file: priced 0 of 2 clusters; their differences sum to +0 against a deficit of -2",
-   "seconds": 2.3,
+   "seconds": 4.6,
    "sides": {
     "file": {
      "path": "simfiles/04 - EXCEED~ZERO/(3) A06 - X-tream/A06 - X-tream.ssc",
@@ -30248,18 +30256,18 @@
    "side": "2p",
    "expected": 1200,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "0440fad9614b9d87",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "426e90cb43287343"
-    }
+    },
+    "scan": "0440fad9614b9d87",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "EXACT",
    "scan": {
@@ -30272,7 +30280,7 @@
     "video_seconds": 146.1333
    },
    "reason": "already exact at 1200, and the counter prices nothing off it",
-   "seconds": 2.9,
+   "seconds": 4.1,
    "sides": {
     "file": {
      "path": "simfiles/14 - XX/1664 - YOU AND I/1664 - YOU AND I.ssc",
@@ -30602,18 +30610,18 @@
    "side": "2p",
    "expected": 1822,
    "stamp": {
-    "pricer": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+    "pricer": "32e880ba07349da10090004f0047f89f2b81c949039f6c354da345dafc5a7d26",
     "census": {
      "near": "d36fb582510430b6",
      "extract": "a9fcc126192946c6",
      "oracle": "1abce0c3f850fdb9"
     },
-    "scan": "d062f06214eadd9c",
-    "atlas": "41482c62ee98d35f",
-    "scan_sealed": false,
     "bases": {
      "file": "e0d59667b23d6133"
-    }
+    },
+    "scan": "d062f06214eadd9c",
+    "atlas": "41482c62ee98d35f",
+    "scan_sealed": false
    },
    "verdict": "PARK",
    "scan": {
@@ -30626,7 +30634,7 @@
     "video_seconds": 203.1333
    },
    "reason": "file: priced 1 of 7 clusters; their differences sum to +0 against a deficit of +1",
-   "seconds": 4.0,
+   "seconds": 4.7,
    "sides": {
     "file": {
      "path": "simfiles/08 - FIESTA/1039 - [Remix] msgoon RMX pt.6/1039 - [Remix] msgoon RMX pt.6.ssc",
