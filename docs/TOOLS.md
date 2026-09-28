@@ -1087,6 +1087,78 @@ there, so a sub-4 read is the reader inventing a number from an empty box, and o
 opens a bogus run that double-counts the climb before it); a drop only starts a new run if
 the next read continues from it. A lone `+99`/`+100` run is a dropped hundred, not evidence.
 
+## Looking at a window: flags and blind review (bucket #8)
+
+The count gate cannot choose columns - 248 of 581 rule-passing edits on exact files leave the
+count where it was - so a candidate the extractor proposes has to be *looked at*, and a whole chart
+is too much to look at. These three tools are that looking, made measurable before anything relies
+on it. Phase 1 is calibration only: nothing here edits a file, and no class of question is trusted
+until it has earned it (below).
+
+**`flags.py run --spec <vid>:<band>:<side>:<cols>:<dur>[:p2] [--out f.json]`** / **`flags.py ratchet --spec ... [--spec ...]`**
+Where to look: windows of video time in an extraction, each with its columns, a class and a score.
+**It never reads a stepfile and takes no file argument** - the subject is named by its video, band,
+side, width and duration, and the inputs are that video's cached sprite pass (the extraction, its
+receptor flashes, its lane rails), its cached counter scan (`p2` picks `tools/atlas-combo-p2`) and
+the lane fit. A pass that is not cached is a refusal, never a decode; the run is read-only
+(`atomicio.forbid_writes`), and a cache that would have to be rebuilt refuses too. Eight classes:
+`combo-stretch` (the counter moved by a different amount than the extraction has rows between two
+quiet reads, per unbroken run of the counter, so a play with breaks works), `off-grid` (a row on
+neither the 12th- nor 16th-of-a-beat lattice of the tempo its own +-4 s aligns best on),
+`short-rail` (a hold whose rail ran under 0.10 s or read thin), `jack` (two notes in one column
+under 150 ms apart, or a short hold ending on its own column's flash), `triplet-snap` (a row on a
+triplet position alone among 16th-lattice rows), `judgement-lane` (the lanes the judgement text
+covers: a flash with no note, a short streak, a hole in a regular stream), `adjacent-lane` (a note
+whose receptor did not flash but a neighbour's did; two notes in adjacent lanes at one instant, one
+of them a short streak) and `mirror` (8 s where a column is nearly empty and its mirror is busy).
+The output also carries the two baselines a flag rule must beat: density-only and
+extractor-confidence, per 1 s bin. `ratchet` computes every subject twice - normally, and from a
+shadow checkout in the temp folder (tools/, sources/, work/ and videos/ by junction, no simfiles/)
+with every real `simfiles/` refused by an audit hook - and requires identical bytes (exit 1
+otherwise). Drilled on 2026-09-28: a flags run patched in memory to peek at simfiles/ by a
+ROOT-relative path, and one by the real absolute path, both come out DIFFER, FAIL. `flags.select`
+takes windows by score until a share of the chart's note span is covered, which is how recall at a
+budget is measured. The rules carry a code stamp (`rules`) so a result names the rules that made it.
+
+**`review_packet.py build | render | jobs | pack | score | recall --batch <b> [--name flags-1]`**
+Blind packets a reader counts or transcribes from, never a claim to confirm. Three questions: `lanes`
+(two lines across the lanes of one frame, placed so every arrow judged in a window of time lies
+between them and no arrow of the named lanes has its centre within 45 px of a line; how many arrows
+between the lines in each named lane), `holds` (the same picture; how many of those in one lane are
+holds) and `counter` (the combo counter in two frames, both at least 60 ms from any judged event,
+outside every hold region, where the counter scan's own reads agree with the file's count; what
+does each show). `build` draws the calibration set in a salted order it records - the D27 (L (PIU
+Edit) D27 authored from its official video against The Resistance's file: every note-level
+difference is an item, and a few agreement windows are controls), scripted perturbations of
+untouched exact charts (PROTECTED at the import, file untouched since, extraction at 98%/98% or
+better) in windows where file, extraction and flashes agree, agreement controls on the same charts,
+and easy seeds with known answers - and writes the key to `work/blind-keys/<name>/<batch>.json`
+(truth, claim, class, polarity, skin, the evidence behind each answer) and registers its hash in
+the review ledger before any packet exists. A registered key is never rebuilt: a changed set is a
+new batch. Every window is rendered twice, differently - view 1 the frame itself with red lines,
+lane dividers and numbers above; view 2 two frames earlier, contrast-equalised, cyan lines, numbers
+below, scaled 1.2 - into different packets under different opaque ids, each packet with its seeds.
+`render --vid` decodes (one slot, through `supervise.decode_slot`), `jobs` writes one render job
+per video for `supervise.py run`, `pack` writes each packet's `question.json` once every image is
+there (and refuses a packet folder holding anything else). `score` takes the readers' answers back:
+a reader who opened anything outside its packet voids the batch, a reader who missed a seed is void
+for that packet, two readers of one packet who disagree (or say UNSURE) leave the item uncommitted,
+and a window is committed when both views' consensus agree. Per class, per class and skin, per
+question and per evidence tag it reports coverage, accuracy, the one-sided 95% Clopper-Pearson lower
+bound and false confirms on must-not-ship windows (a committed answer equal to the wrong claim), and
+whether the class would clear: >= 149 committed answers with zero errors (lower bound >= 0.98),
+>= 70% coverage and zero false confirms on >= 149 must-not-ship windows, within each skin. Nothing
+clears at the first checkpoint - that is the rule working. `recall` measures flags against the
+key's error list at a budget (default 10% of each chart's note span), beside the density and
+confidence baselines. Reader verdicts are never training labels: nothing fits an atlas glyph, a
+template or a threshold to them.
+
+**`review_ledger.py append <kind> --batch <b> [--file F ...] [--data JSON]`** / **`verify`** / **`show [--batch b]`**
+The append-only record of a blind review: `register` (a key, before release), `release`, `answers`,
+`score`, `void`, `note`. Each row carries the sha256 of the row before it and of itself, and of every
+file it names; `verify` reports a broken chain and `append` refuses to write past one. One file,
+`work/review-ledger.jsonl` (`PSF_REVIEW_LEDGER` for a drill), appended under a lock.
+
 ## Deciding whether a chart is fixable
 
 **`grid_screen.py "<chart>" <vid> <band> <offset>`**
