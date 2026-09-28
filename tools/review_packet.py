@@ -49,7 +49,9 @@
 # `recall` labels every error by the frozen split (review_split.py): errors on tune charts give an
 # IN-SAMPLE figure, which no held-out number is ever compared against as a baseline; an error on a
 # validate or sealed chart is graded only through --look, which logs the look in the review ledger
-# against its cap and against a flags rules stamp registered before it.
+# against its cap and against a flags rules stamp registered before it. Every subject's flags file is
+# checked before the look is logged (present, its subject, made by this checkout's rules stamp), and
+# a subject the flags refused keeps its errors in the denominator as missed.
 import argparse
 import bisect
 import collections
@@ -1441,6 +1443,31 @@ def cmd_score(args):
 
 # ---------------------------------------------------------------- flag recall
 
+def recall_inputs(errs, flags_dir, stamp):
+    """Every subject's flags file, read and checked before anything is graded: it exists (a subject
+    flags.py refused holds its refusal record, written by `flags.py run --out`), it is the subject it
+    is filed under, and the rules that made it are the rules this checkout stamps - a flags file from
+    other rules (another revision, other thresholds) is not what a look would register. Returns
+    ({spec: (path, flags object)}, [problems])."""
+    got, problems = {}, []
+    for spec in sorted(errs):
+        fp = os.path.join(flags_dir, spec.replace(":", "_") + ".json")
+        if not os.path.exists(fp):
+            problems.append("%s: no flags file %s (run flags.py run --out for every subject; one it refuses "
+                            "leaves a refusal record, which scores its errors as missed)" % (spec, fp))
+            continue
+        fo = json.load(open(fp, encoding="utf-8"))
+        want = F.spec_str(F.spec_parse(spec))
+        if fo.get("subject") != want:
+            problems.append("%s: %s holds subject %r" % (spec, fp, fo.get("subject")))
+        elif fo.get("rules") != stamp:
+            problems.append("%s: made by flags rules %s, and this checkout's rules are %s: re-run flags.py"
+                            % (spec, fo.get("rules"), stamp))
+        else:
+            got[spec] = (fp, fo)
+    return got, problems
+
+
 def cmd_recall(args):
     import review_split as RS
     P = paths(args.name, args.batch)
@@ -1450,19 +1477,28 @@ def cmd_recall(args):
         raise SystemExit("no frozen split for %s (review_split.py freeze): recall is labelled by it" % args.name)
     side = {e["chart"]: RS.split_of(split, e["chart"]) for e in key["errors"]}
     held = sorted({s for s in side.values() if s != "tune"})
-    look = None
     if held:
         if not args.look or held != [args.look]:
             raise SystemExit("errors on %s charts: a held-out grade is one --look at one split (%s), logged and capped"
                              % ("/".join(held), "/".join(held)))
-        look = RS.look(split, args.look, F.rules_stamp(), args.batch, args.purpose or "recall at %.2f" % args.budget)
-        print("held-out look: %s, review ledger seq %d (%d of %d)" % (args.look, look["seq"], look["data"]["n"], look["data"]["cap"]))
     elif args.look:
         raise SystemExit("every error here is on a tune chart: there is nothing held out to look at")
     errs = collections.defaultdict(list)
     for e in key["errors"]:
         errs[e["spec"]].append(e)
-    res = dict(budget=args.budget, charts=[], classes={}, flags_rules=F.rules_stamp(),
+    stamp = F.rules_stamp()
+    # Everything a grade reads is checked BEFORE a look is logged: a look is spent the moment its
+    # row exists, so a missing file or another revision's file must refuse while nothing is spent.
+    fos, problems = recall_inputs(errs, args.flags, stamp)
+    if problems:
+        raise SystemExit("recall refused, nothing graded%s:\n  %s" % (
+            " and no look logged" if held else "", "\n  ".join(problems)))
+    look = None
+    if held:
+        look = RS.look(split, args.look, stamp, args.batch, args.purpose or "recall at %.2f" % args.budget,
+                       files=[fp for fp, _ in fos.values()])
+        print("held-out look: %s, review ledger seq %d (%d of %d)" % (args.look, look["seq"], look["data"]["n"], look["data"]["cap"]))
+    res = dict(budget=args.budget, charts=[], classes={}, flags_rules=stamp,
                split=dict(version=split["version"], sha256=split["sha256"],
                           errors_by_split=dict(collections.Counter(side[e["chart"]] for e in key["errors"]))),
                in_sample=not held, look_seq=look["seq"] if look else None,
@@ -1471,45 +1507,50 @@ def cmd_recall(args):
                      ("HELD-OUT (%s), review ledger look seq %d" % (held[0], look["seq"])))
     tot = collections.Counter()
     per_cls_hit = collections.Counter()
+    refused = collections.Counter()
+    within = lambda e, ws: any(w["t0"] - 0.05 <= e["t"] <= w["t1"] + 0.05 for w in ws)   # noqa: E731
     for spec, es in sorted(errs.items()):
-        fp = os.path.join(args.flags, spec.replace(":", "_") + ".json")
-        if not os.path.exists(fp):
-            res["charts"].append(dict(spec=spec, missing_flags=True))
-            continue
-        fo = json.load(open(fp, encoding="utf-8"))
-        span = fo["span"]
-        sel = F.select(fo["flags"], span, args.budget)
-        dens = F.select(fo["baselines"]["density"], span, args.budget)
-        conf = F.select(fo["baselines"]["confidence"], span, args.budget)
-        within = lambda e, ws: any(w["t0"] - 0.05 <= e["t"] <= w["t1"] + 0.05 for w in ws)
-        row = dict(spec=spec, errors=len(es), flagged=sum(1 for e in es if within(e, sel)),
-                   density=sum(1 for e in es if within(e, dens)), confidence=sum(1 for e in es if within(e, conf)),
-                   by_kind={})
-        for kind in sorted({e["kind"] for e in es}):
-            ek = [e for e in es if e["kind"] == kind]
-            row["by_kind"][kind] = dict(n=len(ek), flagged=sum(1 for e in ek if within(e, sel)),
-                                        density=sum(1 for e in ek if within(e, dens)),
-                                        confidence=sum(1 for e in ek if within(e, conf)))
-        for cls in F.CLASSES:
-            alone = F.select([f for f in fo["flags"] if f["cls"] == cls], span, args.budget)
-            per_cls_hit[cls] += sum(1 for e in es if within(e, alone))
+        fp, fo = fos[spec]
+        if fo.get("refused"):
+            # the flags could not look at this chart: its errors stay in the denominator, missed by the
+            # flags and by both baselines alike (they read the same extraction, which is not there)
+            row = dict(spec=spec, errors=len(es), flagged=0, density=0, confidence=0, refused=fo["refused"],
+                       by_kind={k: dict(n=sum(1 for e in es if e["kind"] == k), flagged=0, density=0, confidence=0)
+                                for k in sorted({e["kind"] for e in es})})
+            refused.update(charts=1, errors=len(es))
+        else:
+            span = fo["span"]
+            sel = F.select(fo["flags"], span, args.budget)
+            dens = F.select(fo["baselines"]["density"], span, args.budget)
+            conf = F.select(fo["baselines"]["confidence"], span, args.budget)
+            row = dict(spec=spec, errors=len(es), flagged=sum(1 for e in es if within(e, sel)),
+                       density=sum(1 for e in es if within(e, dens)), confidence=sum(1 for e in es if within(e, conf)),
+                       by_kind={})
+            for kind in sorted({e["kind"] for e in es}):
+                ek = [e for e in es if e["kind"] == kind]
+                row["by_kind"][kind] = dict(n=len(ek), flagged=sum(1 for e in ek if within(e, sel)),
+                                            density=sum(1 for e in ek if within(e, dens)),
+                                            confidence=sum(1 for e in ek if within(e, conf)))
+            for cls in F.CLASSES:
+                alone = F.select([f for f in fo["flags"] if f["cls"] == cls], span, args.budget)
+                per_cls_hit[cls] += sum(1 for e in es if within(e, alone))
         res["charts"].append(row)
         tot.update(errors=len(es), flagged=row["flagged"], density=row["density"], confidence=row["confidence"])
     res["total"] = dict(tot)
+    res["refused"] = dict(charts=refused["charts"], errors=refused["errors"])
     res["recall"] = {k: round(tot[k] / tot["errors"], 3) for k in ("flagged", "density", "confidence")} if tot["errors"] else {}
     res["class_alone_recall"] = {c: round(per_cls_hit[c] / tot["errors"], 3) for c in F.CLASSES} if tot["errors"] else {}
     out = args.out or os.path.join(P["scratch"], "recall-%02d.json" % int(round(100 * args.budget)))
     atomicio.write_json(out, res, indent=1)
-    print("%s\nerror recall at %.0f%% of each chart's note span: flags %s, density %s, confidence %s (%d errors)"
+    print("%s\nerror recall at %.0f%% of each chart's note span: flags %s, density %s, confidence %s (%d errors; "
+          "%d of them on %d chart(s) the flags refused, counted as missed)"
           % (res["label"], 100 * args.budget, res["recall"].get("flagged"), res["recall"].get("density"),
-             res["recall"].get("confidence"), tot["errors"]))
+             res["recall"].get("confidence"), tot["errors"], refused["errors"], refused["charts"]))
     for r in res["charts"]:
-        if r.get("missing_flags"):
-            print("  %s: no flags file" % r["spec"])
-            continue
-        print("  %-38s errors %4d  flags %4d  density %4d  confidence %4d  %s" % (
+        print("  %-38s errors %4d  flags %4d  density %4d  confidence %4d  %s%s" % (
             r["spec"], r["errors"], r["flagged"], r["density"], r["confidence"],
-            " ".join("%s %d/%d/%d/%d" % (k, v["n"], v["flagged"], v["density"], v["confidence"]) for k, v in r["by_kind"].items())))
+            " ".join("%s %d/%d/%d/%d" % (k, v["n"], v["flagged"], v["density"], v["confidence"]) for k, v in r["by_kind"].items()),
+            ("  REFUSED: %s" % r["refused"]) if r.get("refused") else ""))
     return 0
 
 

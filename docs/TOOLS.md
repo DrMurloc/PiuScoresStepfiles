@@ -1118,7 +1118,24 @@ with every real `simfiles/` refused by an audit hook - and requires identical by
 otherwise). Drilled on 2026-09-28: a flags run patched in memory to peek at simfiles/ by a
 ROOT-relative path, and one by the real absolute path, both come out DIFFER, FAIL. `flags.select`
 takes windows by score until a share of the chart's note span is covered, which is how recall at a
-budget is measured. The rules carry a code stamp (`rules`) so a result names the rules that made it.
+budget is measured. A result names the rules that made it and what they read. `rules` is the stamp of
+everything between the cached inputs and the selection a recall grades: the syntax trees of every
+function on the way (`STAMPED`: the rules, `compute`, `baselines`, `select` and its helpers,
+`receptors.rails`) and the VALUE of every module-level constant they read (`rules_params`, spelled
+out in the result). A syntax tree holds a threshold's name, not its value, so until 2026-09-28 a
+JACK or SHORT_RAIL change, or a reversed `select`, kept the stamp; the values are now found by
+walking the trees, so a constant a rule starts reading is in the stamp the moment it is read, and a
+`tools/` function a stamped one calls must be stamped too (or be an input loader or a label), or the
+stamp refuses. The constants are labelled by their source file, so `flags.py run` and an import of
+`flags` compute one stamp (run as a script the module is `__main__`, which first gave the two
+different stamps) - `ratchet` checks it. `inputs` names the sprite pass and counter scan files and a
+`digest` of the notes, flashes, rails and counter reads the rules were handed, which covers the
+extraction code upstream of the stamp. A subject the flags refuse (no cached pass, a cache that
+would have to be rebuilt) still exits 2, and with `--out` leaves a refusal record (`refused`, no
+flags) so a recall can tell a refused chart from one nobody ran. Drilled on 2026-09-28 over copies
+of the tools: 10 changes (thresholds, MID, `select`, `baselines`, `_clip_to`, a new constant,
+`receptors.rails`, RAIL_OCC) each move the stamp, a comment and docstring change does not, and a
+rule calling an unstamped helper refuses.
 
 **`review_packet.py build | render | jobs | pack | score | recall --batch <b> [--name flags-1]`**
 Blind packets a reader counts or transcribes from, never a claim to confirm. Three questions: `lanes`
@@ -1156,7 +1173,15 @@ list at a budget (default 10% of each chart's note span), beside the density and
 baselines, and labels every error by the frozen split (`review_split.py`, below): errors on tune
 charts give an IN-SAMPLE figure to revise against, never a baseline a held-out number is compared
 with, and an error on a validate or sealed chart is graded only with `--look validate|sealed`, which
-logs the look first. Reader verdicts are never training labels: nothing fits an atlas glyph, a
+logs the look first. Everything a grade reads is checked before that row exists, since a look is
+spent the moment it is logged: every subject with an error needs a flags file (a missing one refuses
+the recall), filed under its own subject and made by this checkout's rules stamp (a file from other
+rules - another revision, other thresholds - refuses). The look row names the split and every flags
+file it grades, by hash (so each revision's flags go to a folder of their own: `review_ledger check`
+fails on a graded file that changed). A subject whose file is a refusal record stays in the denominator, its
+errors missed by the flags and both baselines alike, and the result counts those charts and errors
+(`refused`). The flags budget, the baselines and each class alone are all graded by `flags.select`,
+which is inside the stamp. Reader verdicts are never training labels: nothing fits an atlas glyph, a
 template or a threshold to them.
 
 From batch b2, `build` draws its charts from the split's tune side only (a window rendered for a
@@ -1191,10 +1216,23 @@ refuses uncommitted code, writes `sources/review-split-<name>-v<N>.json` (every 
 why a tune-only one is pinned, the scan's branch tips, its own sha256) and registers it in the
 review ledger; a frozen split is never rewritten, a changed one is the next version. `check`
 re-runs the scan over today's text and exits 1 naming any validate or sealed chart it now finds -
-a leak spends that chart. `register-rules` records the flags rules' code stamp: a held-out look
-grades only a stamp registered before it, and the looks are capped per version (validate 4, a
-baseline and three revisions; sealed 1, at the stop), each one a ledger row written before the
-number is computed.
+a leak spends that chart. **A new version can never turn a used chart into a held-out one**:
+`freeze` reads the review ledger and pins to tune every chart that was tune in any earlier version
+(rules are revised on tune, so it is in-sample for good) and every chart held out (validate or
+sealed) in an earlier version that has had a look, and it refuses if the deal holds one of them out.
+Its refusal names groups by id, never charts by title, because a title in a report is a title in a
+scanned text. So the caps cannot be reset by re-dealing: after a look, a new version holds out only
+charts no earlier version showed, in practice charts new to the population. Drilled on 2026-09-28 on
+a ledger copy: before any look a v2 keeps v1's 374 tune charts tune and re-deals only its 163
+held-out ones. After one validate look it holds out none (537 tune). The old deal, after that look,
+would have held out 162 used charts, and `freeze` refuses it. `register-rules [--revision N] [--note
+TEXT]` records the flags rules' stamp and the constants' values from committed code only
+(`tools/flags.py` and `tools/receptors.py` clean), with the commit and both blobs, so the rules a
+look graded can be checked out again. A held-out look grades only a stamp registered before it. The
+looks are capped per version (validate 4: a baseline and three revisions; sealed 1, at the stop),
+each one a ledger row written before the number is computed. A held-out look's output names its
+subjects by video id: keep it out of any report or top-level `work/` record, where the scan would
+read it and pin those charts.
 
 **`review_ledger.py append <kind> --batch <b> [--file F ...] [--data JSON]`** / **`verify`** / **`check`** / **`show [--batch b]`**
 The append-only record of a blind review: `register` (a key, a split or a rules stamp, before

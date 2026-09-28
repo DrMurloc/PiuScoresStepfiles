@@ -64,11 +64,16 @@ if _BLOCK:
     sys.addaudithook(_hide)
 
 import argparse    # noqa: E402
+import ast         # noqa: E402
 import bisect      # noqa: E402
+import builtins    # noqa: E402
 import hashlib     # noqa: E402
+import inspect     # noqa: E402
 import json        # noqa: E402
 import subprocess  # noqa: E402
 import tempfile    # noqa: E402
+import textwrap    # noqa: E402
+import types       # noqa: E402
 
 import numpy as np  # noqa: E402
 
@@ -77,7 +82,7 @@ import atomicio          # noqa: E402
 import combo_reader      # noqa: E402
 import note_extract as NE  # noqa: E402
 import receptors as R    # noqa: E402
-from cachekey import code_stamp  # noqa: E402
+from cachekey import canon, code_stamp  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CLASSES = ("combo-stretch", "off-grid", "short-rail", "jack", "triplet-snap", "judgement-lane",
@@ -90,6 +95,8 @@ SHORT_RAIL = 0.10    # s: a rail shorter than this is a short rail
 THIN_OCC = 0.55      # lane occupancy under this reads thin (extract_repair.RAIL_OCC)
 FLASH_TOL = 0.08     # s: a flash this near a note is that note's flash
 MID = {5: (2,), 10: (4, 5), 6: (2, 3)}   # the lanes the judgement text covers
+RAIL_OCC = 0.40      # lane occupancy a hold rail needs (receptors.rails' occ_th)
+RAIL_MIN = 0.065     # s: the shortest stretch that counts as a rail (receptors.rails' min_len)
 
 
 class NotCached(RuntimeError):
@@ -432,12 +439,6 @@ def rule_mirror(notes, ncols, span):
     return out
 
 
-RULES = (counter_stretches, rule_combo_stretch, local_lattices, lattice_at, rule_off_grid, rule_triplet_snap,
-         rule_short_rail, rule_jack, rule_judgement_lane, rule_adjacent_lane, rule_mirror, rows_of, flag)
-
-
-def rules_stamp():
-    return code_stamp(*RULES)
 
 
 # ---------------------------------------------------------------- baselines and budget
@@ -510,7 +511,7 @@ def compute(sp):
     notes, meta, scan, pass_name = extraction(sp)
     ncols = sp["cols"]
     flashes = {int(c): sorted(float(t) for t in v) for c, v in meta["flashes"].items()}
-    rails = R.rails(scan, 0.40, 0.065)
+    rails = R.rails(scan, RAIL_OCC, RAIL_MIN)
     scan_rows, scan_name = counter(sp)
     rows = rows_of(notes)
     cols = by_col(notes, ncols)
@@ -529,8 +530,9 @@ def compute(sp):
     for i, f in enumerate(fl):
         f["id"] = "%s-%04d" % (f["cls"], i)
     by = {c: sum(1 for f in fl if f["cls"] == c) for c in CLASSES}
-    return dict(tool="flags", rules=rules_stamp(), subject=spec_str(sp),
-                inputs=dict(sprite_pass=pass_name, counter_scan=scan_name),
+    return dict(tool="flags", rules=rules_stamp(), rules_params=rules_params(), subject=spec_str(sp),
+                inputs=dict(sprite_pass=pass_name, counter_scan=scan_name,
+                            digest=inputs_digest(notes, flashes, rails, scan_rows)),
                 span=list(span), notes=len(notes), rows=len(rows), floor=meta["floor"],
                 counts=by, flags=fl, baselines=baselines(notes, rows, span))
 
@@ -539,18 +541,32 @@ def dumps(obj):
     return json.dumps(obj, indent=0, sort_keys=True, ensure_ascii=False) + "\n"
 
 
+def refusal(sp, why):
+    """What --out holds for a subject the flags refused: no flags, and the reason. A recall scores
+    such a chart's errors as missed (by the flags and by both baselines alike), so a chart the flags
+    cannot see stays in the denominator instead of quietly leaving it."""
+    return dict(tool="flags", rules=rules_stamp(), rules_params=rules_params(), subject=spec_str(sp),
+                refused=why, counts={c: 0 for c in CLASSES}, flags=[])
+
+
 def cmd_run(args):
     sp = spec_parse(args.spec)
     allow = [args.out] if args.out else []
     atomicio.forbid_writes(allow)
+    why = None
     try:
         out = compute(sp)
     except NotCached as ex:
+        why = str(ex)
         print("REFUSED: %s" % ex, file=sys.stderr)
-        return 2
     except PermissionError as ex:
-        print("REFUSED: a cache this needs is missing or stale and would have to be rebuilt (%s); "
-              "flags never builds caches" % ex, file=sys.stderr)
+        why = "a cache this needs is missing or stale and would have to be rebuilt"
+        print("REFUSED: %s (%s); flags never builds caches" % (why, ex), file=sys.stderr)
+    if why is not None:
+        if args.out:
+            atomicio.write_text(args.out, dumps(refusal(sp, why)), encoding="utf-8", newline="\n")
+            print("%s: refused; the refusal is recorded in %s (a recall scores its errors as missed)"
+                  % (spec_str(sp), args.out), file=sys.stderr)
         return 2
     text = dumps(out)
     if args.out:
@@ -560,6 +576,142 @@ def cmd_run(args):
     else:
         sys.stdout.buffer.write(text.encode("utf-8"))
     return 0
+
+
+# ---------------------------------------------------------------- the rules stamp
+#
+# What a held-out look grades is the flags a rule revision draws AND the windows `select` keeps of
+# them at a budget, so the stamp covers everything between the cached inputs and that selection:
+# the syntax trees of every function on the way (STAMPED) and the VALUE of every module-level name
+# they read. A syntax tree holds a threshold's name, not its value - JACK 0.150 and JACK 0.090
+# stamped alike until 2026-09-28 - so the values are found by walking the trees, not by a list
+# someone has to keep: a constant a rule starts reading is in the stamp the moment it is read, and a
+# function of this repository's tools a stamped function calls must be stamped itself, be one of
+# the input loaders (LOADERS) or one of the labels (LABELS), or the stamp refuses to exist. What the
+# loaders hand the rules is named by the `inputs` digest of a result instead.
+
+STAMPED = (compute, spec_str, rows_of, by_col, near, mirror_of, flag, counter_stretches, rule_combo_stretch,
+           local_lattices, lattice_at, rule_off_grid, rule_triplet_snap, rule_short_rail, rule_jack,
+           rule_judgement_lane, rule_adjacent_lane, rule_mirror, baselines, select, _union, _new_length, _clip_to,
+           R.rails)
+LOADERS = (extraction, counter)
+TOOLS_DIR = os.path.dirname(os.path.abspath(__file__))
+
+
+def _source(obj):
+    if isinstance(obj, type):
+        return getattr(sys.modules.get(obj.__module__), "__file__", None)
+    return getattr(obj, "__file__", None) or getattr(getattr(obj, "__code__", None), "co_filename", None)
+
+
+def _plain(v, name):
+    """A constant as plain JSON, deterministically: a set sorted (a set of strings iterates in a
+    per-process order), an array by the hash of its bytes (its repr is truncated), and any other type
+    a refusal rather than a repr that might not say what the value is."""
+    if v is None or isinstance(v, (bool, int, float, str)):
+        return v
+    if isinstance(v, np.generic):
+        return v.item()
+    if isinstance(v, np.ndarray):
+        return dict(ndarray=hashlib.sha256(np.ascontiguousarray(v).tobytes()).hexdigest(), shape=list(v.shape),
+                    dtype=str(v.dtype))
+    if isinstance(v, (list, tuple)):
+        return [_plain(x, name) for x in v]
+    if isinstance(v, (set, frozenset)):
+        return sorted((_plain(x, name) for x in v), key=lambda x: json.dumps(x, sort_keys=True))
+    if isinstance(v, dict):
+        return {str(k): _plain(x, name) for k, x in sorted(v.items(), key=lambda kv: str(kv[0]))}
+    raise RuntimeError("flags rules stamp: %s is a %s, which the stamp cannot spell out" % (name, type(v).__name__))
+
+
+def _ours(obj):
+    """A function or module whose source lives in this repository's tools/."""
+    f = _source(obj)
+    return bool(f) and os.path.normcase(os.path.dirname(os.path.abspath(f))) == os.path.normcase(TOOLS_DIR)
+
+
+def _label(obj):
+    """The module a function or module comes from, by its FILE: run as a script this module is named
+    __main__, and a stamp that read __name__ would differ between `flags.py run` and an import."""
+    return os.path.splitext(os.path.basename(_source(obj)))[0]
+
+
+def _names(fn):
+    """Every name `fn`'s syntax tree mentions, the ones it binds itself (arguments and assignments,
+    in it or in anything nested in it), and the (name, attribute) pairs it reads off a name.
+    Scopes are flattened on purpose: a local that shadows a module constant only puts the constant's
+    value in the stamp as well, which can move the stamp but never lets a value escape it."""
+    tree = ast.parse(textwrap.dedent(inspect.getsource(fn)))
+    names, local, attrs = set(), set(), set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Name):
+            names.add(node.id)
+            if not isinstance(node.ctx, ast.Load):
+                local.add(node.id)
+        elif isinstance(node, ast.arg):
+            local.add(node.arg)
+        elif isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name):
+            attrs.add((node.value.id, node.attr))
+    return names, local, attrs
+
+
+def rules_params():
+    """The value of every module-level constant a stamped function reads, by `module.name` (a
+    constant of another tools/ module read as `R.NAME` too). Refuses (RuntimeError) when a stamped
+    function reaches a function of tools/ that is neither stamped, a loader nor a label: that code
+    would decide the flags outside the stamp."""
+    fns = {id(f) for f in STAMPED}
+    loaders = {id(f) for f in LOADERS + LABELS}
+    out = {}
+
+    def value(owner, name, v):
+        if isinstance(v, types.ModuleType):
+            return
+        if callable(v):
+            if _ours(v) and id(v) not in fns and id(v) not in loaders:
+                raise RuntimeError("flags rules stamp: %s reads %s, a function or class of tools/ outside STAMPED, "
+                                   "LOADERS and LABELS" % (owner, name))
+            return
+        out[name] = _plain(v, name)
+
+    for fn in STAMPED:
+        g = fn.__globals__
+        names, local, attrs = _names(fn)
+        mod = _label(fn)
+        for n in sorted(names):
+            if n in g:
+                value(fn.__name__, "%s.%s" % (mod, n), g[n])
+            elif n not in local and not hasattr(builtins, n):
+                raise RuntimeError("flags rules stamp: %s reads %s, which is neither a module global nor a "
+                                   "builtin" % (fn.__name__, n))
+        for m, a in sorted(attrs):
+            mv = g.get(m)
+            if isinstance(mv, types.ModuleType) and _ours(mv) and hasattr(mv, a):
+                value(fn.__name__, "%s.%s" % (_label(mv), a), getattr(mv, a))
+    return dict(sorted(out.items()))
+
+
+_STAMP = []
+
+
+def rules_stamp():
+    """16 hex digits over the stamped functions' syntax trees and the constants they read."""
+    if not _STAMP:
+        h = hashlib.sha256()
+        h.update(("flags-rules/2\0%s\0" % code_stamp(*STAMPED)).encode("utf-8"))
+        h.update(canon(rules_params()).encode("utf-8"))
+        _STAMP.append(h.hexdigest()[:16])
+    return _STAMP[0]
+
+
+def inputs_digest(notes, flashes, rails, scan_rows):
+    """sha256 (16 hex) of what the rules were handed: the extraction's notes, the receptor flashes,
+    the lane rails and the counter reads - so a result names what it read, not only which cache file."""
+    return hashlib.sha256(canon(dict(notes=notes, flashes=flashes, rails=rails, scan=scan_rows or [])).encode("utf-8")
+                          ).hexdigest()[:16]
+
+
+LABELS = (rules_stamp, rules_params, inputs_digest)   # what names a result; none of it decides a flag
 
 
 # ---------------------------------------------------------------- the ratchet
@@ -618,8 +770,12 @@ def real_simfiles():
 
 def cmd_ratchet(args):
     """For each subject: the flags from this checkout, and the flags from a shadow checkout where
-    simfiles/ is absent and every real simfiles/ is refused. Identical bytes, or exit 1."""
+    simfiles/ is absent and every real simfiles/ is refused. Identical bytes, or exit 1. The rules
+    stamp the runs write must also be the one an IMPORT of this module computes (what recall and the
+    ledger check against): a stamp that depended on how the module was loaded would refuse every file."""
     fails = 0
+    import flags as imported          # this file again, under its module name rather than __main__
+    want = imported.rules_stamp()
     sh = shadow_root()
     if os.path.exists(os.path.join(sh, "simfiles")):
         drop_shadow(sh)
@@ -629,9 +785,13 @@ def cmd_ratchet(args):
             a = _child(ROOT, s, None)
             b = _child(sh, s, real_simfiles())
             same = a[0] == 0 and b[0] == 0 and a[1] == b[1]
-            print("%-7s %s  normal exit %d (%d bytes, sha %s)  simfiles-absent exit %d (%d bytes, sha %s)"
+            got = json.loads(a[1]).get("rules") if a[0] == 0 else None
+            if same and got != want:
+                same = False
+                print("  the runs wrote rules %s; an import of flags computes %s" % (got, want))
+            print("%-7s %s  normal exit %d (%d bytes, sha %s)  simfiles-absent exit %d (%d bytes, sha %s)  rules %s"
                   % ("SAME" if same else "DIFFER", s, a[0], len(a[1]), hashlib.sha256(a[1]).hexdigest()[:12],
-                     b[0], len(b[1]), hashlib.sha256(b[1]).hexdigest()[:12]))
+                     b[0], len(b[1]), hashlib.sha256(b[1]).hexdigest()[:12], got))
             if not same:
                 fails += 1
                 for tag, r in (("normal", a), ("absent", b)):

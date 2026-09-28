@@ -23,15 +23,21 @@
 #   python -X utf8 -B tools/review_split.py check  [--name flags-1]    (exit 1: a held-out chart named since)
 #   python -X utf8 -B tools/review_split.py show   [--name flags-1]
 #   python -X utf8 -B tools/review_split.py of <chart> ... [--name flags-1]
-#   python -X utf8 -B tools/review_split.py register-rules [--name flags-1]
+#   python -X utf8 -B tools/review_split.py register-rules [--name flags-1] [--revision N] [--note TEXT]
 #
 # `freeze` writes sources/review-split-<name>-v<N>.json (the split and the scan that pinned each tune
 # chart, its own sha256 inside) and registers it in the review ledger; a frozen split is never
-# rewritten - a changed one is the next version, and says what it supersedes. `check` re-runs the
-# scan over today's text and names every validate or sealed chart it now finds (a leak: the chart is
-# spent, and the next version must move it). `register-rules` records the flags rules' code stamp in
-# the ledger: a held-out look (review_packet.py recall --look) grades only a stamp registered before
-# it, and each split has a cap on looks - validate LOOK_CAP["validate"], sealed once.
+# rewritten - a changed one is the next version, and says what it supersedes. A new version can never
+# turn a chart already used into a held-out one: every chart that was tune in an earlier version
+# (rules are revised on tune, so it is in-sample for good) and every chart held out (validate or
+# sealed) in an earlier version that has had a look is pinned to tune in the new one, and freeze
+# refuses if the deal leaves one out. So after a look, a new version holds out only charts no earlier
+# version showed - in practice, charts new to the population. `check` re-runs the scan over today's
+# text and names every validate or sealed chart it now finds (a leak: the chart is spent, and the next
+# version must move it). `register-rules` records the flags rules' stamp (flags.rules_stamp: the
+# rules' code AND the values of the constants they read) from committed code only: a held-out look
+# (review_packet.py recall --look) grades only a stamp registered before it, and each split has a cap
+# on looks - validate LOOK_CAP["validate"], sealed once.
 import argparse
 import collections
 import hashlib
@@ -417,9 +423,14 @@ def deal(pop, gid, groups, pinned, salt):
     return split, pinned_groups
 
 
-def build(name, salt):
+def build(name, salt, looked=None):
+    """The split: the population, the scan's pins plus `looked` ({chart: reason}, the charts earlier
+    versions used - see used_before), grouped and dealt."""
     pop, corpus = population()
     pinned, stats = scan(name, pop, corpus)
+    for c, why in sorted((looked or {}).items()):
+        if c in pop:
+            pinned.setdefault(c, []).append(why)
     extra = {D27_CHART: (family_of(D27_CHART), D27_VID, "")}
     gid, groups = groups_of(pop, extra)
     split, pinned_groups = deal(pop, gid, groups, pinned, salt)
@@ -437,10 +448,42 @@ def build(name, salt):
                         tune_only=pinned_n, groups=len(groups), pinned_groups=len(pinned_groups)), stats
 
 
+def used_before(name, rows):
+    """Every chart an earlier version has already used, with why: {chart: reason}, and
+    [{version, sha256, looks}] for every earlier version. Used means tune in any earlier version (rules
+    are revised on tune: in-sample for good), or held out (validate or sealed) in an earlier version
+    that has had a look. A look is a ledger `look` row naming the version's sha256 - the same test
+    review_split.look counts by."""
+    out, seen = {}, []
+    for v in versions(name):
+        obj = load(name, v)
+        n = collections.Counter(r["data"].get("split") for r in rows
+                                if r["kind"] == "look" and (r.get("data") or {}).get("split_sha256") == obj["sha256"])
+        seen.append(dict(version=v, sha256=obj["sha256"], looks=dict(n)))
+        for c, p in sorted(obj["charts"].items()):
+            if c in out:
+                continue
+            if p["split"] == "tune":
+                out[c] = "tune in v%d (rules are revised on tune: in-sample in every later version)" % v
+            elif sum(n.values()):
+                out[c] = "held out (%s) in v%d, which has had %s" % (
+                    p["split"], v, ", ".join("%d %s look(s)" % (k, s) for s, k in sorted(n.items())))
+    return out, seen
+
+
+def unpinned_used(charts, used):
+    """The charts an earlier version used that the new split holds out (it must hold none)."""
+    return sorted(c for c in used if c in charts and charts[c]["split"] != "tune")
+
+
 def cmd_freeze(a):
     import review_ledger as L
     vs = versions(a.name)
     v = (vs[-1] + 1) if vs else 1
+    rows, problems = L.read_rows()
+    if problems:
+        raise SystemExit("the review ledger's chain is broken: a split is frozen only against the looks it records")
+    used, seen = used_before(a.name, rows)
     salt = "%s/review-split/v%d" % (a.name, v)
     dirty = git("status", "--porcelain", "--", "tools/review_split.py").decode().strip()
     if dirty and not a.dry_run:
@@ -452,11 +495,18 @@ def cmd_freeze(a):
             raise SystemExit("tools/review_split.py is not committed: a split is frozen only by committed code")
         blob = None
     tool = dict(commit=git("rev-parse", "HEAD").decode().strip(), blob=blob)
-    charts, summary, stats = build(a.name, salt)
+    charts, summary, stats = build(a.name, salt, used)
+    bad = unpinned_used(charts, used)
+    if bad:
+        # by group id, never by title: a title printed here is one a report may copy, and a title named
+        # in a scanned text pins its chart - the refusal would leak the very charts it protects
+        raise SystemExit("v%d would hold out %d chart(s) an earlier version already used (groups %s): refusing"
+                         % (v, len(bad), ", ".join(sorted({charts[c]["group"] for c in bad})[:5])))
     obj = dict(
         what="bucket #8's held-out split for flag rules: tune (looked at, revised on), validate (looked at "
              "LOOK_CAP times, each look a review-ledger row), sealed (opened once, at the stop)",
         name=a.name, version=v, salt=salt, tool=tool, supersedes=("review-split-%s-v%d.json" % (a.name, vs[-1])) if vs else None,
+        earlier_versions=seen,
         rules=dict(
             population="charts PROTECTED at the import (a23cee5), exact, their file untouched since, outside "
                        "oracle-conflict / quarantine / owner-revisit, with an extraction in "
@@ -468,8 +518,10 @@ def cmd_freeze(a):
                       "branch, in any commit message on them, or in a top-level work/*.txt, *.md or *.full.json; a "
                       "top-level work/ file named with its block key; a chart in a calibration key under "
                       "work/blind-keys/%s/; a chart on a video named in that text or in a top-level work/ file name, "
-                      "or on a video that carries a named chart or a calibration subject; every chart in a group "
-                      "with one of those, and every group holding a chart outside the population"
+                      "or on a video that carries a named chart or a calibration subject; every chart tune in an "
+                      "earlier version, and every chart held out (validate or sealed) in an earlier version that "
+                      "has had a look; every chart in a group with one of those, and every group holding a chart "
+                      "outside the population"
                       % (PHRASE_CHARS, a.name),
             assignment="pinned groups to tune; the rest stratum by stratum (the footage skin of the group's "
                        "majority), groups in sha256(salt NUL stratum NUL group) order, each to whichever split has "
@@ -485,6 +537,8 @@ def cmd_freeze(a):
         print("  %-24s %d" % (k, n))
     print("scan: %d sources, %d characters, %d work/ names; %d corpus charts named, %d videos named" % (
         stats["sources"], stats["characters"], stats["work_file_names"], stats["named_corpus_charts"], stats["named_videos"]))
+    print("earlier versions: %s; %d chart(s) they used, every one of them tune in v%d" % (
+        ", ".join("v%d looks %s" % (x["version"], x["looks"] or "none") for x in seen) or "none", len(used), v))
     if a.dry_run:
         print("DRY RUN: nothing written, nothing registered")
         return 0
@@ -538,7 +592,12 @@ def registered_rules(stamp, rows):
     return any(r["kind"] == "register" and (r.get("data") or {}).get("flags_rules") == stamp for r in rows)
 
 
+RULES_CODE = ("tools/flags.py", "tools/receptors.py")   # where every stamped function lives
+
+
 def cmd_register_rules(a):
+    """Register the flags rules' stamp before any grade of them, from committed code only, so the rules
+    a look graded can be checked out again by the commit this row names."""
     import flags as F
     import review_ledger as L
     stamp = F.rules_stamp()
@@ -548,15 +607,27 @@ def cmd_register_rules(a):
     if registered_rules(stamp, rows):
         print("flags rules %s already registered" % stamp)
         return 0
-    row = L.append("register", "flags-rules", [os.path.join(ROOT, "tools", "flags.py")],
-                   dict(name=a.name, flags_rules=stamp, what="the flags rules, registered by code stamp before any grade"))
+    dirty = git("status", "--porcelain", "--", *RULES_CODE).decode().strip()
+    if dirty:
+        raise SystemExit("%s differ from HEAD: a rules stamp is registered only from committed code" % " / ".join(RULES_CODE))
+    blobs = {f: git("rev-parse", "HEAD:" + f).decode().strip() for f in RULES_CODE}
+    data = dict(name=a.name, flags_rules=stamp, rules_params=F.rules_params(),
+                commit=git("rev-parse", "HEAD").decode().strip(), blobs=blobs,
+                what="the flags rules (their code and the values of the constants they read), registered by "
+                     "stamp before any grade")
+    if a.revision is not None:
+        data["revision"] = a.revision
+    if a.note:
+        data["note"] = a.note
+    row = L.append("register", "flags-rules", [os.path.join(ROOT, f) for f in RULES_CODE], data)
     print("flags rules %s registered (review ledger seq %d)" % (stamp, row["seq"]))
     return 0
 
 
-def look(obj, split, stamp, batch, purpose):
+def look(obj, split, stamp, batch, purpose, files=()):
     """Log one held-out look in the review ledger, or refuse: the rules stamp must be registered before
-    it, and the split's cap must not be spent. Returns the row."""
+    it, and the split's cap must not be spent. The row names the split and every file the grade reads
+    (`files`: the flags files), by hash, before the number exists. Returns the row."""
     import review_ledger as L
     if split not in LOOK_CAP:
         raise SystemExit("only validate and sealed are looks")
@@ -569,7 +640,7 @@ def look(obj, split, stamp, batch, purpose):
             and r["data"].get("split") == split]
     if len(done) >= LOOK_CAP[split]:
         raise SystemExit("the %s split of v%d has had its %d look(s)" % (split, obj["version"], LOOK_CAP[split]))
-    return L.append("look", batch, [split_path(obj["name"], obj["version"])],
+    return L.append("look", batch, [split_path(obj["name"], obj["version"])] + list(files),
                     dict(name=obj["name"], split=split, split_sha256=obj["sha256"], flags_rules=stamp,
                          n=len(done) + 1, cap=LOOK_CAP[split], purpose=purpose))
 
@@ -584,7 +655,9 @@ def main():
     sub.add_parser("show")
     o = sub.add_parser("of")
     o.add_argument("charts", nargs="+")
-    sub.add_parser("register-rules")
+    rr = sub.add_parser("register-rules")
+    rr.add_argument("--revision", type=int)
+    rr.add_argument("--note")
     for x in sub.choices.values():
         x.add_argument("--name", default=argparse.SUPPRESS)
     a = ap.parse_args()
