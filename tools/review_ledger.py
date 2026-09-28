@@ -52,12 +52,13 @@ def sha_file(p):
 
 
 def rel(p):
-    a = os.path.normcase(os.path.realpath(p))
-    for base in (ROOT, os.path.realpath(os.path.join(ROOT, "work"))):
-        b = os.path.normcase(os.path.realpath(base))
-        if a.startswith(b + os.sep):
-            head = "" if base == ROOT else "work/"
-            return head + os.path.relpath(a, b).replace(os.sep, "/")
+    """The path relative to the repository (work/ through its junction), in its own case: a video id
+    is case-sensitive even where the file system is not."""
+    real = os.path.realpath(p)
+    for base in (os.path.realpath(os.path.join(ROOT, "work")), os.path.realpath(ROOT)):
+        if os.path.normcase(real).startswith(os.path.normcase(base) + os.sep):
+            head = "work/" if base.endswith(os.sep + "work") or os.path.basename(base) == "work" else ""
+            return head + real[len(base) + 1:].replace(os.sep, "/")
     return p.replace(os.sep, "/")
 
 

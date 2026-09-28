@@ -818,10 +818,20 @@ def draw_counter(frame, hit, view):
 
 
 def cmd_render(args):
-    import cv2
-    import supervise
+    """--vid V renders one video's items; a comma list or `all` renders several in one process (one
+    slot acquisition for the lot, which is what a contended pool rewards: each is seconds of decode)."""
     P = paths(args.name, args.batch)
     key = json.load(open(P["key"], encoding="utf-8"))
+    vids = sorted({w["vid"] for w in key["windows"] + key["seeds"]}) if args.vid == "all" else args.vid.split(",")
+    if len(vids) > 1:
+        bad = 0
+        for v in vids:
+            a = argparse.Namespace(**dict(vars(args), vid=v))
+            bad += cmd_render(a) != 0
+        print("VERDICT: %s rendered %d of %d videos" % ("OK" if not bad else "PARTIAL", len(vids) - bad, len(vids)))
+        return 0 if not bad else 1
+    import cv2
+    import supervise
     by_wid = {w["wid"]: w for w in key["windows"] + key["seeds"]}
     jobs = []           # (packet, item, window, view)
     for pk in key["packets"]:
