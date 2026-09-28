@@ -852,6 +852,49 @@ holds tune-side rows only (3 of the 4). Which pad is which on the official split
 decided here and will not be taken from the map's stored sides: it needs a 2x2 column+time F1 matrix
 from extractions of both fields.
 
+## Audio tempo cross-check: blocked on audio (2026-09-28)
+
+Bucket 13 of the loop plan, on the local branch `loops/audio-1`: the upload's audio as a tempo
+sensor, only ever a veto or cross-check on `author_new`'s one fitted BPM. Nothing here changes a
+stepfile, the converter or a cache; the snapshot is exactly as far behind as it was. Tool:
+`audio_tempo.py` (TOOLS.md, "The audio tempo cross-check"). Evidence classes: container metadata
+(census), the pinned files through the pinned converter (oracle), synthetic audio (drill). No
+audio from any upload was heard, because there is none.
+
+**The blocker, measured.** The first iteration was to extract audio from 20 cached official uploads.
+**0 of 2,019 cached videos carry an audio track**: 2,015 MP4 with one video track, 2 MPEG-TS with
+H.264 alone, 2 incomplete downloads with nothing readable; ffmpeg's own stream listing agrees on
+every file (1,830 h264, 181 AV1, 6 VP9, 2 none). `download_videos.py` asks yt-dlp for a video-only
+stream (`bv*[height<=720]...`), so this is by design, not damage. No other copy of the songs is on
+the machine except the Phoenix 2 MediaFire pack in Downloads (20 mp3s, AES-encrypted, and a
+community pack's audio is not the upload's). Downloads are not a loop's to make, so the gate cannot
+be measured: the bucket is blocked, not failed, and no calibration revision has been spent.
+
+**What is ready for when audio exists.**
+- `sources/audio-tempo/split-v1.json`, frozen before any audio: bucket #6's tune split only (so a
+  veto calibrated here can later sit inside #6's author without exposing its held-out halves),
+  split by song family - 63 families on 272 uploads; calib 20 families (92 uploads), held-out 43
+  (180); one primary upload per family; sha256 `74d26567447a0746...`.
+- The file side (`oracle`, calib only): the timing model's span equals the converter's on all 114
+  calib charts. Its first finding is about the oracle itself: the literal base BPM is one value
+  across a family in only 9 of 20, and octave-folded in 19 of 20 - these files are mostly written at
+  a half or a quarter of the musical tempo (21 of 23 primary charts sit below 100 BPM). The
+  twentieth, Festival of Death Moon, holds a 4/3 pair (D11 at 51, the rest at 38.25 or 76.5). A
+  chart's base BPM covers a median 83% of its note span (at least 95% on 31 of 114). So the gate
+  compares octave-folded (`octave_err`), and anything but a power of two is a miss.
+- The estimator (`estimate`) and a synthetic drill through an AAC round trip: 7 of 7 within
+  0.001 BPM, and the phase within 0.54 ms of one constant of the method (-11.13 ms, the same
+  uncompressed). Plumbing only; synthetic numbers never grade the gate.
+
+**What it needs.** The audio-only stream of the uploads it grades, fetched by the owner or with his
+OK: the 20 calib primaries are 38 minutes (~36 MB at 128 kbps AAC), all 63 primaries 124 minutes
+(~116 MB), every tune upload 535 minutes (~502 MB). A patch adding `--audio` to
+`download_videos.py` (the audio stream into gitignored `work/audio/`, never `videos/`) and the
+63-primary worklist are staged under `work/audio-1-scratch/owner/`. And, for the veto itself, a
+bucket-#6 decision this checkpoint does not take: a 4/3 pair like Festival of Death Moon's says a
+lattice can be written at two tempos that hold the same notes, so the veto may need to test
+lattice compatibility rather than BPM equality.
+
 ## Beyond the census (sized 2026-09-06, listed in full 2026-09-08)
 
 The census was the *blatantly* wrong 121 — its cut was narrow on purpose: taps above the
