@@ -783,7 +783,17 @@ can, so the runs that held slots first keep them until their queues drain (an in
 owner (`work/identity-1-scratch/owner/supervise-slot-fairness.patch`, with a selftest case).
 `identity-1-pad-dash` decoded its three pads in 3 to 5 minutes each once it held a slot (02:21 to
 02:36); at 02:42 the main run had 10 of 159 done (7 decoded, the 3 dash ids failed as expected) and one
-launch in the 16 minutes before - the pace is the pool's, not the decode's.
+launch in the 16 minutes before - the pace is the pool's, not the decode's. So the remaining pads
+moved to jobs of six (`pad-jobs --per-job 6 --skip-decoded`, `decode-pad --pad=...`), each decoded in
+turn inside the one slot a job holds: `identity-1-pad-dec` was stopped at 10 of 159 (02:48, nothing
+running), `identity-1-pad-dec2`'s first job (03:11) decoded one pad (1GxVi003Wk4 1p, 176 s) and was
+refused a video for the other five - the fingerprint step's replay swaps a refusing stub in for
+`cv2.VideoCapture` and the swap outlived it in-process - so it was stopped, the decode now puts the
+real one back first (fixed, code stamp unchanged), and `identity-1-pad-dec3` holds the other 148 pads
+in 25 jobs, launched 03:16. By 03:37 it had not won a slot: official-1-dec-tune held 3, sandbox-1-r1
+2, counter-1-crops9 1. The one pad dec2 decoded passes all three references too (Bring Back The Beat
+S17, 1GxVi003Wk4 1p, 963; F1 0.939, runner-up 0.232): 5 would-be `certify` rows at 03:40, 148 pending
+(`work/identity/second-pad-settle-interim3-2026-09-28.json`).
 
 **Interim settle** (02:40, both reads, `pad-settle` without `--out`): 4 pads pass all three references
 and would be `certify` rows, each exact on acceptance - Cutie Song S15 (-1ObS9u0zz4 1p, 615; F1 0.948,
