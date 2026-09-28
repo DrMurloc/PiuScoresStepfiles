@@ -877,6 +877,91 @@ measured. Nothing edits a stepfile, so the snapshot is exactly as far behind as 
   controls, which the builder places deterministically). When batches are pooled toward a clear,
   each of those counts once.
 
+**Batch b2's reads, revision 2 and validate look 3 (2026-09-28).** All numbers are measured.
+Nothing edits a stepfile, so the snapshot is exactly as far behind as it was.
+- **b2's reads** (`sources/adjudication-calibration-2026-09-28-b2.json`; answers seq 23, score seq
+  24): two isolated readers per packet, 12 spawns. Their answers were transcribed verbatim and
+  checked by program against every packet: each of the 26 items answered once, every file in the
+  packet opened, nothing opened outside it. So the batch is valid.
+- **Seeds void 3 of the 12 readers.** Both readers of one view-1 packet missed the same lanes seed
+  (truth 2 arrows and 0; one said 1 and 0, the other UNSURE), and one reader of a view-2 packet
+  answered UNSURE on another lanes seed. The registered rule counts both as misses. The two void
+  packets hold the same 21 windows, one packet in each view, so those 21 windows have no
+  committed answer. Graded afterwards for calibration only, the three void readers' 63 window
+  answers were all correct. Both failed seeds were lanes-positive seeds whose counted arrows the
+  sprite tracker followed only briefly: 7 frames each against the chart's median of 21, and 9-14
+  against 15. The same seeds in their other view were answered correctly by all four readers. The
+  seed rule is unchanged; from b3 the builder takes only seeds whose counted arrows were tracked
+  normally (below).
+- **Committed: 42 of 63 windows (67%), all 42 correct**, one-sided CP95 lower bound 0.931. Every
+  valid same-view pair agreed (84 of 84), and every valid single answer was correct (189 of 189). So
+  all 21 uncommitted windows are the void packets' group, and no window was disputed.
+- **Must-not-ship: 29 of 45 committed, zero false confirms.** 15 of the 29 have an all-zero truth
+  (a reader answering 0 to everything posts no false confirm there either); the other 14 have a
+  non-zero truth.
+- **Readers see real holds.** Of the 10 holds windows whose truth is a hold, 8 were committed and
+  all 8 answer 1: 5 of the 6 real-hold controls and 3 of the 4 holds written as taps (their claim
+  was 0). The other two sit in the void group. Every reader answered the three holds-positive seeds
+  correctly, void readers included. b1 could not show this, since all its holds truths were 0.
+- By question: lanes 20 of 29 committed, all correct (CP95 0.861); holds 20 of 29 (0.861); counter
+  2 of 5 (the three Phoenix 2 official counter windows are all in the void group). By skin:
+  Phoenix 2 official 19 of 31, Phoenix 17 of 24, XX 6 of 8, every one correct. By evidence: file
+  and extraction agree 27 of 39; the extraction sides with the claim 13 of 19; file and counter scan
+  2 of 5.
+- **b1 and b2 pooled, each window once.** 27 of b2's windows repeat b1's. b1 committed 17 of them
+  and b2 17; the 9 that both committed got the same answer both times. Pooled: 87 windows, 67
+  committed, all 67 correct; must-not-ship 59, 47 committed (23 with a non-zero truth), zero false
+  confirms. The largest pooled cell is holds on Phoenix 2 official, 17 of 17 committed. Nothing is
+  near 149 in any class and skin, so nothing clears or resolves.
+- **More held-out charts named, and voided.** Before revision 2, `review_split.py check` found 3
+  more sealed charts named since look 2 (by another loop's STATUS and an orchestrator record), in 2
+  groups holding 7 charts. Both groups were voided (seq 25). Validate stays at 67 charts; sealed is
+  now 54.
+- **Where the missed notes are.** In revision 1's 160-chart tune sample, 1,200 of the 3,357 missed
+  notes (36%) sit where no revision-1 flag of any score reaches. 1,001 of those are on charts with no
+  counter scan, and the five worst charts hold 470. They come in runs (93% lie within 2 s of
+  another), where the extraction lost a stretch, and the flash signals tried there (runs of lone
+  flashes, flashes and notes disagreeing per second) held errors at about the base rate.
+- **Revision 2** (`9099b26ce2552755`, committed `868cbfd`, registered seq 26), chosen on tune
+  only. The inputs flags.py reads (extraction, flashes, rails, counter scan) were cached for the 160
+  tune charts and the b1 subjects (`work/flags-1-scratch/rev2/`), and candidates were graded as
+  revision 1 was: rates fitted on one half, recall at 10% on the other, revision 1's own folds.
+  Revision 1 recomputed this way reproduces its recorded figures exactly. The decision rule was
+  written down before the full sample was graded (`rev2/decision-rule.txt`).
+  - `short-streak`, a ninth class: a note outside the judgement lanes that the sprite tracker
+    followed for 6 frames or fewer. Its windows held 6.1 errors per second on tune, ten times the
+    base rate. It is the confidence baseline's signal, taken note by note.
+  - The jack gap bins are split by whether the pair's shorter streak ran under 0.7 of the chart's
+    median. It cuts both ways, and the rates carry it: under 70 ms a pair with both streaks long held
+    more errors (40-70 ms: 7.96 against 6.45 per second), at 70-150 ms a pair with a short one did
+    (110-150 ms: 2.11 against 1.60).
+  - In sample, half to half at 10%: revision 1 0.406 / 0.542, with short-streak 0.414 / 0.548,
+    revision 2 0.432 / 0.561. Missed notes 0.228 / 0.249 to 0.271 / 0.298. 59 of the 1,200 missed
+    notes no revision-1 flag reached now have a flag.
+  - Measured on part of the sample and left out (no gain, or a gain on one half only): counter steps
+    between reads 60 ms clear of any row, a rail no extracted hold explains, a row shifted inside a
+    regular stream or split in two, runs of lone flashes, a hole in one column's run, the busiest or
+    least confident seconds as fallback flags, the flash-note disagreement per second, a finer
+    short-streak binning, and the streak split on every sub-kind.
+  - **A cost on the one Phoenix 2 official chart.** On the b1 set, in sample, recall at 10% falls
+    from 0.707 to 0.390. The D27 has 84 jack pairs 110-150 ms apart, and 56 of them now rank at 2.11
+    per second, just above its 32 ms holds (1.89). So its 10% budget goes to 44 of those jacks, and
+    4 of its 26 known errors are covered instead of 18. The held-out side has no Phoenix 2 official
+    footage, so no look can weigh this.
+- **The seed rule for the next batch.** From b3, `build` takes a seed only where every arrow it
+  counts ran a sprite streak of at least 0.8 of its chart's median. A dry-run b3 build (nothing
+  registered) still found all 15 seeds, one of them a skin fallback.
+- **Validate look 3 (seq 28), revision 2**, at 10%, over the same 67 validate charts (64 with an
+  error), 5,858 errors: **flags 0.435, density-only 0.177, extractor-confidence 0.163**. Revision 1
+  had 0.426 on the same charts (look 2). Extra notes rose from 0.506 to 0.512 and missed notes from
+  0.197 to 0.218. Per-chart mean rose from 0.672 to 0.684. Revision 2 found more on 22 charts, fewer
+  on 8 and the same on 34. It beats density on 59 charts and confidence on 60. Each class alone:
+  jack 0.430, judgement-lane 0.261, adjacent-lane 0.191, short-rail 0.185, short-streak 0.130,
+  off-grid 0.095, mirror 0.025, combo-stretch 0.006, triplet-snap 0.002. **Revision 2 is kept**:
+  held-out recall rose at the same budget and it beats both baselines. The gain is small (+0.009,
+  against +0.026 and +0.019 in sample), and the stop (>= 90% at <= 10%) is far off. One validate
+  look remains, for a third revision; sealed (54 charts) is opened once, at the stop.
+
 ## Beyond the census (sized 2026-09-06, listed in full 2026-09-08)
 
 The census was the *blatantly* wrong 121 — its cut was narrow on purpose: taps above the
