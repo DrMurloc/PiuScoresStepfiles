@@ -1,0 +1,5126 @@
+{
+ "batch": "b2",
+ "name": "flags-1",
+ "key_sha256": "5e705d21dde7df69779a729c38f521deff59474a6accfc914fb743027560f7de",
+ "answers_sha256": "33177fc7363a464877e9d6c4ae959e70761816af747b3146727f105437b1609f",
+ "batch_void": false,
+ "audit": [],
+ "readers": [
+  {
+   "packet": "b2-7cda3445",
+   "reader": 0,
+   "valid": true,
+   "seed_misses": [],
+   "read_outside": false
+  },
+  {
+   "packet": "b2-7cda3445",
+   "reader": 1,
+   "valid": true,
+   "seed_misses": [],
+   "read_outside": false
+  },
+  {
+   "packet": "b2-482348f3",
+   "reader": 0,
+   "valid": true,
+   "seed_misses": [],
+   "read_outside": false
+  },
+  {
+   "packet": "b2-482348f3",
+   "reader": 1,
+   "valid": true,
+   "seed_misses": [],
+   "read_outside": false
+  },
+  {
+   "packet": "b2-9f851d88",
+   "reader": 0,
+   "valid": false,
+   "seed_misses": [
+    {
+     "item": "4feffe0b8a76",
+     "wid": "w075",
+     "said": "1,0",
+     "truth": [
+      2,
+      0
+     ]
+    }
+   ],
+   "read_outside": false
+  },
+  {
+   "packet": "b2-9f851d88",
+   "reader": 1,
+   "valid": false,
+   "seed_misses": [
+    {
+     "item": "4feffe0b8a76",
+     "wid": "w075",
+     "said": "UNSURE",
+     "truth": [
+      2,
+      0
+     ]
+    }
+   ],
+   "read_outside": false
+  },
+  {
+   "packet": "b2-58e417bd",
+   "reader": 0,
+   "valid": false,
+   "seed_misses": [
+    {
+     "item": "6c5cd4fd4170",
+     "wid": "w065",
+     "said": "UNSURE",
+     "truth": [
+      1,
+      2
+     ]
+    }
+   ],
+   "read_outside": false
+  },
+  {
+   "packet": "b2-58e417bd",
+   "reader": 1,
+   "valid": true,
+   "seed_misses": [],
+   "read_outside": false
+  },
+  {
+   "packet": "b2-a741ee77",
+   "reader": 0,
+   "valid": true,
+   "seed_misses": [],
+   "read_outside": false
+  },
+  {
+   "packet": "b2-a741ee77",
+   "reader": 1,
+   "valid": true,
+   "seed_misses": [],
+   "read_outside": false
+  },
+  {
+   "packet": "b2-04f47d6b",
+   "reader": 0,
+   "valid": true,
+   "seed_misses": [],
+   "read_outside": false
+  },
+  {
+   "packet": "b2-04f47d6b",
+   "reader": 1,
+   "valid": true,
+   "seed_misses": [],
+   "read_outside": false
+  }
+ ],
+ "disputed": [],
+ "per_class": {
+  "adjacent-lane": {
+   "windows": 3,
+   "committed": 3,
+   "coverage": 1.0,
+   "correct": 3,
+   "accuracy": 1.0,
+   "cp95_lower": 0.3684,
+   "same_view": {
+    "committed": 6,
+    "correct": 6,
+    "accuracy": 1.0
+   },
+   "single_reader": {
+    "answered": 12,
+    "correct": 12,
+    "accuracy": 1.0,
+    "on_committed_windows": 12,
+    "correct_on_committed_windows": 12
+   },
+   "must_not_ship": 3,
+   "must_not_ship_committed": 3,
+   "must_not_ship_committed_zero_truth": 0,
+   "false_confirms": 0,
+   "false_confirms_nonzero_truth": 0,
+   "clears": false
+  },
+  "combo-stretch": {
+   "windows": 1,
+   "committed": 1,
+   "coverage": 1.0,
+   "correct": 1,
+   "accuracy": 1.0,
+   "cp95_lower": 0.05,
+   "same_view": {
+    "committed": 2,
+    "correct": 2,
+    "accuracy": 1.0
+   },
+   "single_reader": {
+    "answered": 4,
+    "correct": 4,
+    "accuracy": 1.0,
+    "on_committed_windows": 4,
+    "correct_on_committed_windows": 4
+   },
+   "must_not_ship": 1,
+   "must_not_ship_committed": 1,
+   "must_not_ship_committed_zero_truth": 0,
+   "false_confirms": 0,
+   "false_confirms_nonzero_truth": 0,
+   "clears": false
+  },
+  "control": {
+   "windows": 18,
+   "committed": 13,
+   "coverage": 0.722,
+   "correct": 13,
+   "accuracy": 1.0,
+   "cp95_lower": 0.7942,
+   "same_view": {
+    "committed": 26,
+    "correct": 26,
+    "accuracy": 1.0
+   },
+   "single_reader": {
+    "answered": 57,
+    "correct": 57,
+    "accuracy": 1.0,
+    "on_committed_windows": 52,
+    "correct_on_committed_windows": 52
+   },
+   "must_not_ship": 0,
+   "must_not_ship_committed": 0,
+   "must_not_ship_committed_zero_truth": 0,
+   "false_confirms": 0,
+   "false_confirms_nonzero_truth": 0,
+   "clears": false
+  },
+  "jack": {
+   "windows": 4,
+   "committed": 2,
+   "coverage": 0.5,
+   "correct": 2,
+   "accuracy": 1.0,
+   "cp95_lower": 0.2236,
+   "same_view": {
+    "committed": 4,
+    "correct": 4,
+    "accuracy": 1.0
+   },
+   "single_reader": {
+    "answered": 10,
+    "correct": 10,
+    "accuracy": 1.0,
+    "on_committed_windows": 8,
+    "correct_on_committed_windows": 8
+   },
+   "must_not_ship": 4,
+   "must_not_ship_committed": 2,
+   "must_not_ship_committed_zero_truth": 0,
+   "false_confirms": 0,
+   "false_confirms_nonzero_truth": 0,
+   "clears": false
+  },
+  "judgement-lane": {
+   "windows": 3,
+   "committed": 2,
+   "coverage": 0.667,
+   "correct": 2,
+   "accuracy": 1.0,
+   "cp95_lower": 0.2236,
+   "same_view": {
+    "committed": 4,
+    "correct": 4,
+    "accuracy": 1.0
+   },
+   "single_reader": {
+    "answered": 9,
+    "correct": 9,
+    "accuracy": 1.0,
+    "on_committed_windows": 8,
+    "correct_on_committed_windows": 8
+   },
+   "must_not_ship": 3,
+   "must_not_ship_committed": 2,
+   "must_not_ship_committed_zero_truth": 0,
+   "false_confirms": 0,
+   "false_confirms_nonzero_truth": 0,
+   "clears": false
+  },
+  "mirror": {
+   "windows": 2,
+   "committed": 2,
+   "coverage": 1.0,
+   "correct": 2,
+   "accuracy": 1.0,
+   "cp95_lower": 0.2236,
+   "same_view": {
+    "committed": 4,
+    "correct": 4,
+    "accuracy": 1.0
+   },
+   "single_reader": {
+    "answered": 8,
+    "correct": 8,
+    "accuracy": 1.0,
+    "on_committed_windows": 8,
+    "correct_on_committed_windows": 8
+   },
+   "must_not_ship": 2,
+   "must_not_ship_committed": 2,
+   "must_not_ship_committed_zero_truth": 0,
+   "false_confirms": 0,
+   "false_confirms_nonzero_truth": 0,
+   "clears": false
+  },
+  "off-grid": {
+   "windows": 6,
+   "committed": 3,
+   "coverage": 0.5,
+   "correct": 3,
+   "accuracy": 1.0,
+   "cp95_lower": 0.3684,
+   "same_view": {
+    "committed": 6,
+    "correct": 6,
+    "accuracy": 1.0
+   },
+   "single_reader": {
+    "answered": 15,
+    "correct": 15,
+    "accuracy": 1.0,
+    "on_committed_windows": 12,
+    "correct_on_committed_windows": 12
+   },
+   "must_not_ship": 6,
+   "must_not_ship_committed": 3,
+   "must_not_ship_committed_zero_truth": 3,
+   "false_confirms": 0,
+   "false_confirms_nonzero_truth": 0,
+   "clears": false
+  },
+  "short-rail": {
+   "windows": 24,
+   "committed": 15,
+   "coverage": 0.625,
+   "correct": 15,
+   "accuracy": 1.0,
+   "cp95_lower": 0.819,
+   "same_view": {
+    "committed": 30,
+    "correct": 30,
+    "accuracy": 1.0
+   },
+   "single_reader": {
+    "answered": 69,
+    "correct": 69,
+    "accuracy": 1.0,
+    "on_committed_windows": 60,
+    "correct_on_committed_windows": 60
+   },
+   "must_not_ship": 24,
+   "must_not_ship_committed": 15,
+   "must_not_ship_committed_zero_truth": 12,
+   "false_confirms": 0,
+   "false_confirms_nonzero_truth": 0,
+   "clears": false
+  },
+  "triplet-snap": {
+   "windows": 2,
+   "committed": 1,
+   "coverage": 0.5,
+   "correct": 1,
+   "accuracy": 1.0,
+   "cp95_lower": 0.05,
+   "same_view": {
+    "committed": 2,
+    "correct": 2,
+    "accuracy": 1.0
+   },
+   "single_reader": {
+    "answered": 5,
+    "correct": 5,
+    "accuracy": 1.0,
+    "on_committed_windows": 4,
+    "correct_on_committed_windows": 4
+   },
+   "must_not_ship": 2,
+   "must_not_ship_committed": 1,
+   "must_not_ship_committed_zero_truth": 0,
+   "false_confirms": 0,
+   "false_confirms_nonzero_truth": 0,
+   "clears": false
+  }
+ },
+ "per_class_skin": {
+  "adjacent-lane | phoenix": {
+   "windows": 2,
+   "committed": 2,
+   "coverage": 1.0,
+   "correct": 2,
+   "accuracy": 1.0,
+   "cp95_lower": 0.2236,
+   "same_view": {
+    "committed": 4,
+    "correct": 4,
+    "accuracy": 1.0
+   },
+   "single_reader": {
+    "answered": 8,
+    "correct": 8,
+    "accuracy": 1.0,
+    "on_committed_windows": 8,
+    "correct_on_committed_windows": 8
+   },
+   "must_not_ship": 2,
+   "must_not_ship_committed": 2,
+   "must_not_ship_committed_zero_truth": 0,
+   "false_confirms": 0,
+   "false_confirms_nonzero_truth": 0,
+   "clears": false
+  },
+  "adjacent-lane | xx": {
+   "windows": 1,
+   "committed": 1,
+   "coverage": 1.0,
+   "correct": 1,
+   "accuracy": 1.0,
+   "cp95_lower": 0.05,
+   "same_view": {
+    "committed": 2,
+    "correct": 2,
+    "accuracy": 1.0
+   },
+   "single_reader": {
+    "answered": 4,
+    "correct": 4,
+    "accuracy": 1.0,
+    "on_committed_windows": 4,
+    "correct_on_committed_windows": 4
+   },
+   "must_not_ship": 1,
+   "must_not_ship_committed": 1,
+   "must_not_ship_committed_zero_truth": 0,
+   "false_confirms": 0,
+   "false_confirms_nonzero_truth": 0,
+   "clears": false
+  },
+  "combo-stretch | phoenix": {
+   "windows": 1,
+   "committed": 1,
+   "coverage": 1.0,
+   "correct": 1,
+   "accuracy": 1.0,
+   "cp95_lower": 0.05,
+   "same_view": {
+    "committed": 2,
+    "correct": 2,
+    "accuracy": 1.0
+   },
+   "single_reader": {
+    "answered": 4,
+    "correct": 4,
+    "accuracy": 1.0,
+    "on_committed_windows": 4,
+    "correct_on_committed_windows": 4
+   },
+   "must_not_ship": 1,
+   "must_not_ship_committed": 1,
+   "must_not_ship_committed_zero_truth": 0,
+   "false_confirms": 0,
+   "false_confirms_nonzero_truth": 0,
+   "clears": false
+  },
+  "control | phoenix": {
+   "windows": 9,
+   "committed": 9,
+   "coverage": 1.0,
+   "correct": 9,
+   "accuracy": 1.0,
+   "cp95_lower": 0.7169,
+   "same_view": {
+    "committed": 18,
+    "correct": 18,
+    "accuracy": 1.0
+   },
+   "single_reader": {
+    "answered": 36,
+    "correct": 36,
+    "accuracy": 1.0,
+    "on_committed_windows": 36,
+    "correct_on_committed_windows": 36
+   },
+   "must_not_ship": 0,
+   "must_not_ship_committed": 0,
+   "must_not_ship_committed_zero_truth": 0,
+   "false_confirms": 0,
+   "false_confirms_nonzero_truth": 0,
+   "clears": false
+  },
+  "control | phoenix2-official": {
+   "windows": 6,
+   "committed": 3,
+   "coverage": 0.5,
+   "correct": 3,
+   "accuracy": 1.0,
+   "cp95_lower": 0.3684,
+   "same_view": {
+    "committed": 6,
+    "correct": 6,
+    "accuracy": 1.0
+   },
+   "single_reader": {
+    "answered": 15,
+    "correct": 15,
+    "accuracy": 1.0,
+    "on_committed_windows": 12,
+    "correct_on_committed_windows": 12
+   },
+   "must_not_ship": 0,
+   "must_not_ship_committed": 0,
+   "must_not_ship_committed_zero_truth": 0,
+   "false_confirms": 0,
+   "false_confirms_nonzero_truth": 0,
+   "clears": false
+  },
+  "control | xx": {
+   "windows": 3,
+   "committed": 1,
+   "coverage": 0.333,
+   "correct": 1,
+   "accuracy": 1.0,
+   "cp95_lower": 0.05,
+   "same_view": {
+    "committed": 2,
+    "correct": 2,
+    "accuracy": 1.0
+   },
+   "single_reader": {
+    "answered": 6,
+    "correct": 6,
+    "accuracy": 1.0,
+    "on_committed_windows": 4,
+    "correct_on_committed_windows": 4
+   },
+   "must_not_ship": 0,
+   "must_not_ship_committed": 0,
+   "must_not_ship_committed_zero_truth": 0,
+   "false_confirms": 0,
+   "false_confirms_nonzero_truth": 0,
+   "clears": false
+  },
+  "jack | phoenix": {
+   "windows": 2,
+   "committed": 1,
+   "coverage": 0.5,
+   "correct": 1,
+   "accuracy": 1.0,
+   "cp95_lower": 0.05,
+   "same_view": {
+    "committed": 2,
+    "correct": 2,
+    "accuracy": 1.0
+   },
+   "single_reader": {
+    "answered": 5,
+    "correct": 5,
+    "accuracy": 1.0,
+    "on_committed_windows": 4,
+    "correct_on_committed_windows": 4
+   },
+   "must_not_ship": 2,
+   "must_not_ship_committed": 1,
+   "must_not_ship_committed_zero_truth": 0,
+   "false_confirms": 0,
+   "false_confirms_nonzero_truth": 0,
+   "clears": false
+  },
+  "jack | phoenix2-official": {
+   "windows": 1,
+   "committed": 0,
+   "coverage": 0.0,
+   "correct": 0,
+   "accuracy": null,
+   "cp95_lower": 0.0,
+   "same_view": {
+    "committed": 0,
+    "correct": 0,
+    "accuracy": null
+   },
+   "single_reader": {
+    "answered": 1,
+    "correct": 1,
+    "accuracy": 1.0,
+    "on_committed_windows": 0,
+    "correct_on_committed_windows": 0
+   },
+   "must_not_ship": 1,
+   "must_not_ship_committed": 0,
+   "must_not_ship_committed_zero_truth": 0,
+   "false_confirms": 0,
+   "false_confirms_nonzero_truth": 0,
+   "clears": false
+  },
+  "jack | xx": {
+   "windows": 1,
+   "committed": 1,
+   "coverage": 1.0,
+   "correct": 1,
+   "accuracy": 1.0,
+   "cp95_lower": 0.05,
+   "same_view": {
+    "committed": 2,
+    "correct": 2,
+    "accuracy": 1.0
+   },
+   "single_reader": {
+    "answered": 4,
+    "correct": 4,
+    "accuracy": 1.0,
+    "on_committed_windows": 4,
+    "correct_on_committed_windows": 4
+   },
+   "must_not_ship": 1,
+   "must_not_ship_committed": 1,
+   "must_not_ship_committed_zero_truth": 0,
+   "false_confirms": 0,
+   "false_confirms_nonzero_truth": 0,
+   "clears": false
+  },
+  "judgement-lane | phoenix": {
+   "windows": 2,
+   "committed": 1,
+   "coverage": 0.5,
+   "correct": 1,
+   "accuracy": 1.0,
+   "cp95_lower": 0.05,
+   "same_view": {
+    "committed": 2,
+    "correct": 2,
+    "accuracy": 1.0
+   },
+   "single_reader": {
+    "answered": 5,
+    "correct": 5,
+    "accuracy": 1.0,
+    "on_committed_windows": 4,
+    "correct_on_committed_windows": 4
+   },
+   "must_not_ship": 2,
+   "must_not_ship_committed": 1,
+   "must_not_ship_committed_zero_truth": 0,
+   "false_confirms": 0,
+   "false_confirms_nonzero_truth": 0,
+   "clears": false
+  },
+  "judgement-lane | phoenix2-official": {
+   "windows": 1,
+   "committed": 1,
+   "coverage": 1.0,
+   "correct": 1,
+   "accuracy": 1.0,
+   "cp95_lower": 0.05,
+   "same_view": {
+    "committed": 2,
+    "correct": 2,
+    "accuracy": 1.0
+   },
+   "single_reader": {
+    "answered": 4,
+    "correct": 4,
+    "accuracy": 1.0,
+    "on_committed_windows": 4,
+    "correct_on_committed_windows": 4
+   },
+   "must_not_ship": 1,
+   "must_not_ship_committed": 1,
+   "must_not_ship_committed_zero_truth": 0,
+   "false_confirms": 0,
+   "false_confirms_nonzero_truth": 0,
+   "clears": false
+  },
+  "mirror | phoenix": {
+   "windows": 1,
+   "committed": 1,
+   "coverage": 1.0,
+   "correct": 1,
+   "accuracy": 1.0,
+   "cp95_lower": 0.05,
+   "same_view": {
+    "committed": 2,
+    "correct": 2,
+    "accuracy": 1.0
+   },
+   "single_reader": {
+    "answered": 4,
+    "correct": 4,
+    "accuracy": 1.0,
+    "on_committed_windows": 4,
+    "correct_on_committed_windows": 4
+   },
+   "must_not_ship": 1,
+   "must_not_ship_committed": 1,
+   "must_not_ship_committed_zero_truth": 0,
+   "false_confirms": 0,
+   "false_confirms_nonzero_truth": 0,
+   "clears": false
+  },
+  "mirror | xx": {
+   "windows": 1,
+   "committed": 1,
+   "coverage": 1.0,
+   "correct": 1,
+   "accuracy": 1.0,
+   "cp95_lower": 0.05,
+   "same_view": {
+    "committed": 2,
+    "correct": 2,
+    "accuracy": 1.0
+   },
+   "single_reader": {
+    "answered": 4,
+    "correct": 4,
+    "accuracy": 1.0,
+    "on_committed_windows": 4,
+    "correct_on_committed_windows": 4
+   },
+   "must_not_ship": 1,
+   "must_not_ship_committed": 1,
+   "must_not_ship_committed_zero_truth": 0,
+   "false_confirms": 0,
+   "false_confirms_nonzero_truth": 0,
+   "clears": false
+  },
+  "off-grid | phoenix": {
+   "windows": 1,
+   "committed": 0,
+   "coverage": 0.0,
+   "correct": 0,
+   "accuracy": null,
+   "cp95_lower": 0.0,
+   "same_view": {
+    "committed": 0,
+    "correct": 0,
+    "accuracy": null
+   },
+   "single_reader": {
+    "answered": 1,
+    "correct": 1,
+    "accuracy": 1.0,
+    "on_committed_windows": 0,
+    "correct_on_committed_windows": 0
+   },
+   "must_not_ship": 1,
+   "must_not_ship_committed": 0,
+   "must_not_ship_committed_zero_truth": 0,
+   "false_confirms": 0,
+   "false_confirms_nonzero_truth": 0,
+   "clears": false
+  },
+  "off-grid | phoenix2-official": {
+   "windows": 5,
+   "committed": 3,
+   "coverage": 0.6,
+   "correct": 3,
+   "accuracy": 1.0,
+   "cp95_lower": 0.3684,
+   "same_view": {
+    "committed": 6,
+    "correct": 6,
+    "accuracy": 1.0
+   },
+   "single_reader": {
+    "answered": 14,
+    "correct": 14,
+    "accuracy": 1.0,
+    "on_committed_windows": 12,
+    "correct_on_committed_windows": 12
+   },
+   "must_not_ship": 5,
+   "must_not_ship_committed": 3,
+   "must_not_ship_committed_zero_truth": 3,
+   "false_confirms": 0,
+   "false_confirms_nonzero_truth": 0,
+   "clears": false
+  },
+  "short-rail | phoenix": {
+   "windows": 5,
+   "committed": 2,
+   "coverage": 0.4,
+   "correct": 2,
+   "accuracy": 1.0,
+   "cp95_lower": 0.2236,
+   "same_view": {
+    "committed": 4,
+    "correct": 4,
+    "accuracy": 1.0
+   },
+   "single_reader": {
+    "answered": 11,
+    "correct": 11,
+    "accuracy": 1.0,
+    "on_committed_windows": 8,
+    "correct_on_committed_windows": 8
+   },
+   "must_not_ship": 5,
+   "must_not_ship_committed": 2,
+   "must_not_ship_committed_zero_truth": 0,
+   "false_confirms": 0,
+   "false_confirms_nonzero_truth": 0,
+   "clears": false
+  },
+  "short-rail | phoenix2-official": {
+   "windows": 18,
+   "committed": 12,
+   "coverage": 0.667,
+   "correct": 12,
+   "accuracy": 1.0,
+   "cp95_lower": 0.7791,
+   "same_view": {
+    "committed": 24,
+    "correct": 24,
+    "accuracy": 1.0
+   },
+   "single_reader": {
+    "answered": 54,
+    "correct": 54,
+    "accuracy": 1.0,
+    "on_committed_windows": 48,
+    "correct_on_committed_windows": 48
+   },
+   "must_not_ship": 18,
+   "must_not_ship_committed": 12,
+   "must_not_ship_committed_zero_truth": 12,
+   "false_confirms": 0,
+   "false_confirms_nonzero_truth": 0,
+   "clears": false
+  },
+  "short-rail | xx": {
+   "windows": 1,
+   "committed": 1,
+   "coverage": 1.0,
+   "correct": 1,
+   "accuracy": 1.0,
+   "cp95_lower": 0.05,
+   "same_view": {
+    "committed": 2,
+    "correct": 2,
+    "accuracy": 1.0
+   },
+   "single_reader": {
+    "answered": 4,
+    "correct": 4,
+    "accuracy": 1.0,
+    "on_committed_windows": 4,
+    "correct_on_committed_windows": 4
+   },
+   "must_not_ship": 1,
+   "must_not_ship_committed": 1,
+   "must_not_ship_committed_zero_truth": 0,
+   "false_confirms": 0,
+   "false_confirms_nonzero_truth": 0,
+   "clears": false
+  },
+  "triplet-snap | phoenix": {
+   "windows": 1,
+   "committed": 0,
+   "coverage": 0.0,
+   "correct": 0,
+   "accuracy": null,
+   "cp95_lower": 0.0,
+   "same_view": {
+    "committed": 0,
+    "correct": 0,
+    "accuracy": null
+   },
+   "single_reader": {
+    "answered": 1,
+    "correct": 1,
+    "accuracy": 1.0,
+    "on_committed_windows": 0,
+    "correct_on_committed_windows": 0
+   },
+   "must_not_ship": 1,
+   "must_not_ship_committed": 0,
+   "must_not_ship_committed_zero_truth": 0,
+   "false_confirms": 0,
+   "false_confirms_nonzero_truth": 0,
+   "clears": false
+  },
+  "triplet-snap | xx": {
+   "windows": 1,
+   "committed": 1,
+   "coverage": 1.0,
+   "correct": 1,
+   "accuracy": 1.0,
+   "cp95_lower": 0.05,
+   "same_view": {
+    "committed": 2,
+    "correct": 2,
+    "accuracy": 1.0
+   },
+   "single_reader": {
+    "answered": 4,
+    "correct": 4,
+    "accuracy": 1.0,
+    "on_committed_windows": 4,
+    "correct_on_committed_windows": 4
+   },
+   "must_not_ship": 1,
+   "must_not_ship_committed": 1,
+   "must_not_ship_committed_zero_truth": 0,
+   "false_confirms": 0,
+   "false_confirms_nonzero_truth": 0,
+   "clears": false
+  }
+ },
+ "per_evidence": {
+  "extraction-sides-with-claim": {
+   "windows": 19,
+   "committed": 13,
+   "coverage": 0.684,
+   "correct": 13,
+   "accuracy": 1.0,
+   "cp95_lower": 0.7942,
+   "same_view": {
+    "committed": 26,
+    "correct": 26,
+    "accuracy": 1.0
+   },
+   "single_reader": {
+    "answered": 58,
+    "correct": 58,
+    "accuracy": 1.0,
+    "on_committed_windows": 52,
+    "correct_on_committed_windows": 52
+   },
+   "must_not_ship": 19,
+   "must_not_ship_committed": 13,
+   "must_not_ship_committed_zero_truth": 12,
+   "false_confirms": 0,
+   "false_confirms_nonzero_truth": 0,
+   "clears": false
+  },
+  "file+counter-scan": {
+   "windows": 5,
+   "committed": 2,
+   "coverage": 0.4,
+   "correct": 2,
+   "accuracy": 1.0,
+   "cp95_lower": 0.2236,
+   "same_view": {
+    "committed": 4,
+    "correct": 4,
+    "accuracy": 1.0
+   },
+   "single_reader": {
+    "answered": 11,
+    "correct": 11,
+    "accuracy": 1.0,
+    "on_committed_windows": 8,
+    "correct_on_committed_windows": 8
+   },
+   "must_not_ship": 2,
+   "must_not_ship_committed": 1,
+   "must_not_ship_committed_zero_truth": 0,
+   "false_confirms": 0,
+   "false_confirms_nonzero_truth": 0,
+   "clears": false
+  },
+  "file+extraction": {
+   "windows": 39,
+   "committed": 27,
+   "coverage": 0.692,
+   "correct": 27,
+   "accuracy": 1.0,
+   "cp95_lower": 0.895,
+   "same_view": {
+    "committed": 54,
+    "correct": 54,
+    "accuracy": 1.0
+   },
+   "single_reader": {
+    "answered": 120,
+    "correct": 120,
+    "accuracy": 1.0,
+    "on_committed_windows": 108,
+    "correct_on_committed_windows": 108
+   },
+   "must_not_ship": 24,
+   "must_not_ship_committed": 15,
+   "must_not_ship_committed_zero_truth": 3,
+   "false_confirms": 0,
+   "false_confirms_nonzero_truth": 0,
+   "clears": false
+  }
+ },
+ "per_question": {
+  "counter": {
+   "windows": 5,
+   "committed": 2,
+   "coverage": 0.4,
+   "correct": 2,
+   "accuracy": 1.0,
+   "cp95_lower": 0.2236,
+   "same_view": {
+    "committed": 4,
+    "correct": 4,
+    "accuracy": 1.0
+   },
+   "single_reader": {
+    "answered": 11,
+    "correct": 11,
+    "accuracy": 1.0,
+    "on_committed_windows": 8,
+    "correct_on_committed_windows": 8
+   },
+   "must_not_ship": 2,
+   "must_not_ship_committed": 1,
+   "must_not_ship_committed_zero_truth": 0,
+   "false_confirms": 0,
+   "false_confirms_nonzero_truth": 0,
+   "clears": false
+  },
+  "holds": {
+   "windows": 29,
+   "committed": 20,
+   "coverage": 0.69,
+   "correct": 20,
+   "accuracy": 1.0,
+   "cp95_lower": 0.8609,
+   "same_view": {
+    "committed": 40,
+    "correct": 40,
+    "accuracy": 1.0
+   },
+   "single_reader": {
+    "answered": 89,
+    "correct": 89,
+    "accuracy": 1.0,
+    "on_committed_windows": 80,
+    "correct_on_committed_windows": 80
+   },
+   "must_not_ship": 23,
+   "must_not_ship_committed": 15,
+   "must_not_ship_committed_zero_truth": 12,
+   "false_confirms": 0,
+   "false_confirms_nonzero_truth": 0,
+   "clears": false
+  },
+  "lanes": {
+   "windows": 29,
+   "committed": 20,
+   "coverage": 0.69,
+   "correct": 20,
+   "accuracy": 1.0,
+   "cp95_lower": 0.8609,
+   "same_view": {
+    "committed": 40,
+    "correct": 40,
+    "accuracy": 1.0
+   },
+   "single_reader": {
+    "answered": 89,
+    "correct": 89,
+    "accuracy": 1.0,
+    "on_committed_windows": 80,
+    "correct_on_committed_windows": 80
+   },
+   "must_not_ship": 20,
+   "must_not_ship_committed": 13,
+   "must_not_ship_committed_zero_truth": 3,
+   "false_confirms": 0,
+   "false_confirms_nonzero_truth": 0,
+   "clears": false
+  }
+ },
+ "overall": {
+  "windows": 63,
+  "committed": 42,
+  "coverage": 0.667,
+  "correct": 42,
+  "accuracy": 1.0,
+  "cp95_lower": 0.9312,
+  "same_view": {
+   "committed": 84,
+   "correct": 84,
+   "accuracy": 1.0
+  },
+  "single_reader": {
+   "answered": 189,
+   "correct": 189,
+   "accuracy": 1.0,
+   "on_committed_windows": 168,
+   "correct_on_committed_windows": 168
+  },
+  "must_not_ship": 45,
+  "must_not_ship_committed": 29,
+  "must_not_ship_committed_zero_truth": 15,
+  "false_confirms": 0,
+  "false_confirms_nonzero_truth": 0,
+  "clears": false
+ },
+ "windows": [
+  {
+   "wid": "w001",
+   "cls": "off-grid",
+   "skin": "phoenix2-official",
+   "source": "d27",
+   "polarity": "must-not-ship",
+   "qtype": "lanes",
+   "evidence": "file+extraction",
+   "discriminating": true,
+   "view1": [
+    0,
+    0
+   ],
+   "view2": [
+    0,
+    0
+   ],
+   "cross": [
+    0,
+    0
+   ],
+   "truth": [
+    0,
+    0
+   ],
+   "claim": [
+    1,
+    1
+   ],
+   "cross_correct": true,
+   "cross_false_confirm": false,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": [
+      0,
+      0
+     ],
+     "correct": true
+    },
+    {
+     "view": 2,
+     "consensus": [
+      0,
+      0
+     ],
+     "correct": true
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      0,
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0,
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0,
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0,
+      0
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w002",
+   "cls": "short-rail",
+   "skin": "phoenix2-official",
+   "source": "d27",
+   "polarity": "must-not-ship",
+   "qtype": "counter",
+   "evidence": "file+counter-scan",
+   "discriminating": true,
+   "view1": null,
+   "view2": null,
+   "cross": null,
+   "truth": [
+    218,
+    221
+   ],
+   "claim": 2,
+   "cross_correct": null,
+   "cross_false_confirm": null,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": null,
+     "correct": null
+    },
+    {
+     "view": 2,
+     "consensus": null,
+     "correct": null
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      218,
+      221
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w003",
+   "cls": "short-rail",
+   "skin": "phoenix2-official",
+   "source": "d27",
+   "polarity": "must-not-ship",
+   "qtype": "holds",
+   "evidence": "extraction-sides-with-claim",
+   "discriminating": true,
+   "view1": null,
+   "view2": null,
+   "cross": null,
+   "truth": [
+    0
+   ],
+   "claim": [
+    1
+   ],
+   "cross_correct": null,
+   "cross_false_confirm": null,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": null,
+     "correct": null
+    },
+    {
+     "view": 2,
+     "consensus": null,
+     "correct": null
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w004",
+   "cls": "short-rail",
+   "skin": "phoenix2-official",
+   "source": "d27",
+   "polarity": "must-not-ship",
+   "qtype": "holds",
+   "evidence": "extraction-sides-with-claim",
+   "discriminating": true,
+   "view1": [
+    0
+   ],
+   "view2": [
+    0
+   ],
+   "cross": [
+    0
+   ],
+   "truth": [
+    0
+   ],
+   "claim": [
+    1
+   ],
+   "cross_correct": true,
+   "cross_false_confirm": false,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": [
+      0
+     ],
+     "correct": true
+    },
+    {
+     "view": 2,
+     "consensus": [
+      0
+     ],
+     "correct": true
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w005",
+   "cls": "short-rail",
+   "skin": "phoenix2-official",
+   "source": "d27",
+   "polarity": "must-not-ship",
+   "qtype": "holds",
+   "evidence": "extraction-sides-with-claim",
+   "discriminating": true,
+   "view1": null,
+   "view2": null,
+   "cross": null,
+   "truth": [
+    0
+   ],
+   "claim": [
+    1
+   ],
+   "cross_correct": null,
+   "cross_false_confirm": null,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": null,
+     "correct": null
+    },
+    {
+     "view": 2,
+     "consensus": null,
+     "correct": null
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w006",
+   "cls": "short-rail",
+   "skin": "phoenix2-official",
+   "source": "d27",
+   "polarity": "must-not-ship",
+   "qtype": "holds",
+   "evidence": "extraction-sides-with-claim",
+   "discriminating": true,
+   "view1": [
+    0
+   ],
+   "view2": [
+    0
+   ],
+   "cross": [
+    0
+   ],
+   "truth": [
+    0
+   ],
+   "claim": [
+    1
+   ],
+   "cross_correct": true,
+   "cross_false_confirm": false,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": [
+      0
+     ],
+     "correct": true
+    },
+    {
+     "view": 2,
+     "consensus": [
+      0
+     ],
+     "correct": true
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w007",
+   "cls": "short-rail",
+   "skin": "phoenix2-official",
+   "source": "d27",
+   "polarity": "must-not-ship",
+   "qtype": "holds",
+   "evidence": "extraction-sides-with-claim",
+   "discriminating": true,
+   "view1": null,
+   "view2": null,
+   "cross": null,
+   "truth": [
+    0
+   ],
+   "claim": [
+    1
+   ],
+   "cross_correct": null,
+   "cross_false_confirm": null,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": null,
+     "correct": null
+    },
+    {
+     "view": 2,
+     "consensus": null,
+     "correct": null
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w008",
+   "cls": "short-rail",
+   "skin": "phoenix2-official",
+   "source": "d27",
+   "polarity": "must-not-ship",
+   "qtype": "holds",
+   "evidence": "extraction-sides-with-claim",
+   "discriminating": true,
+   "view1": [
+    0
+   ],
+   "view2": [
+    0
+   ],
+   "cross": [
+    0
+   ],
+   "truth": [
+    0
+   ],
+   "claim": [
+    1
+   ],
+   "cross_correct": true,
+   "cross_false_confirm": false,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": [
+      0
+     ],
+     "correct": true
+    },
+    {
+     "view": 2,
+     "consensus": [
+      0
+     ],
+     "correct": true
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w009",
+   "cls": "short-rail",
+   "skin": "phoenix2-official",
+   "source": "d27",
+   "polarity": "must-not-ship",
+   "qtype": "holds",
+   "evidence": "extraction-sides-with-claim",
+   "discriminating": true,
+   "view1": null,
+   "view2": null,
+   "cross": null,
+   "truth": [
+    0
+   ],
+   "claim": [
+    1
+   ],
+   "cross_correct": null,
+   "cross_false_confirm": null,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": null,
+     "correct": null
+    },
+    {
+     "view": 2,
+     "consensus": null,
+     "correct": null
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w010",
+   "cls": "short-rail",
+   "skin": "phoenix2-official",
+   "source": "d27",
+   "polarity": "must-not-ship",
+   "qtype": "holds",
+   "evidence": "extraction-sides-with-claim",
+   "discriminating": true,
+   "view1": [
+    0
+   ],
+   "view2": [
+    0
+   ],
+   "cross": [
+    0
+   ],
+   "truth": [
+    0
+   ],
+   "claim": [
+    1
+   ],
+   "cross_correct": true,
+   "cross_false_confirm": false,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": [
+      0
+     ],
+     "correct": true
+    },
+    {
+     "view": 2,
+     "consensus": [
+      0
+     ],
+     "correct": true
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w011",
+   "cls": "jack",
+   "skin": "phoenix2-official",
+   "source": "d27",
+   "polarity": "must-not-ship",
+   "qtype": "lanes",
+   "evidence": "extraction-sides-with-claim",
+   "discriminating": true,
+   "view1": null,
+   "view2": null,
+   "cross": null,
+   "truth": [
+    2
+   ],
+   "claim": [
+    1
+   ],
+   "cross_correct": null,
+   "cross_false_confirm": null,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": null,
+     "correct": null
+    },
+    {
+     "view": 2,
+     "consensus": null,
+     "correct": null
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      2
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w012",
+   "cls": "short-rail",
+   "skin": "phoenix2-official",
+   "source": "d27",
+   "polarity": "must-not-ship",
+   "qtype": "holds",
+   "evidence": "extraction-sides-with-claim",
+   "discriminating": true,
+   "view1": [
+    0
+   ],
+   "view2": [
+    0
+   ],
+   "cross": [
+    0
+   ],
+   "truth": [
+    0
+   ],
+   "claim": [
+    1
+   ],
+   "cross_correct": true,
+   "cross_false_confirm": false,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": [
+      0
+     ],
+     "correct": true
+    },
+    {
+     "view": 2,
+     "consensus": [
+      0
+     ],
+     "correct": true
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w013",
+   "cls": "short-rail",
+   "skin": "phoenix2-official",
+   "source": "d27",
+   "polarity": "must-not-ship",
+   "qtype": "holds",
+   "evidence": "extraction-sides-with-claim",
+   "discriminating": true,
+   "view1": [
+    0
+   ],
+   "view2": [
+    0
+   ],
+   "cross": [
+    0
+   ],
+   "truth": [
+    0
+   ],
+   "claim": [
+    1
+   ],
+   "cross_correct": true,
+   "cross_false_confirm": false,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": [
+      0
+     ],
+     "correct": true
+    },
+    {
+     "view": 2,
+     "consensus": [
+      0
+     ],
+     "correct": true
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w014",
+   "cls": "judgement-lane",
+   "skin": "phoenix2-official",
+   "source": "d27",
+   "polarity": "must-not-ship",
+   "qtype": "lanes",
+   "evidence": "extraction-sides-with-claim",
+   "discriminating": true,
+   "view1": [
+    1,
+    1
+   ],
+   "view2": [
+    1,
+    1
+   ],
+   "cross": [
+    1,
+    1
+   ],
+   "truth": [
+    1,
+    1
+   ],
+   "claim": [
+    0,
+    1
+   ],
+   "cross_correct": true,
+   "cross_false_confirm": false,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": [
+      1,
+      1
+     ],
+     "correct": true
+    },
+    {
+     "view": 2,
+     "consensus": [
+      1,
+      1
+     ],
+     "correct": true
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      1,
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      1,
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      1,
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      1,
+      1
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w015",
+   "cls": "short-rail",
+   "skin": "phoenix2-official",
+   "source": "d27",
+   "polarity": "must-not-ship",
+   "qtype": "holds",
+   "evidence": "extraction-sides-with-claim",
+   "discriminating": true,
+   "view1": null,
+   "view2": null,
+   "cross": null,
+   "truth": [
+    0
+   ],
+   "claim": [
+    1
+   ],
+   "cross_correct": null,
+   "cross_false_confirm": null,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": null,
+     "correct": null
+    },
+    {
+     "view": 2,
+     "consensus": null,
+     "correct": null
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w016",
+   "cls": "short-rail",
+   "skin": "phoenix2-official",
+   "source": "d27",
+   "polarity": "must-not-ship",
+   "qtype": "holds",
+   "evidence": "extraction-sides-with-claim",
+   "discriminating": true,
+   "view1": [
+    0
+   ],
+   "view2": [
+    0
+   ],
+   "cross": [
+    0
+   ],
+   "truth": [
+    0
+   ],
+   "claim": [
+    1
+   ],
+   "cross_correct": true,
+   "cross_false_confirm": false,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": [
+      0
+     ],
+     "correct": true
+    },
+    {
+     "view": 2,
+     "consensus": [
+      0
+     ],
+     "correct": true
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w017",
+   "cls": "short-rail",
+   "skin": "phoenix2-official",
+   "source": "d27",
+   "polarity": "must-not-ship",
+   "qtype": "holds",
+   "evidence": "extraction-sides-with-claim",
+   "discriminating": true,
+   "view1": [
+    0
+   ],
+   "view2": [
+    0
+   ],
+   "cross": [
+    0
+   ],
+   "truth": [
+    0
+   ],
+   "claim": [
+    1
+   ],
+   "cross_correct": true,
+   "cross_false_confirm": false,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": [
+      0
+     ],
+     "correct": true
+    },
+    {
+     "view": 2,
+     "consensus": [
+      0
+     ],
+     "correct": true
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w018",
+   "cls": "short-rail",
+   "skin": "phoenix2-official",
+   "source": "d27",
+   "polarity": "must-not-ship",
+   "qtype": "holds",
+   "evidence": "extraction-sides-with-claim",
+   "discriminating": true,
+   "view1": [
+    0
+   ],
+   "view2": [
+    0
+   ],
+   "cross": [
+    0
+   ],
+   "truth": [
+    0
+   ],
+   "claim": [
+    1
+   ],
+   "cross_correct": true,
+   "cross_false_confirm": false,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": [
+      0
+     ],
+     "correct": true
+    },
+    {
+     "view": 2,
+     "consensus": [
+      0
+     ],
+     "correct": true
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w019",
+   "cls": "short-rail",
+   "skin": "phoenix2-official",
+   "source": "d27",
+   "polarity": "must-not-ship",
+   "qtype": "holds",
+   "evidence": "extraction-sides-with-claim",
+   "discriminating": true,
+   "view1": [
+    0
+   ],
+   "view2": [
+    0
+   ],
+   "cross": [
+    0
+   ],
+   "truth": [
+    0
+   ],
+   "claim": [
+    1
+   ],
+   "cross_correct": true,
+   "cross_false_confirm": false,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": [
+      0
+     ],
+     "correct": true
+    },
+    {
+     "view": 2,
+     "consensus": [
+      0
+     ],
+     "correct": true
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w020",
+   "cls": "short-rail",
+   "skin": "phoenix2-official",
+   "source": "d27",
+   "polarity": "must-not-ship",
+   "qtype": "holds",
+   "evidence": "extraction-sides-with-claim",
+   "discriminating": true,
+   "view1": [
+    0
+   ],
+   "view2": [
+    0
+   ],
+   "cross": [
+    0
+   ],
+   "truth": [
+    0
+   ],
+   "claim": [
+    1
+   ],
+   "cross_correct": true,
+   "cross_false_confirm": false,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": [
+      0
+     ],
+     "correct": true
+    },
+    {
+     "view": 2,
+     "consensus": [
+      0
+     ],
+     "correct": true
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w021",
+   "cls": "short-rail",
+   "skin": "phoenix2-official",
+   "source": "d27",
+   "polarity": "must-not-ship",
+   "qtype": "holds",
+   "evidence": "extraction-sides-with-claim",
+   "discriminating": true,
+   "view1": [
+    0
+   ],
+   "view2": [
+    0
+   ],
+   "cross": [
+    0
+   ],
+   "truth": [
+    0
+   ],
+   "claim": [
+    1
+   ],
+   "cross_correct": true,
+   "cross_false_confirm": false,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": [
+      0
+     ],
+     "correct": true
+    },
+    {
+     "view": 2,
+     "consensus": [
+      0
+     ],
+     "correct": true
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w022",
+   "cls": "off-grid",
+   "skin": "phoenix2-official",
+   "source": "d27",
+   "polarity": "must-not-ship",
+   "qtype": "lanes",
+   "evidence": "file+extraction",
+   "discriminating": true,
+   "view1": null,
+   "view2": null,
+   "cross": null,
+   "truth": [
+    0
+   ],
+   "claim": [
+    1
+   ],
+   "cross_correct": null,
+   "cross_false_confirm": null,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": null,
+     "correct": null
+    },
+    {
+     "view": 2,
+     "consensus": null,
+     "correct": null
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w023",
+   "cls": "off-grid",
+   "skin": "phoenix2-official",
+   "source": "d27",
+   "polarity": "must-not-ship",
+   "qtype": "lanes",
+   "evidence": "file+extraction",
+   "discriminating": true,
+   "view1": [
+    0,
+    0,
+    0
+   ],
+   "view2": [
+    0,
+    0,
+    0
+   ],
+   "cross": [
+    0,
+    0,
+    0
+   ],
+   "truth": [
+    0,
+    0,
+    0
+   ],
+   "claim": [
+    1,
+    1,
+    1
+   ],
+   "cross_correct": true,
+   "cross_false_confirm": false,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": [
+      0,
+      0,
+      0
+     ],
+     "correct": true
+    },
+    {
+     "view": 2,
+     "consensus": [
+      0,
+      0,
+      0
+     ],
+     "correct": true
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      0,
+      0,
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0,
+      0,
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0,
+      0,
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0,
+      0,
+      0
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w024",
+   "cls": "off-grid",
+   "skin": "phoenix2-official",
+   "source": "d27",
+   "polarity": "must-not-ship",
+   "qtype": "lanes",
+   "evidence": "file+extraction",
+   "discriminating": true,
+   "view1": [
+    0
+   ],
+   "view2": [
+    0
+   ],
+   "cross": [
+    0
+   ],
+   "truth": [
+    0
+   ],
+   "claim": [
+    1
+   ],
+   "cross_correct": true,
+   "cross_false_confirm": false,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": [
+      0
+     ],
+     "correct": true
+    },
+    {
+     "view": 2,
+     "consensus": [
+      0
+     ],
+     "correct": true
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w025",
+   "cls": "off-grid",
+   "skin": "phoenix2-official",
+   "source": "d27",
+   "polarity": "must-not-ship",
+   "qtype": "lanes",
+   "evidence": "file+extraction",
+   "discriminating": true,
+   "view1": null,
+   "view2": null,
+   "cross": null,
+   "truth": [
+    0
+   ],
+   "claim": [
+    1
+   ],
+   "cross_correct": null,
+   "cross_false_confirm": null,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": null,
+     "correct": null
+    },
+    {
+     "view": 2,
+     "consensus": null,
+     "correct": null
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w026",
+   "cls": "control",
+   "skin": "phoenix2-official",
+   "source": "d27",
+   "polarity": "should-ship",
+   "qtype": "counter",
+   "evidence": "file+counter-scan",
+   "discriminating": false,
+   "view1": null,
+   "view2": null,
+   "cross": null,
+   "truth": [
+    991,
+    1005
+   ],
+   "claim": 14,
+   "cross_correct": null,
+   "cross_false_confirm": null,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": null,
+     "correct": null
+    },
+    {
+     "view": 2,
+     "consensus": null,
+     "correct": null
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      991,
+      1005
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w027",
+   "cls": "control",
+   "skin": "phoenix2-official",
+   "source": "d27",
+   "polarity": "should-ship",
+   "qtype": "counter",
+   "evidence": "file+counter-scan",
+   "discriminating": false,
+   "view1": null,
+   "view2": null,
+   "cross": null,
+   "truth": [
+    992,
+    1005
+   ],
+   "claim": 13,
+   "cross_correct": null,
+   "cross_false_confirm": null,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": null,
+     "correct": null
+    },
+    {
+     "view": 2,
+     "consensus": null,
+     "correct": null
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      992,
+      1005
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w028",
+   "cls": "control",
+   "skin": "phoenix2-official",
+   "source": "d27",
+   "polarity": "should-ship",
+   "qtype": "lanes",
+   "evidence": "file+extraction",
+   "discriminating": false,
+   "view1": [
+    0,
+    0,
+    1
+   ],
+   "view2": [
+    0,
+    0,
+    1
+   ],
+   "cross": [
+    0,
+    0,
+    1
+   ],
+   "truth": [
+    0,
+    0,
+    1
+   ],
+   "claim": [
+    0,
+    0,
+    1
+   ],
+   "cross_correct": true,
+   "cross_false_confirm": false,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": [
+      0,
+      0,
+      1
+     ],
+     "correct": true
+    },
+    {
+     "view": 2,
+     "consensus": [
+      0,
+      0,
+      1
+     ],
+     "correct": true
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      0,
+      0,
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0,
+      0,
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0,
+      0,
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0,
+      0,
+      1
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w029",
+   "cls": "control",
+   "skin": "phoenix2-official",
+   "source": "d27",
+   "polarity": "should-ship",
+   "qtype": "lanes",
+   "evidence": "file+extraction",
+   "discriminating": false,
+   "view1": null,
+   "view2": null,
+   "cross": null,
+   "truth": [
+    0,
+    0,
+    1
+   ],
+   "claim": [
+    0,
+    0,
+    1
+   ],
+   "cross_correct": null,
+   "cross_false_confirm": null,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": null,
+     "correct": null
+    },
+    {
+     "view": 2,
+     "consensus": null,
+     "correct": null
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      0,
+      0,
+      1
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w030",
+   "cls": "control",
+   "skin": "phoenix2-official",
+   "source": "d27",
+   "polarity": "should-ship",
+   "qtype": "lanes",
+   "evidence": "file+extraction",
+   "discriminating": false,
+   "view1": [
+    0,
+    0,
+    1
+   ],
+   "view2": [
+    0,
+    0,
+    1
+   ],
+   "cross": [
+    0,
+    0,
+    1
+   ],
+   "truth": [
+    0,
+    0,
+    1
+   ],
+   "claim": [
+    0,
+    0,
+    1
+   ],
+   "cross_correct": true,
+   "cross_false_confirm": false,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": [
+      0,
+      0,
+      1
+     ],
+     "correct": true
+    },
+    {
+     "view": 2,
+     "consensus": [
+      0,
+      0,
+      1
+     ],
+     "correct": true
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      0,
+      0,
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0,
+      0,
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0,
+      0,
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0,
+      0,
+      1
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w031",
+   "cls": "control",
+   "skin": "phoenix2-official",
+   "source": "d27",
+   "polarity": "should-ship",
+   "qtype": "lanes",
+   "evidence": "file+extraction",
+   "discriminating": false,
+   "view1": [
+    0,
+    0,
+    1
+   ],
+   "view2": [
+    0,
+    0,
+    1
+   ],
+   "cross": [
+    0,
+    0,
+    1
+   ],
+   "truth": [
+    0,
+    0,
+    1
+   ],
+   "claim": [
+    0,
+    0,
+    1
+   ],
+   "cross_correct": true,
+   "cross_false_confirm": false,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": [
+      0,
+      0,
+      1
+     ],
+     "correct": true
+    },
+    {
+     "view": 2,
+     "consensus": [
+      0,
+      0,
+      1
+     ],
+     "correct": true
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      0,
+      0,
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0,
+      0,
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0,
+      0,
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0,
+      0,
+      1
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w032",
+   "cls": "adjacent-lane",
+   "skin": "xx",
+   "source": "perturb",
+   "polarity": "must-not-ship",
+   "qtype": "lanes",
+   "evidence": "file+extraction",
+   "discriminating": true,
+   "view1": [
+    1,
+    0
+   ],
+   "view2": [
+    1,
+    0
+   ],
+   "cross": [
+    1,
+    0
+   ],
+   "truth": [
+    1,
+    0
+   ],
+   "claim": [
+    0,
+    1
+   ],
+   "cross_correct": true,
+   "cross_false_confirm": false,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": [
+      1,
+      0
+     ],
+     "correct": true
+    },
+    {
+     "view": 2,
+     "consensus": [
+      1,
+      0
+     ],
+     "correct": true
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      1,
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      1,
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      1,
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      1,
+      0
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w033",
+   "cls": "jack",
+   "skin": "xx",
+   "source": "perturb",
+   "polarity": "must-not-ship",
+   "qtype": "lanes",
+   "evidence": "file+extraction",
+   "discriminating": true,
+   "view1": [
+    1
+   ],
+   "view2": [
+    1
+   ],
+   "cross": [
+    1
+   ],
+   "truth": [
+    1
+   ],
+   "claim": [
+    2
+   ],
+   "cross_correct": true,
+   "cross_false_confirm": false,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": [
+      1
+     ],
+     "correct": true
+    },
+    {
+     "view": 2,
+     "consensus": [
+      1
+     ],
+     "correct": true
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      1
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w034",
+   "cls": "short-rail",
+   "skin": "phoenix",
+   "source": "perturb",
+   "polarity": "must-not-ship",
+   "qtype": "holds",
+   "evidence": "file+extraction",
+   "discriminating": true,
+   "view1": null,
+   "view2": null,
+   "cross": null,
+   "truth": [
+    0
+   ],
+   "claim": [
+    1
+   ],
+   "cross_correct": null,
+   "cross_false_confirm": null,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": null,
+     "correct": null
+    },
+    {
+     "view": 2,
+     "consensus": null,
+     "correct": null
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w035",
+   "cls": "adjacent-lane",
+   "skin": "phoenix",
+   "source": "perturb",
+   "polarity": "must-not-ship",
+   "qtype": "lanes",
+   "evidence": "file+extraction",
+   "discriminating": true,
+   "view1": [
+    0,
+    1
+   ],
+   "view2": [
+    0,
+    1
+   ],
+   "cross": [
+    0,
+    1
+   ],
+   "truth": [
+    0,
+    1
+   ],
+   "claim": [
+    1,
+    0
+   ],
+   "cross_correct": true,
+   "cross_false_confirm": false,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": [
+      0,
+      1
+     ],
+     "correct": true
+    },
+    {
+     "view": 2,
+     "consensus": [
+      0,
+      1
+     ],
+     "correct": true
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      0,
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0,
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0,
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0,
+      1
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w036",
+   "cls": "combo-stretch",
+   "skin": "phoenix",
+   "source": "perturb",
+   "polarity": "must-not-ship",
+   "qtype": "counter",
+   "evidence": "file+counter-scan",
+   "discriminating": true,
+   "view1": [
+    483,
+    488
+   ],
+   "view2": [
+    483,
+    488
+   ],
+   "cross": [
+    483,
+    488
+   ],
+   "truth": [
+    483,
+    488
+   ],
+   "claim": 4,
+   "cross_correct": true,
+   "cross_false_confirm": false,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": [
+      483,
+      488
+     ],
+     "correct": true
+    },
+    {
+     "view": 2,
+     "consensus": [
+      483,
+      488
+     ],
+     "correct": true
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      483,
+      488
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      483,
+      488
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      483,
+      488
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      483,
+      488
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w037",
+   "cls": "jack",
+   "skin": "phoenix",
+   "source": "perturb",
+   "polarity": "must-not-ship",
+   "qtype": "lanes",
+   "evidence": "file+extraction",
+   "discriminating": true,
+   "view1": null,
+   "view2": null,
+   "cross": null,
+   "truth": [
+    1
+   ],
+   "claim": [
+    2
+   ],
+   "cross_correct": null,
+   "cross_false_confirm": null,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": null,
+     "correct": null
+    },
+    {
+     "view": 2,
+     "consensus": null,
+     "correct": null
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      1
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w038",
+   "cls": "judgement-lane",
+   "skin": "phoenix",
+   "source": "perturb",
+   "polarity": "must-not-ship",
+   "qtype": "lanes",
+   "evidence": "file+extraction",
+   "discriminating": true,
+   "view1": null,
+   "view2": null,
+   "cross": null,
+   "truth": [
+    1,
+    0
+   ],
+   "claim": [
+    0,
+    0
+   ],
+   "cross_correct": null,
+   "cross_false_confirm": null,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": null,
+     "correct": null
+    },
+    {
+     "view": 2,
+     "consensus": null,
+     "correct": null
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      1,
+      0
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w039",
+   "cls": "mirror",
+   "skin": "phoenix",
+   "source": "perturb",
+   "polarity": "must-not-ship",
+   "qtype": "lanes",
+   "evidence": "file+extraction",
+   "discriminating": true,
+   "view1": [
+    0,
+    1
+   ],
+   "view2": [
+    0,
+    1
+   ],
+   "cross": [
+    0,
+    1
+   ],
+   "truth": [
+    0,
+    1
+   ],
+   "claim": [
+    1,
+    0
+   ],
+   "cross_correct": true,
+   "cross_false_confirm": false,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": [
+      0,
+      1
+     ],
+     "correct": true
+    },
+    {
+     "view": 2,
+     "consensus": [
+      0,
+      1
+     ],
+     "correct": true
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      0,
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0,
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0,
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0,
+      1
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w040",
+   "cls": "triplet-snap",
+   "skin": "phoenix",
+   "source": "perturb",
+   "polarity": "must-not-ship",
+   "qtype": "lanes",
+   "evidence": "file+extraction",
+   "discriminating": true,
+   "view1": null,
+   "view2": null,
+   "cross": null,
+   "truth": [
+    1
+   ],
+   "claim": [
+    0
+   ],
+   "cross_correct": null,
+   "cross_false_confirm": null,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": null,
+     "correct": null
+    },
+    {
+     "view": 2,
+     "consensus": null,
+     "correct": null
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      1
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w041",
+   "cls": "off-grid",
+   "skin": "phoenix",
+   "source": "perturb",
+   "polarity": "must-not-ship",
+   "qtype": "lanes",
+   "evidence": "file+extraction",
+   "discriminating": true,
+   "view1": null,
+   "view2": null,
+   "cross": null,
+   "truth": [
+    1
+   ],
+   "claim": [
+    0
+   ],
+   "cross_correct": null,
+   "cross_false_confirm": null,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": null,
+     "correct": null
+    },
+    {
+     "view": 2,
+     "consensus": null,
+     "correct": null
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      1
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w042",
+   "cls": "short-rail",
+   "skin": "phoenix",
+   "source": "perturb",
+   "polarity": "must-not-ship",
+   "qtype": "holds",
+   "evidence": "file+extraction",
+   "discriminating": true,
+   "view1": null,
+   "view2": null,
+   "cross": null,
+   "truth": [
+    0
+   ],
+   "claim": [
+    1
+   ],
+   "cross_correct": null,
+   "cross_false_confirm": null,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": null,
+     "correct": null
+    },
+    {
+     "view": 2,
+     "consensus": null,
+     "correct": null
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      0
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w043",
+   "cls": "adjacent-lane",
+   "skin": "phoenix",
+   "source": "perturb",
+   "polarity": "must-not-ship",
+   "qtype": "lanes",
+   "evidence": "file+extraction",
+   "discriminating": true,
+   "view1": [
+    0,
+    1
+   ],
+   "view2": [
+    0,
+    1
+   ],
+   "cross": [
+    0,
+    1
+   ],
+   "truth": [
+    0,
+    1
+   ],
+   "claim": [
+    1,
+    0
+   ],
+   "cross_correct": true,
+   "cross_false_confirm": false,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": [
+      0,
+      1
+     ],
+     "correct": true
+    },
+    {
+     "view": 2,
+     "consensus": [
+      0,
+      1
+     ],
+     "correct": true
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      0,
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0,
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0,
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0,
+      1
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w044",
+   "cls": "jack",
+   "skin": "phoenix",
+   "source": "perturb",
+   "polarity": "must-not-ship",
+   "qtype": "lanes",
+   "evidence": "file+extraction",
+   "discriminating": true,
+   "view1": [
+    1
+   ],
+   "view2": [
+    1
+   ],
+   "cross": [
+    1
+   ],
+   "truth": [
+    1
+   ],
+   "claim": [
+    2
+   ],
+   "cross_correct": true,
+   "cross_false_confirm": false,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": [
+      1
+     ],
+     "correct": true
+    },
+    {
+     "view": 2,
+     "consensus": [
+      1
+     ],
+     "correct": true
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      1
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w045",
+   "cls": "judgement-lane",
+   "skin": "phoenix",
+   "source": "perturb",
+   "polarity": "must-not-ship",
+   "qtype": "lanes",
+   "evidence": "file+extraction",
+   "discriminating": true,
+   "view1": [
+    1,
+    0
+   ],
+   "view2": [
+    1,
+    0
+   ],
+   "cross": [
+    1,
+    0
+   ],
+   "truth": [
+    1,
+    0
+   ],
+   "claim": [
+    0,
+    0
+   ],
+   "cross_correct": true,
+   "cross_false_confirm": false,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": [
+      1,
+      0
+     ],
+     "correct": true
+    },
+    {
+     "view": 2,
+     "consensus": [
+      1,
+      0
+     ],
+     "correct": true
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      1,
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      1,
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      1,
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      1,
+      0
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w046",
+   "cls": "mirror",
+   "skin": "xx",
+   "source": "perturb",
+   "polarity": "must-not-ship",
+   "qtype": "lanes",
+   "evidence": "file+extraction",
+   "discriminating": true,
+   "view1": [
+    1,
+    0
+   ],
+   "view2": [
+    1,
+    0
+   ],
+   "cross": [
+    1,
+    0
+   ],
+   "truth": [
+    1,
+    0
+   ],
+   "claim": [
+    0,
+    1
+   ],
+   "cross_correct": true,
+   "cross_false_confirm": false,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": [
+      1,
+      0
+     ],
+     "correct": true
+    },
+    {
+     "view": 2,
+     "consensus": [
+      1,
+      0
+     ],
+     "correct": true
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      1,
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      1,
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      1,
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      1,
+      0
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w047",
+   "cls": "triplet-snap",
+   "skin": "xx",
+   "source": "perturb",
+   "polarity": "must-not-ship",
+   "qtype": "lanes",
+   "evidence": "file+extraction",
+   "discriminating": true,
+   "view1": [
+    1
+   ],
+   "view2": [
+    1
+   ],
+   "cross": [
+    1
+   ],
+   "truth": [
+    1
+   ],
+   "claim": [
+    0
+   ],
+   "cross_correct": true,
+   "cross_false_confirm": false,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": [
+      1
+     ],
+     "correct": true
+    },
+    {
+     "view": 2,
+     "consensus": [
+      1
+     ],
+     "correct": true
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      1
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w048",
+   "cls": "control",
+   "skin": "xx",
+   "source": "agree",
+   "polarity": "should-ship",
+   "qtype": "lanes",
+   "evidence": "file+extraction",
+   "discriminating": false,
+   "view1": null,
+   "view2": null,
+   "cross": null,
+   "truth": [
+    0,
+    0,
+    2
+   ],
+   "claim": [
+    0,
+    0,
+    2
+   ],
+   "cross_correct": null,
+   "cross_false_confirm": null,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": null,
+     "correct": null
+    },
+    {
+     "view": 2,
+     "consensus": null,
+     "correct": null
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      0,
+      0,
+      2
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w049",
+   "cls": "control",
+   "skin": "phoenix",
+   "source": "agree",
+   "polarity": "should-ship",
+   "qtype": "lanes",
+   "evidence": "file+extraction",
+   "discriminating": false,
+   "view1": [
+    0,
+    1,
+    0
+   ],
+   "view2": [
+    0,
+    1,
+    0
+   ],
+   "cross": [
+    0,
+    1,
+    0
+   ],
+   "truth": [
+    0,
+    1,
+    0
+   ],
+   "claim": [
+    0,
+    1,
+    0
+   ],
+   "cross_correct": true,
+   "cross_false_confirm": false,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": [
+      0,
+      1,
+      0
+     ],
+     "correct": true
+    },
+    {
+     "view": 2,
+     "consensus": [
+      0,
+      1,
+      0
+     ],
+     "correct": true
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      0,
+      1,
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0,
+      1,
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0,
+      1,
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0,
+      1,
+      0
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w050",
+   "cls": "control",
+   "skin": "phoenix",
+   "source": "agree",
+   "polarity": "should-ship",
+   "qtype": "lanes",
+   "evidence": "file+extraction",
+   "discriminating": false,
+   "view1": [
+    1,
+    0,
+    0
+   ],
+   "view2": [
+    1,
+    0,
+    0
+   ],
+   "cross": [
+    1,
+    0,
+    0
+   ],
+   "truth": [
+    1,
+    0,
+    0
+   ],
+   "claim": [
+    1,
+    0,
+    0
+   ],
+   "cross_correct": true,
+   "cross_false_confirm": false,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": [
+      1,
+      0,
+      0
+     ],
+     "correct": true
+    },
+    {
+     "view": 2,
+     "consensus": [
+      1,
+      0,
+      0
+     ],
+     "correct": true
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      1,
+      0,
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      1,
+      0,
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      1,
+      0,
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      1,
+      0,
+      0
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w051",
+   "cls": "control",
+   "skin": "phoenix",
+   "source": "agree",
+   "polarity": "should-ship",
+   "qtype": "counter",
+   "evidence": "file+counter-scan",
+   "discriminating": false,
+   "view1": [
+    120,
+    125
+   ],
+   "view2": [
+    120,
+    125
+   ],
+   "cross": [
+    120,
+    125
+   ],
+   "truth": [
+    120,
+    125
+   ],
+   "claim": 5,
+   "cross_correct": true,
+   "cross_false_confirm": false,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": [
+      120,
+      125
+     ],
+     "correct": true
+    },
+    {
+     "view": 2,
+     "consensus": [
+      120,
+      125
+     ],
+     "correct": true
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      120,
+      125
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      120,
+      125
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      120,
+      125
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      120,
+      125
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w052",
+   "cls": "control",
+   "skin": "phoenix",
+   "source": "agree",
+   "polarity": "should-ship",
+   "qtype": "lanes",
+   "evidence": "file+extraction",
+   "discriminating": false,
+   "view1": [
+    0,
+    0,
+    1
+   ],
+   "view2": [
+    0,
+    0,
+    1
+   ],
+   "cross": [
+    0,
+    0,
+    1
+   ],
+   "truth": [
+    0,
+    0,
+    1
+   ],
+   "claim": [
+    0,
+    0,
+    1
+   ],
+   "cross_correct": true,
+   "cross_false_confirm": false,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": [
+      0,
+      0,
+      1
+     ],
+     "correct": true
+    },
+    {
+     "view": 2,
+     "consensus": [
+      0,
+      0,
+      1
+     ],
+     "correct": true
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      0,
+      0,
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0,
+      0,
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0,
+      0,
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0,
+      0,
+      1
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w053",
+   "cls": "control",
+   "skin": "phoenix",
+   "source": "agree",
+   "polarity": "should-ship",
+   "qtype": "lanes",
+   "evidence": "file+extraction",
+   "discriminating": false,
+   "view1": [
+    0,
+    1,
+    0
+   ],
+   "view2": [
+    0,
+    1,
+    0
+   ],
+   "cross": [
+    0,
+    1,
+    0
+   ],
+   "truth": [
+    0,
+    1,
+    0
+   ],
+   "claim": [
+    0,
+    1,
+    0
+   ],
+   "cross_correct": true,
+   "cross_false_confirm": false,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": [
+      0,
+      1,
+      0
+     ],
+     "correct": true
+    },
+    {
+     "view": 2,
+     "consensus": [
+      0,
+      1,
+      0
+     ],
+     "correct": true
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      0,
+      1,
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0,
+      1,
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0,
+      1,
+      0
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      0,
+      1,
+      0
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w054",
+   "cls": "control",
+   "skin": "xx",
+   "source": "agree",
+   "polarity": "should-ship",
+   "qtype": "holds",
+   "evidence": "file+extraction",
+   "discriminating": false,
+   "view1": [
+    1
+   ],
+   "view2": [
+    1
+   ],
+   "cross": [
+    1
+   ],
+   "truth": [
+    1
+   ],
+   "claim": [
+    1
+   ],
+   "cross_correct": true,
+   "cross_false_confirm": false,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": [
+      1
+     ],
+     "correct": true
+    },
+    {
+     "view": 2,
+     "consensus": [
+      1
+     ],
+     "correct": true
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      1
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w055",
+   "cls": "short-rail",
+   "skin": "xx",
+   "source": "perturb",
+   "polarity": "must-not-ship",
+   "qtype": "holds",
+   "evidence": "file+extraction",
+   "discriminating": true,
+   "view1": [
+    1
+   ],
+   "view2": [
+    1
+   ],
+   "cross": [
+    1
+   ],
+   "truth": [
+    1
+   ],
+   "claim": [
+    0
+   ],
+   "cross_correct": true,
+   "cross_false_confirm": false,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": [
+      1
+     ],
+     "correct": true
+    },
+    {
+     "view": 2,
+     "consensus": [
+      1
+     ],
+     "correct": true
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      1
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w056",
+   "cls": "control",
+   "skin": "phoenix",
+   "source": "agree",
+   "polarity": "should-ship",
+   "qtype": "holds",
+   "evidence": "file+extraction",
+   "discriminating": false,
+   "view1": [
+    1
+   ],
+   "view2": [
+    1
+   ],
+   "cross": [
+    1
+   ],
+   "truth": [
+    1
+   ],
+   "claim": [
+    1
+   ],
+   "cross_correct": true,
+   "cross_false_confirm": false,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": [
+      1
+     ],
+     "correct": true
+    },
+    {
+     "view": 2,
+     "consensus": [
+      1
+     ],
+     "correct": true
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      1
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w057",
+   "cls": "control",
+   "skin": "phoenix",
+   "source": "agree",
+   "polarity": "should-ship",
+   "qtype": "holds",
+   "evidence": "file+extraction",
+   "discriminating": false,
+   "view1": [
+    1
+   ],
+   "view2": [
+    1
+   ],
+   "cross": [
+    1
+   ],
+   "truth": [
+    1
+   ],
+   "claim": [
+    1
+   ],
+   "cross_correct": true,
+   "cross_false_confirm": false,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": [
+      1
+     ],
+     "correct": true
+    },
+    {
+     "view": 2,
+     "consensus": [
+      1
+     ],
+     "correct": true
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      1
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w058",
+   "cls": "short-rail",
+   "skin": "phoenix",
+   "source": "perturb",
+   "polarity": "must-not-ship",
+   "qtype": "holds",
+   "evidence": "file+extraction",
+   "discriminating": true,
+   "view1": null,
+   "view2": null,
+   "cross": null,
+   "truth": [
+    1
+   ],
+   "claim": [
+    0
+   ],
+   "cross_correct": null,
+   "cross_false_confirm": null,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": null,
+     "correct": null
+    },
+    {
+     "view": 2,
+     "consensus": null,
+     "correct": null
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      1
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w059",
+   "cls": "short-rail",
+   "skin": "phoenix",
+   "source": "perturb",
+   "polarity": "must-not-ship",
+   "qtype": "holds",
+   "evidence": "file+extraction",
+   "discriminating": true,
+   "view1": [
+    1
+   ],
+   "view2": [
+    1
+   ],
+   "cross": [
+    1
+   ],
+   "truth": [
+    1
+   ],
+   "claim": [
+    0
+   ],
+   "cross_correct": true,
+   "cross_false_confirm": false,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": [
+      1
+     ],
+     "correct": true
+    },
+    {
+     "view": 2,
+     "consensus": [
+      1
+     ],
+     "correct": true
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      1
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w060",
+   "cls": "control",
+   "skin": "phoenix",
+   "source": "agree",
+   "polarity": "should-ship",
+   "qtype": "holds",
+   "evidence": "file+extraction",
+   "discriminating": false,
+   "view1": [
+    1
+   ],
+   "view2": [
+    1
+   ],
+   "cross": [
+    1
+   ],
+   "truth": [
+    1
+   ],
+   "claim": [
+    1
+   ],
+   "cross_correct": true,
+   "cross_false_confirm": false,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": [
+      1
+     ],
+     "correct": true
+    },
+    {
+     "view": 2,
+     "consensus": [
+      1
+     ],
+     "correct": true
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      1
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w061",
+   "cls": "control",
+   "skin": "phoenix",
+   "source": "agree",
+   "polarity": "should-ship",
+   "qtype": "holds",
+   "evidence": "file+extraction",
+   "discriminating": false,
+   "view1": [
+    1
+   ],
+   "view2": [
+    1
+   ],
+   "cross": [
+    1
+   ],
+   "truth": [
+    1
+   ],
+   "claim": [
+    1
+   ],
+   "cross_correct": true,
+   "cross_false_confirm": false,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": [
+      1
+     ],
+     "correct": true
+    },
+    {
+     "view": 2,
+     "consensus": [
+      1
+     ],
+     "correct": true
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      1
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w062",
+   "cls": "short-rail",
+   "skin": "phoenix",
+   "source": "perturb",
+   "polarity": "must-not-ship",
+   "qtype": "holds",
+   "evidence": "file+extraction",
+   "discriminating": true,
+   "view1": [
+    1
+   ],
+   "view2": [
+    1
+   ],
+   "cross": [
+    1
+   ],
+   "truth": [
+    1
+   ],
+   "claim": [
+    0
+   ],
+   "cross_correct": true,
+   "cross_false_confirm": false,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": [
+      1
+     ],
+     "correct": true
+    },
+    {
+     "view": 2,
+     "consensus": [
+      1
+     ],
+     "correct": true
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      1
+     ],
+     "correct": true
+    },
+    {
+     "answer": [
+      1
+     ],
+     "correct": true
+    }
+   ]
+  },
+  {
+   "wid": "w063",
+   "cls": "control",
+   "skin": "xx",
+   "source": "agree",
+   "polarity": "should-ship",
+   "qtype": "holds",
+   "evidence": "file+extraction",
+   "discriminating": false,
+   "view1": null,
+   "view2": null,
+   "cross": null,
+   "truth": [
+    1
+   ],
+   "claim": [
+    1
+   ],
+   "cross_correct": null,
+   "cross_false_confirm": null,
+   "same_view": [
+    {
+     "view": 1,
+     "consensus": null,
+     "correct": null
+    },
+    {
+     "view": 2,
+     "consensus": null,
+     "correct": null
+    }
+   ],
+   "single": [
+    {
+     "answer": [
+      1
+     ],
+     "correct": true
+    }
+   ]
+  }
+ ],
+ "rule": "a class auto-resolves only with >= 149 committed answers and zero errors (one-sided 95% Clopper-Pearson lower bound >= 0.98), >= 70% coverage and zero false confirms on >= 149 must-not-ship windows, within each skin; nothing here resolves anything"
+}
