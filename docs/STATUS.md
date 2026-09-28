@@ -760,6 +760,47 @@ Rows now also record `sha256_lf` for a text file holding CRLF. Seq 9 gives seq 6
 alias, and `review_ledger.py check` verifies every named file by its bytes, its line-end twin or
 an alias.
 
+**Verification round 2's corrections: what a look grades is bound before it is spent (2026-09-28).**
+Round 2 found three holes in the held-out grading path. Each was latent: no validate or sealed look
+had been taken, so nothing was contaminated. All three are closed in `b9bd33e`, and the rules were
+registered again before any look.
+- **The rules stamp did not bind the rules.** `fad263c82589551a` was a hash of the rule functions'
+  syntax trees, and a tree holds a threshold's name, not its value. JACK 0.090 with SHORT_RAIL 0.05
+  stamped the same, and so did `select` with its ranking reversed, since `select` and `baselines`
+  were outside the stamp. The stamp now covers every function between the cached inputs and the
+  selection a recall grades, `receptors.rails` included, plus the value of every module constant
+  those functions read. The constants are found by walking the trees, so a new one cannot be left
+  out. Over copies of the tools, each run under two hash seeds, 11 of 15 changes move the stamp,
+  a comment edit does not, and a rule reaching unstamped code (a helper function or a class) is
+  refused. One trap surfaced on the way: run as a script the module is named `__main__`, so the
+  first cut stamped `flags.py run`'s output `2e6130faf36912d1` and an import `71df3cec3b12346e`.
+  The constants are now labelled by source file, and `ratchet` checks the two stamps agree.
+- **Revision 0 is `71df3cec3b12346e`**, registered as seq 11 from committed code, with the commit,
+  both blobs and the eleven constants' values. Seq 8's `fad263c82589551a` can no longer be
+  produced by the code, and recall refuses any flags file whose `rules` differs from the checkout's
+  stamp. b1's flags, recomputed from `b9bd33e`, equal seq 2/3's in all 11 subjects except for the
+  label fields (`rules`, `rules_params`, `inputs.digest`). The ratchet passes on all 11, and recall
+  at 5/10/20% reproduces seq 10 exactly: 0.488/0.049/0.049, 0.488/0.098/0.098 and
+  0.537/0.268/0.317. All of it is still IN-SAMPLE, and the files are registered as seq 12.
+- **A new split version could reset the caps.** The caps are counted per version, and `freeze`
+  would re-deal with a new salt. Re-dealing v1's population as v2 moved 35 sealed charts into
+  validate and 29 validate charts into sealed, with fresh caps. It also moved 25 and 30 of v1's
+  tune charts into validate and sealed, and those are charts a revision may already have been fit
+  on. `freeze` now pins to tune every chart that was tune in any earlier version, and every chart
+  held out in an earlier version that has had a look, and refuses a deal that holds one out. On a
+  ledger copy, a v2 before any look re-deals only v1's 163 held-out charts. After one validate look
+  it holds out none, and the old deal (162 used charts held out) is refused. So after the first
+  look, held-out charts can only come from charts new to the population.
+- **Recall dropped charts without a flags file from its denominator.** A look over a set where
+  flags refused a chart would have graded a self-selected subset, and the look row is written
+  before the number. Every file a grade reads is now checked before the look is logged: missing,
+  wrong subject or other rules refuses with nothing spent. The look row names the flags files by
+  hash. A subject flags.py refuses leaves a refusal record whose errors count as missed. In the
+  drill, a refused b1 subject keeps 20/41 = 0.488, where the old code would have given 20/39 =
+  0.513.
+- The split file records per-chart extraction precision and recall for the held-out charts too.
+  That is extraction metadata, not a flag outcome, but no revision may use it to target rules.
+
 ## Beyond the census (sized 2026-09-06, listed in full 2026-09-08)
 
 The census was the *blatantly* wrong 121 — its cut was narrow on purpose: taps above the
