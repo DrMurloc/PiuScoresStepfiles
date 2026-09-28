@@ -986,29 +986,38 @@ first: a seed answered wrong, or a file opened outside the packet (anything but 
 `question.json` and its own images), voids that reader for that packet. An item counts as read only
 when two valid readers give the same answer (a ball's number compared as a number, so `09` is `9`);
 anything else is unsure and settles nothing. What the reads settle: a re-key waiting on a ball goes
-through when the ball shows the chart's own catalog level (its chartId's type at its Phoenix 1 or 2
-level - the play is the chart the chartId names, and the notes already said which block that is), a
-crossed pair only when both halves do; on a side certifying two names with no cached pass, the ball
+through when the ball shows the chart's own catalog level in the footage's own mix (guard 2: its
+chartId's type at that mix's level - the play is the chart the chartId names, and the notes already
+said which block that is), a crossed pair only when both halves do. The footage's mix is
+`footage_mix`'s: Phoenix 1 (the one Phoenix result-screen profile was built on Phoenix 1 footage, and
+every certified total in the ledgers is a Phoenix 1 count) unless another side of the same screen shows
+otherwise; a ball never decides its own screen's mix, since that would accept either level. (Until
+2026-09-28 a ball at the chart's Phoenix 1 or 2 level was accepted; re-applying batch b1 under the
+one-mix rule settles exactly the same 14 rows, owner items and rejections - only the evidence text
+names the mix.) On a side certifying two names with no cached pass, the ball
 picks the name whose level it shows, and the others are withdrawn when that name's chartId is at
 the same level - a round-hundred total, a census row, or a ball no name carries goes to the owner
 instead, with the reads attached; a census withdrawal the ball agrees with carries the read, and one
 it contradicts goes to the owner. Song-level reads settle nothing: a title that differs from a
 reference video of the named song, or a ball no named chart shows (for an OPEN chart, none of the
 video's sides), is an owner item plus an ORACLE_CONFLICT proposal with catalog hints (charts at the
-read level carrying the side's total, and within `--near` notes of it); agreement is listed as a
-confirmation. The predictions registered before the reads are scored in the output.
+read level carrying the side's total, and within `--near` notes of it, at either mix's level: hints,
+not decisions); agreement is listed as what was read and no more (a ball-only agreement says the title
+was not read, so another song is not ruled out). The predictions registered before the reads are scored
+in the output.
 
-**`identity.py overlay --report R --out sources/identity-overlay-<date>.json [--extra rows.json]`** /
-**`identity.py grade-delta --overlay <file> --out <report.json>`** /
+**`identity.py overlay --report R --out sources/identity-overlay-<date>.json [--extra rows.json] [--since <earlier overlay> ...]`** /
+**`identity.py grade-delta --overlay <file> [--overlay <file> ...] [--overlay-rel P] --out <report.json>`** /
 **`identity.py owner-list --report R --out work/owner-list/identity.json [--conflicts-out sources/oracle-conflict-<date>.json] [--extra-items F] [--reads <reads.json>] [--staged "what::detail"]`**
 `overlay` writes the rows the rule settled: `rekey` (chart, ssc_rel, from_key, to_key, and the
 evidence: F1 table, margins, count, catalog row, ChartVideo side, the ball read where one decided)
 and `withdraw` (vid, side, chart: this side does not show this chart). `--extra` adds the rows a
 `reads` output settled; one replaces the report's row for the same kind, chart, video and side (a
-census withdrawal a ball confirmed carries the read) rather than doubling it. `grade-delta` grades the corpus with and without an overlay
+census withdrawal a ball confirmed carries the read) rather than doubling it; `--since` leaves out every row an earlier overlay file already carries, so a later file holds only what was settled after it. `grade-delta` grades the corpus with and without overlays
 under the pinned converter and the working tree's oracle - `corpus_grade`'s own Oracle, grader and
-conflict builder, the overlay applied to a copy the way the staged `corpus_grade` change applies it -
-and reports it as ORACLE GROWTH, never as repairs (no block changes). `owner-list` writes the rows
+conflict builder, the overlays applied to a copy in `IDENTITY_OVERLAYS` order the way the staged
+`corpus_grade` change applies them (each labelled by its path under the repository, or `--overlay-rel`
+for the first) - and reports it as ORACLE GROWTH, never as repairs (no block changes). `owner-list` writes the rows
 the rule may not settle, one line of reason each (and exact charts whose notes match another block
 by the margin, which the count vetoed; `--reads` adds a batch's owner items), and with
 `--conflicts-out` the proposed ORACLE_CONFLICT additions: not-exact charts whose notes match another
@@ -1035,6 +1044,82 @@ lands first); the acceptance commit (`freeze --accept-identity`, `conflicts --wr
 passes `--oracle-pass --declared 4` with four GAINED, two EDITED-OFF (re-keyed onto their right
 blocks, still not exact) and eleven LEFT, 749 -> 753; an accepted overlay edited afterwards is
 refused.
+
+`IDENTITY_OVERLAYS` lists three files since 2026-09-28: `identity-overlay-2026-09-27.json`,
+`identity-overlay-2026-09-28.json` (rows the second checkpoint settled) and `second-pad-2026-09-28.json`
+(below). Each is accepted on its own: the follow-up patch
+(`work/identity-1-scratch/owner/identity-second-pad-corpus_grade.patch`, on top of the identity patch)
+makes it `freeze --accept-identity [PATH ...]` - every overlay present, or only the ones named - and
+makes only the *accepted* overlays owner-only in `loopcommit`. Without that second change no loop could
+ever commit a new overlay file once `IDENTITY_OVERLAYS` names it, although an unaccepted overlay is
+inert everywhere and changes nothing the gate judges.
+
+**Guard 1 and the note-driven re-keys** (`identity.py cross-song --report R --out F [--passes N]
+[--songs K]`). The bucket's guard 1 limits a re-key to charts of the song whose title is on screen,
+because a ball plus a type can pass a song-level mismap. No title is read for a re-key the notes drive:
+the rule already asks F1 >= 0.8 against a block of the named song's own file, and `cross-song` measures
+what an extraction of one song reaches against ANOTHER song's blocks - random current-format passes of
+exact, own-block charts, replayed, scored against every same-width block of K random other song files.
+The numbers are in docs/STATUS.md ("The second pad"); a foreign match anywhere near 0.8 would make the
+title read necessary.
+
+### The second pad
+
+A two-column result screen shows one total per pad, and both players play the song the one title names.
+Where the ledgers certify only one side, the other side's total is still on the screen. A **SECOND_PAD
+certification** needs three independent references: (1) the **count** - the total is exactly one other
+catalog chart of the song's Phoenix 1 count, never a round hundred; (2) the **ball** - a blind read of that
+side's level ball (two valid readers agree) shows the chart's type and its level in the footage's own mix,
+on a sheet seeded with the certified side's ball, so a reader who misses a seed voids the whole sheet;
+(3) the **notes** - one decode of that pad, and the chart's block leads the song's same-width blocks
+(identical-event twins one block) by >= 0.3 over the runner-up.
+
+**`identity.py pad-targets --out work/identity/second-pad-targets-<date>.json`**
+Every two-column screen in the committed ledgers (`sources_only`) with exactly one side certified: the
+catalog charts of the song carrying the other side's total, and where exactly one does, the chart it
+names - its chart map row if it has one, else the name a new one takes (`<catalog song> <S|D><Phoenix 1
+level>`) - the block of the certified chart's file it names (the one block converting to the total, else
+the one block at the catalog level; twins by signature count once), the key spelled from the certified
+chart's key, and every reason the rule may not act on its own: a round hundred, a certified side naming
+two charts, a name another chartId holds, a block another chart keeps, a map row keying another block, a
+chart already certified elsewhere, an owner-revisit, quarantined or ORACLE_CONFLICT chart. No decode.
+
+**`identity.py pad-jobs --targets T --jobs J [--extra <vid>:<side>:<ncols> ...]`** /
+**`identity.py decode-pad --vid V --side 1p|2p --ncols 5|10`**
+`pad-jobs` writes a supervise jobs file, one decode per ready pad (no reason against it), each in a
+slot; `--extra` puts other pads first (the six mis-leveled certified pads with no pass). `decode-pad`
+runs `note_extract._read` on the pad's half of the screen (band L for 1p, R for 2p, C on a one-player
+screen) with the pass cached where note_extract caches one (`work/spritepass/`, atomic), then
+fingerprints every pass of that pad into `work/identity/fp/` with the same replay and scoring as the rest
+(so `decide` sees the new passes too).
+
+**`identity.py pad-packets --targets T --batch B --out-root work/blind/<name> --keys K --predictions P [--per-packet 4] [--min-seeds 2] [--max-packets 20] [--exclude-keys K0 ...]`**
+Blind level-ball sheets: per video, the uncertified pad's ball (an item) and the certified pad's ball (a
+seed, its answer the certified chart's type and Phoenix 1 level), both cropped from one result frame at
+full resolution; 4 videos a sheet is 8 crops. A certified chart can seed only when its total is its
+catalog count and its Phoenix 1 and 2 levels agree (a seed's answer must not depend on the mix); otherwise
+its crop is read as an item, and `footage_mix` takes the screen's mix from it. Every sheet carries at
+least `--min-seeds` seeds. The frames are one decode each, in one machine-wide slot. The predictions
+(each pad's target at its Phoenix 1 level) are written with the packets, before any answer.
+
+**`identity.py pad-reads --keys K --answers A [--predictions P] --out O`** /
+**`identity.py pad-settle --targets T --reads O [--reads O2 ...] --report-out R [--out sources/second-pad-<date>.json]`**
+`pad-reads` scores one batch's readers against its seeds (`_score_readers`, the same scoring `reads`
+uses) and keeps each item's read where two valid readers agree. `pad-settle` puts every pad against the
+three references and writes the `certify` rows the ones that pass become - vid, side, chart, expected (the
+side's total), chartId, ssc_rel, key, `map` (`new`: the chart has no map row and the overlay adds one;
+`existing`) and the evidence - plus a report of every pad's status (certify, pending: no pass or no read
+yet, rejected with the reason, owner) and the owner items (a ball or notes naming another chart, the
+reasons from `pad-targets`).
+
+**How a `certify` row applies** (`corpus_map`, gate code): once the manifest lists the file,
+`overlay_chart_map` adds the map row of a `map: new` row after every re-key, never over a name or a key
+another chart holds; `overlay_certification` adds the certification only onto a video the ledgers read,
+whose side's total is the row's, with no chart already certified on that side or under that name; the
+added chart carries the block it certified (`block_key`, `block_file`), and `certified_charts` drops it
+when the map puts the chart anywhere else. Drilled with every ready target written as a synthetic row
+plus two faulty probes (a name another chart holds, a total one off): the population without an overlay is
+unchanged (1,490 certified, 749 exact, 629 PROTECTED), each target ENTERED, both probes applied nothing.
 
 ## Reading footage
 

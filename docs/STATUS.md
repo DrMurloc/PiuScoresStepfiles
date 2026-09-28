@@ -686,10 +686,13 @@ are OPEN charts, outside the population):
   D19's catalog count.
 - B2 S7 on ZWwJS2OF-Po: the only side shows SINGLE/4, B2 S4's certification.
 
-**Confirmed, though the notes match no block**: STAGER S17 (ball and title), Chimera S19 (ball and
-title), B2 S4 and Gargoyle S4 (ball). The play is the named chart; STAGER S17, B2 S4 and Gargoyle S4
-are exact and PROTECTED, so on those pads it is the extraction that is off (best F1 0.244, 0.206,
-0.184), not the name.
+**Not contradicted by the reads** (wording corrected 2026-09-28; it said "confirmed ... the play is
+the named chart", which the reads alone do not show): STAGER S17 and Chimera S19 (ball and title agree
+with the name; the notes match no block), Chimera S23 (ball and title; its notes match its own block),
+and B2 S4 and Gargoyle S4 - **ball only**: no same-skin reference video of either song exists, so no
+title was read, and guard 1 says a ball alone cannot rule out another song. What backs those two names is
+the count: STAGER S17, B2 S4 and Gargoyle S4 are exact and PROTECTED, their certified totals converting
+on their mapped blocks, so on those pads it is the extraction that is off (best F1 0.244, 0.206, 0.184).
 
 **To the owner** (`work/owner-list/identity.json`, 19 items): the three same-side doubles with a
 round-hundred total, each with its read - Pump me Amadeus D19/D21 and Phantom D19/D21 (both balls
@@ -712,6 +715,56 @@ cached sprite pass, so each needs its one decode (a slot) before the notes can p
 most would be exact on arrival - but only 11 have a chart-map row. A second-pad certification
 therefore has to name its block itself, and `corpus_map` has to read that file the way it reads the
 overlay: a change to gate code, landed the same way.
+
+## The second pad (2026-09-28, loop bucket #2, second checkpoint: in progress)
+
+What is measured so far; nothing is certified yet. Tools: `identity.py pad-targets`, `pad-jobs`,
+`decode-pad`, `pad-packets`, `pad-reads`, `pad-settle` (docs/TOOLS.md "The second pad"). A second-pad
+certification needs three independent references - the count, a blind seeded ball read, and the pad's
+own notes after one decode - and lands as `certify` rows in `sources/second-pad-2026-09-28.json`, an
+identity overlay: inert until the owner accepts it, and oracle growth, not repairs, when he does.
+
+**The targets** (`work/identity/second-pad-targets-2026-09-28.json`, committed ledgers only). 232
+two-column screens certify exactly one side; on 182 the other side's total is exactly one other catalog
+chart of the song (14 match several, 36 none) - the scratch survey's numbers, reproduced by the tool. Of
+the 182: 14 round hundreds and 15 with another reason go to the owner (reasons overlap: a name another
+chartId already holds in the chart map, 8 - map names follow the pack's level, a new name the catalog's;
+a target in ORACLE_CONFLICT, 6; a certified side naming two charts, 4; a block another chart keeps, 3;
+a chart already certified on another video, 2; no block, or two of different notes, named by the total,
+2; a map row keying another block, 1). **153 are ready**, all
+singles, 130 on the Phoenix skin and 23 in the census ledger (no skin recorded); 142 name their block by
+count (a block converting to exactly the total: each would arrive exact) and 11 by level alone (no block
+converts: each would arrive a certified, not-exact chart - a repair target on its right block); 7 have
+a chart map row, 146 would get one from the overlay.
+
+**Blind batch p1** (built, not yet read): 20 sheets of 8 full-resolution crops, 4 videos a sheet - each
+video's uncertified pad (an item) and its certified pad (the seed; 65 seeds, 2 to 4 a sheet). 15
+certified charts cannot seed because their Phoenix 1 and 2 levels differ; their crops are read as items
+and say which mix the screen is. 80 of the 153 pads are in p1; the other 73 wait for the next hop (the
+20-packet cap). The predictions (each pad at its target's Phoenix 1 level) were written with the packets.
+
+**The decodes** (`identity-1-pad-dec`, supervised, one slot a job): the 153 ready pads and the six
+mis-leveled certified pads with no pass (Come to Me S6, Final Audition 3 S5, Get Your Groove On S7,
+Hypnosis(SynthWulf Mix) S11, My Way S4, Solitary S6), 159 jobs, in flight.
+
+**The corpus_map side, drilled.** `certify` rows add a map row (`map: new`) after every re-key and
+never over a name or key another chart holds, and a certification only onto a read video whose side's
+total is the row's and whose side certifies nothing yet; the certification carries its block and is
+dropped if the map puts the chart elsewhere. With every one of the 153 ready targets written as a
+synthetic row plus two faulty probes: the population without an overlay is unchanged (1,490 certified,
+749 exact, 629 PROTECTED), with it 1,643 certified and 891 exact (+142, all PROTECTED: each block was
+exact at the import), every target ENTERED and nothing else moved, and both probes applied nothing. That
+is the ceiling if every pad passed; the real rows are whatever the three references let through.
+
+**The verifier's three minors from the first checkpoint, fixed.** (1) Guard 1 (a title for every re-key)
+is not applied to the note-driven re-keys, and why is now measured, not argued: `identity.py cross-song`
+replays passes of exact, own-block charts against random other songs' blocks (numbers below when the run
+finishes). (2) A level ball is compared against the chart's level in the footage's own mix only
+(`footage_mix`: Phoenix 1 unless another side of the screen shows otherwise; a ball never decides its own
+screen's mix). Re-applying batch b1 under the new rule settles exactly the same 14 rows, owner items and
+rejections; only the evidence text names the mix. (3) The wording above: B2 S4 and Gargoyle S4 were
+"confirmed" on a ball alone; now they are what the reads show, ball only, with the count as what backs
+them, and Chimera S23 is listed with Chimera S19.
 
 ## Beyond the census (sized 2026-09-06, listed in full 2026-09-08)
 
