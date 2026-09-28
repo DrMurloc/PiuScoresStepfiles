@@ -667,9 +667,33 @@ five row shifts are invisible to any footage-only flag, because the footage-deri
 them right. Far from the bucket's stop (>= 90% at <= 10%): this is the baseline the rules are
 revised against.
 
-**Reader results**: pending - the packets go to two blind readers per packet, and `score` reports
-coverage, accuracy, the one-sided 95% Clopper-Pearson lower bound and false confirms per class,
-per skin, per question and per evidence tag, to `sources/adjudication-calibration-<date>.json`.
+**Reader results, batch b1** (`sources/adjudication-calibration-2026-09-28.json`; the answers are
+review-ledger seq 5, the score seq 6): two blind readers per packet, 12 spawns. No reader opened
+anything outside its packet, so the batch is valid. 11 of the 12 readers answered every seed
+correctly. The second reader of packet `b1-cbb9849e` (view 2) answered UNSURE on seed w062 (VANISH
+D10, lanes 4-5; the chart has no gimmicks, and the other reader answered correctly but marked it
+unsure). Under the registered rule an unanswered seed counts as missed, so that reader is void for
+the packet, and its 17 windows could not be committed.
+- Committed (both views' reader pairs agree): **34 of 51 windows (coverage 0.667), all 34
+  correct**, one-sided CP95 lower bound 0.916. Same-view pairs were correct on 85 of 85, and
+  single readers on 187 of 187 committed answers. No window was disputed.
+- Must-not-ship: 27 of 39 committed, **zero false confirms**.
+- By question: lanes 17 of 26 committed, all correct (CP95 0.838); holds 13 of 19 (0.794);
+  counter 4 of 6 (0.473).
+- By class (committed of windows, every one correct): short rail 13/20, off-grid 4/5, controls
+  7/12, mirror 3/3, jack 2/3, judgement lane 2/4, adjacent lane 1/2, combo stretch 1/1, triplet snap
+  1/1. The largest class-by-skin cell is short rail on Phoenix 2 official, with 11 committed (CP95
+  0.762). Nothing is near 149, so nothing resolves.
+- File-only tier (the 19 D27 windows where the extraction sides with the authored claim): 13 were
+  committed, and every one agrees with The Resistance's file against the extraction. The jack reads
+  as two arrows, the judgement-lane tap as present, and the 11 short holds as no hold.
+- What b1 cannot show: every holds window's truth is 0 (a tap the claim wrote as a hold), so a
+  reader who always answered 0 would score 100% on holds. No window or seed asks a holds question
+  about a real hold, so "no hold" on the short holds does not yet show that a reader would see
+  one. All the seeds are lanes questions.
+- Post-hoc sensitivity, which is not the registered rule and is used for nothing: had an UNSURE on
+  a seed counted as an abstention instead of a miss, the voided reader's 17 window answers all
+  agree with its partner and with the key, and b1 would commit 51 of 51 (CP95 0.943).
 
 ## Beyond the census (sized 2026-09-06, listed in full 2026-09-08)
 
