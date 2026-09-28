@@ -1315,15 +1315,22 @@ cannot see) or one changed on disk after the hash was taken. That flag is strict
 re-derives the verdict from the recorded modules and allows exactly one thing outside a closure:
 supervise's start-up harness, `tools/childsite/sitecustomize.py`, which the interpreter runs in
 every supervised job before the guard is installed (it caps OpenCV's threads) - the rails' own
-owner-only code and no stage's logic, still recorded by sha256 and held to one content per run.
+owner-only code and no stage's logic. Exactly that file, not the `childsite/` folder: supervise puts
+`childsite` first on every job's `PYTHONPATH`, so a module placed beside the harness would import from
+there, and the closure walk (which follows `tools/<name>.py` only) would never hash it. And only at a
+content the ledger registered (`official_bench.py harness`, which takes main's blob) or main's blob
+now - the harness is owner-only, so main's is the one content it may have (verification round 2,
+2026-09-28). Still recorded by sha256 and held to one content per run like every file.
 
-**`official_bench.py gate`** / **`register --stage S`** / **`retire --stage S --code-hash H --reason T`** / **`exposure --class C --fields F --after-row N --note T [--unchanged-since REV --functions tools/x.py:f,g]`** / **`grade --run R --stage S --split tune|validate|sealed [--look] [--record]`**
+**`official_bench.py gate`** / **`register --stage S`** / **`retire --stage S --code-hash H --reason T`** / **`harness`** / **`exposure --class C --fields F --after-row N --note T [--unchanged-since REV --functions tools/x.py:f,g]`** / **`grade --run R --stage S --split tune|validate|sealed [--look] [--record]`** / **`compare --base R --cand R`**
 `gate` writes `sources/official-bench/gate-v1.json` (the metrics, the zero rule, the chart-pass
 floors, the acceptance and validation rules, the look caps) and refuses once a baseline or a look is
 in the ledger. `register` puts a stage's code hash (its import closure, above, with every file's
 sha256) in the ledger; a held-out grade refuses outputs of unregistered code. `retire` marks a
 registration whose hash does not pin its code: a retired hash is never registered again and no grade
-of its outputs is recorded. `exposure` writes a held-out exposure that was not a look - a held-out
+of its outputs is recorded. `harness` registers main's current `tools/childsite/sitecustomize.py`
+content (above) in the ledger, so a run authored under it stays gradable after main's harness moves
+on. `exposure` writes a held-out exposure that was not a look - a held-out
 chart's name or file-derived stats seen during development - into the chain, so a later held-out
 result is read with it: the charts are the class's validate and sealed members, resolved from the
 manifest (only their count is printed), and `--unchanged-since` compares the named functions'
@@ -1332,8 +1339,27 @@ records one result of one registered code on one decode, or nothing**: it refuse
 chart MISSING (no `author.json`), any `NS_MOVED`, an output made for another stage, outputs of more
 than one code hash or of an unregistered or retired one, any output that loaded `tools/` code
 outside its closure (the harness excepted, above) or carries no record of it (an `author.json` from before the closure fix), or any file loaded with two
-contents across the run (a `tools/` module, a `tools/` data file, a converter module). A plain grade
-prints the same verdict on its last line (`record: ready` or the reasons). `grade` scores every chart of the split's
+contents across the run (a `tools/` module, a `tools/` data file, a converter module). A MISSING
+refusal says what became of each such chart's job, from the run's supervise ledger: not finished,
+ended at the supervisor's timeout, or exited without writing one (a guard abort, exit 86, writes
+none). A plain grade prints the same verdict on its last line (`record: ready` or the reasons).
+**A held-out look is held to the same rules, first**: `grade --split validate|sealed --look` runs
+them before anything is graded or written, and on any refusal - MISSING included - it takes no look:
+no ledger row, nothing graded, no held-out number shown, and the look is not spent (sealed allows
+one). Until verification round 2 (2026-09-28) the look row was written first and only `--record`
+refused, after it. MISSING blocks a look as it blocks a record: a chart still running, killed at the
+timeout or ended without a record needs a human, not a silent zero on the one sealed look.
+**Every look, baseline and result row, and every `grade-<split>.json`, carries the grader's hash**
+(`grader_code`: `official_bench.py`'s own import closure, walked as a stage's is - `grade_chart`,
+the matchers, the closure-free rule, `extract_repair.load_block` and all they import, 17 files -
+LF-normalised, with the converter pin, which it checks). It over-covers on purpose: a moved hash
+costs a re-grade, which is cheap. `compare --base R --cand R` applies gate-v1's `accept_tune` to two
+`grade-tune.json` files and refuses unless both carry the grader hash of the code running now, on
+the same manifest, gate and charts, each an integral result - so a baseline scored by one grader is
+never judged against a result scored by another; the older run is re-graded instead. It prints each
+clause (chart passes or closure-free exact rise; kind-aware F1 down at most 0.1 pt; absorbed
+regions not up; real file arrows lost at most max(3, 0.02% of the truth arrows) in all and 1 per
+chart) and exits 0 ACCEPTED, 1 REJECTED. `grade` scores every chart of the split's
 phase against its pinned truth, with the fixed denominator (a chart with no usable authored file
 scores zero): the authored file and the truth both through the pinned converter; the authored chart
 time shifted onto the file's by the mode of same-column differences, then to the millisecond by the
@@ -1346,13 +1372,18 @@ joined by overlap into units over their union; a unit is exact when it is one fi
 authored region with equal ticks. **Absorbed regions**: units whose ticks differ while ticks plus tap
 rows over the unit agree - a tick count that absorbed a tap error. A chart **passes** when it is
 closure-free exact with kind-aware F1 >= 0.98, hold-tail F1 >= 0.90 and hold-tick exact >= 0.90.
-A last region priced from the counter's end-of-video jump (`final_jump`, below) reads the value the
-video ends on, so until the owner rules it a read it is an anchor on the final counter: the chart is
-not closure-free, and the summary reports apart how many charts it would add
-(`exact_if_final_jump_read`).
+The counter's end-of-video jump (below: a fade-out crediting the rest of the last hold at once) is
+the value the video ends on, and it reaches a file two ways: both stages' note authoring lengthens
+the last live hold by it (`final_jump_hold`: author_new, and author_lifted verbatim; the baseline's
+provenance does not say so, so the grader reads the stage's own printed line in `author.log`), and
+`price_ticks` may price the last cluster from it (`final_jump_price`, also marked `final_anchor`).
+Until the owner rules the jump a read, either use is an anchor on the final counter: the chart is
+not closure-free, and the summary reports apart how many charts they would add
+(`exact_if_final_jump_read`). Every other use of the final counter is listed under `price_ticks`
+below; none of them puts the final's value into a file.
 Results go to `work/official-bench/runs/<run>/grade-<split>.json` with the summary over all, P1, P2
-and each hard class; a validate or sealed grade needs `--look` and writes a capped look row first
-(20 validate, 1 sealed). The D27 under the baseline: 1446 of 1500, kind-aware F1 0.9787 (18 taps
+and each hard class; a validate or sealed grade needs `--look` and writes a capped look row
+(20 validate, 1 sealed) once the run passes the record rules. The D27 under the baseline: 1446 of 1500, kind-aware F1 0.9787 (18 taps
 written as holds, 9 taps and 1 head missed, 8 extras), kind-blind 0.9929, hold-tail F1 0.797, 37 of
 68 hold units exact, 0 absorbed. `jobs --kind author --stage S --with-grade` writes one
 `author-one` job per chart and a last `grade --wait` job: `author-one` exits 75 until its video's
@@ -1361,8 +1392,9 @@ anyway and fails - scoring zero), refuses to start unless `git status --porcelai
 empty and, if it is not empty afterwards, writes the run's STOP and exits 3 (the bucket's third
 guard, beside the author's own audit hook), so `supervise.py` defers it (`retry_exit [75]`, every 30 minutes,
 up to 400 times) and each chart is authored as soon as its decode lands; `grade --wait` exits 75
-until every chart of the split has an `author.json`. Neither writes the ledger: `grade --record`
-is run by hand.
+until every chart of the split has an `author.json` or its author job has ended (a job that ended
+without one never writes one; the grade then runs and names it MISSING). Neither writes the ledger:
+`grade --record` is run by hand.
 
 **`official_stages.py`** (library; stage `v1`) / **`price_ticks.py`** (library: the tick stage)
 The candidates, kept out of the production tools until one is accepted (then ported, with a port
@@ -1379,15 +1411,37 @@ closure anchor ever prices a region, no tuner, no finisher, no tail moves. On a 
 `measure_lag` (the D27 has no isolated tap) the lag is the one under which the most reads agree on
 their stretch's value (the D27: 0.02 s). A last cluster the video fades out on is priced from the
 counter's end-of-video jump - read, 8 or more frames - and reported as `final_jump` and
-`final_anchor`, which the grader does not count closure-free until the owner rules (above). A region no plateau brackets keeps the chart's median measured rate, reported. Before the grid is
+`final_anchor`, which the grader does not count closure-free until the owner rules (above; the
+grader reports it as `final_jump_price`). A region no plateau brackets keeps the chart's median measured rate, reported. Before the grid is
 written, `clip_through` releases any hold one lattice row before a later note in its own column (a
 new arrow in the lane means the old one was let go): `author_notes.grid` moves a release off the
 next note's row but never looks past it, and the converter refuses such a file outright - author_new
 failed SONIC BOOM D25 that way (7 holds clipped there).
 Capped at 15 minutes - a SOFT cap, checked between clusters, so one `rate_cluster` call can run
 past it; the hard stop is the job's own timeout (3600 s for an author job), and a chart killed there
-has no `author.json` and scores zero as MISSING. A file ending more than 25% off the counter's final
-is refused. On the D27 (tune): lag 0.02, 55 of 68 regions priced, 1461 of 1500, 44 of 68 hold units
+has no `author.json`: it is MISSING, which a plain grade scores zero and `--record` and a look refuse
+(saying it ended at the supervisor's timeout). A file ending more than 25% off the counter's final
+is refused.
+**Every use the stages make of the video's final counter** (listed in verification round 2,
+2026-09-28, so the owner rules on them at once; the stage code is unchanged, so no run moved):
+1. both stages: no final read (8 or more confident reads on the last plateau) - the chart ABSTAINS
+   (`official_author`; the plan's "no counter read -> abstain", and the total target);
+2. both stages' note authoring: the last hold still running at the end-of-video jump is lengthened
+   by jump / ticks beats (`author_new`, and `author_lifted` verbatim) - it puts the jump's value into
+   the file, so the grader counts it an anchor (`final_jump_hold`, above);
+3. v1, `price_ticks.reads_of`: a read above the final is dropped as out of range (a ceiling on
+   which reads exist at all);
+4. v1, `price_ticks.price`: the misread tolerance `price_clusters` applies to every plateau read is
+   sized from the chart's whole deficit against the final - `tol = max(8, 3 * |final - implied| + 5)`
+   - so a read further than that from the file's running count is refused as a misread; the final
+   decides which reads are believed, never a price;
+5. v1: the last cluster priced from the end-of-video jump (`final_jump_price`, `final_anchor`) -
+   an anchor, like 2;
+6. v1: a file ending more than 25% off the final is refused (a zero, never a price).
+The grader counts 2 and 5 against closure-free and 1, 3, 4 and 6 not: those filter reads or refuse
+files, and none prices a region from the final. Making 3 and 4 independent of the final would be a
+new v1 revision (a new code hash and a relaunch), and would say how much the headline leans on them.
+On the D27 (tune): lag 0.02, 55 of 68 regions priced, 1461 of 1500, 44 of 68 hold units
 exact (baseline 37), kind-aware F1 unchanged. Tempo-refused charts: all 11 the manifest's
 file-derived `tempo_refused` class holds sit on validate or sealed - but the class is computed from
 the FILE's note rows, and the extraction's own row times can still fail author_new's single-tempo

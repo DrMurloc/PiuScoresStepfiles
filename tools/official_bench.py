@@ -33,15 +33,21 @@
 # by code hash before it is graded (the hash of the stage's whole tools/ import closure - see
 # official_author.stage_files), a registration retired when its hash is found not to pin the code, every
 # held-out look (capped), every held-out exposure that was not a look (a held-out chart's name or file
-# stats seen during development), and every recorded baseline or result.
+# stats seen during development), every content of supervise's start-up harness the grader accepts,
+# and every recorded baseline or result. A look, a baseline and a result each carry the GRADER's hash
+# too (grader_code: the scoring code's import closure and the converter pin), so two results scored by
+# different graders are never compared - the older run is re-graded instead.
 #
 #   python -X utf8 -B tools/official_bench.py freeze [--version v1] [--dry-run]
 #   python -X utf8 -B tools/official_bench.py jobs --run R --kind decode|author [--stage S] [--split tune] [--phase 1]
 #   python -X utf8 -B tools/official_bench.py register --stage S [--note T]
 #   python -X utf8 -B tools/official_bench.py retire --stage S --code-hash H --reason T
+#   python -X utf8 -B tools/official_bench.py harness
 #   python -X utf8 -B tools/official_bench.py exposure --class C --fields F --after-row N --note T
 #           [--unchanged-since REV --functions tools/x.py:f,g]
 #   python -X utf8 -B tools/official_bench.py grade --run R --stage S --split tune [--record]
+#   python -X utf8 -B tools/official_bench.py grade --run R --stage S --split validate|sealed --look [--record]
+#   python -X utf8 -B tools/official_bench.py compare --base R --cand R
 #   python -X utf8 -B tools/official_bench.py chain | show
 import argparse
 import hashlib
@@ -999,6 +1005,20 @@ def _units(treg, areg, s):
     return [([i for kind, i, a, b in u if kind == "t"], [j for kind, j, a, b in u if kind == "a"]) for u in units]
 
 
+# the line author_new.main and official_stages.author_lifted print when the counter's end-of-video jump
+# lengthened the last live hold (both stages' hashed code prints it verbatim; author.json's baseline
+# provenance does not say it, so the grader reads the stage's own log, which official_author writes
+# beside author.json from the same process)
+HOLD_JUMP = re.compile(r"the counter jumps \+\d+ at [\d.]+s, the video's end: column \d+'s last hold lengthened")
+
+
+def _log_says_hold_jump(out_dir):
+    p = os.path.join(out_dir, "author.log") if out_dir else None
+    if not p or not os.path.exists(p):
+        return False
+    return bool(HOLD_JUMP.search(open(p, encoding="utf-8", errors="replace").read()))
+
+
 def grade_chart(row, out_dir):
     """Every metric for one chart; a chart with no usable authored file scores zero."""
     import extract_repair as E
@@ -1037,12 +1057,19 @@ def grade_chart(row, out_dir):
         rec["authored_taps"], rec["authored_ticks"] = blk["taps"], blk["ticks"]
         rec["count_exact"] = blk["implied"] == truth["implied"]
         prov = (aj or {}).get("provenance") or {}
-        # gate-v1: "no anchor on the final counter". A last region priced from the counter's end-of-video
-        # jump reads the value the video ends on, so until the owner rules otherwise it is NOT
-        # closure-free (price_ticks also marks it final_anchor); the summary counts apart the charts
-        # it would add if he rules it a read
-        rec["final_jump"] = bool(prov.get("final_jump"))
-        other = bool(prov.get("tuner") or prov.get("closure_regions") or (prov.get("final_anchor") and not rec["final_jump"]))
+        # gate-v1: "no anchor on the final counter". The counter's end-of-video jump (the D27: 1436 to
+        # 1500 in 33 ms, a fade-out crediting the rest of the last hold at once) is the value the video
+        # ends on, and both stages use it: the note authoring (author_new, and official_stages'
+        # author_lifted, verbatim) lengthens the last hold still running at it by jump / ticks beats -
+        # final_jump_hold, which the baseline's provenance never says, so it is read off the stage's own
+        # log line - and price_ticks may price the last cluster from it - final_jump_price (it also
+        # marks that final_anchor). Until the owner rules the jump a read, either use makes the chart
+        # NOT closure-free; the summary counts apart the charts they would add if he does
+        rec["final_jump_price"] = bool(prov.get("final_jump"))
+        rec["final_jump_hold"] = bool((prov.get("author") or {}).get("final_jump")) or _log_says_hold_jump(out_dir)
+        rec["final_jump"] = rec["final_jump_price"] or rec["final_jump_hold"]
+        other = bool(prov.get("tuner") or prov.get("closure_regions") or
+                     (prov.get("final_anchor") and not rec["final_jump_price"]))
         rec["closure_free"] = not (other or rec["final_jump"])
         rec["closure_free_exact"] = rec["count_exact"] and rec["closure_free"]
         rec["exact_if_final_jump_read"] = rec["count_exact"] and not other
@@ -1138,6 +1165,8 @@ def summarize(recs):
     s["closure_free_exact"] = sum(1 for r in recs if r.get("closure_free_exact"))
     s["exact_if_final_jump_read"] = sum(1 for r in recs if r.get("exact_if_final_jump_read"))
     s["final_jump"] = sum(1 for r in recs if r.get("final_jump"))
+    s["final_jump_price"] = sum(1 for r in recs if r.get("final_jump_price"))
+    s["final_jump_hold"] = sum(1 for r in recs if r.get("final_jump_hold"))
     s["count_exact_any"] = sum(1 for r in recs if r.get("count_exact"))
     s["regions_priced"] = sum(r.get("priced_regions") or 0 for r in recs)
     s["regions_unpriced"] = sum(r.get("unpriced_regions") or 0 for r in recs)
@@ -1171,35 +1200,139 @@ def summarize(recs):
     return s
 
 
-# The one tools/ code a chart's process may load outside its stage's closure: supervise's start-up
+# The one tools/ file a chart's process may load outside its stage's closure: supervise's start-up
 # harness, tools/childsite/sitecustomize.py, which the interpreter runs in every supervised job (the
 # supervisor puts childsite first on PYTHONPATH) before official_author installs its guard, to cap
 # OpenCV's threads. It is the rails' own owner-only code and no stage's logic; author.json's
 # closure_ok is strict and counts it outside, so the grader re-derives the verdict from the
-# recorded modules. It is still recorded by sha256 and held to one content per run like every file.
-HARNESS = ("childsite/",)
+# recorded modules. EXACTLY this file, not the childsite/ folder: a module placed beside it would
+# import from there first, and the closure walk (tools/<name>.py only) would never hash it. And only
+# at a content the ledger registered (`harness`, which takes main's blob) or main's blob now - the
+# harness is owner-only, so main's is the only content it may have. Still held to one content per
+# run like every file.
+HARNESS = "childsite/sitecustomize.py"
+_HARNESS_OK = None
+
+
+def main_harness_sha():
+    """sha256, LF-normalised as runtime_code records a module, of main's tools/childsite/sitecustomize.py."""
+    try:
+        data = git("show", "main:tools/" + HARNESS, binary=True)
+    except RuntimeError:
+        return None
+    return hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest()
+
+
+def harness_ok():
+    """The harness contents the grader accepts: every one registered in the ledger, and main's now."""
+    global _HARNESS_OK
+    if _HARNESS_OK is None:
+        ok = {r.get("sha256") for r in ledger_rows() if r.get("kind") == "harness" and r.get("file") == HARNESS}
+        now = main_harness_sha()
+        _HARNESS_OK = {h for h in ok | {now} if h}
+    return _HARNESS_OK
+
+
+def _harness_state(mods):
+    """None when the process did not load the harness; True when it loaded an accepted content."""
+    for f, h in mods.items():
+        if f.replace("\\", "/").lower() == HARNESS:
+            return h in harness_ok()
+    return None
 
 
 def inside_closure(aj):
     """True when every tools/ module the chart's process loaded is in its hashed closure (or is the
-    supervisor's harness) and none changed on disk after the hash was taken; False without a record."""
+    supervisor's harness at an accepted content) and none changed on disk after the hash was taken;
+    False without a record."""
     mods = (aj or {}).get("tools_modules")
     if mods is None or not aj.get("guarded"):
         return False
     files = {k.lower() for k in (aj.get("code_files") or {})}
-    outside = [f for f in mods if f.lower() not in files and not f.lower().startswith(HARNESS)]
+    outside = [f for f in mods if f.lower() not in files
+               and not (f.replace("\\", "/").lower() == HARNESS and _harness_state(mods))]
     return not outside and not aj.get("closure_moved")
 
 
-def run_integrity(rows, rd, stage):
+def cmd_harness(args):
+    """Register main's current tools/childsite/sitecustomize.py content as an accepted harness, so a run
+    authored under it stays gradable after main's harness moves on."""
+    sha = main_harness_sha()
+    if not sha:
+        die("main has no tools/%s" % HARNESS)
+    rows = ledger_rows()
+    for r in rows:
+        if r.get("kind") == "harness" and r.get("file") == HARNESS and r.get("sha256") == sha:
+            print("harness %s already registered (ledger row %d)" % (sha[:16], r["n"]))
+            return 0
+    row = append_ledger(dict(kind="harness", file=HARNESS, sha256=sha, main=git("rev-parse", "main"),
+                             note="supervise's start-up harness at main's content: the one tools/ file a supervised "
+                                  "author may load outside its stage's closure"))
+    print("registered harness %s (main %s, ledger row %d)" % (sha[:16], row["main"][:12], row["n"]))
+    return 0
+
+
+# ---------------------------------------------------------------- the grader's own code
+
+GRADER_ENTRY = "official_bench.py"
+_GRADER = None
+
+
+def grader_code():
+    """(hash, {file: sha256}, converter pin) of what scores a run: this file's whole tools/ import
+    closure - grade_chart, _shift, _match, _units, the closure-free rule, the integrity rules, and
+    extract_repair.load_block with everything it imports - walked the way official_author.stage_files
+    walks a stage's (an import anywhere in a file, or __import__ / import_module of a constant),
+    LF-normalised; and the converter pin every conversion runs on, checked against the frozen pin
+    (converter_pin dies otherwise). It over-covers on purpose (the walk reaches official_author through
+    `register`): a moved hash costs a re-grade, which is cheap, while a missed one lets two graders'
+    results be compared as one."""
+    global _GRADER
+    if _GRADER is None:
+        import official_author as OA
+        seen, todo = set(), [GRADER_ENTRY]
+        while todo:
+            f = todo.pop()
+            if f in seen:
+                continue
+            seen.add(f)
+            for mod in OA._imports(os.path.join(TOOLS, f)):
+                if os.path.isfile(os.path.join(TOOLS, mod + ".py")):
+                    todo.append(mod + ".py")
+        files = {f: OA._lf_sha(os.path.join(TOOLS, f)) for f in sorted(seen)}
+        pin = converter_pin()
+        _GRADER = (digest(dict(files=files, converter=pin), 16), files, pin)
+    return _GRADER
+
+
+def job_ends(run):
+    """{job id: (outcome, exit code)} of each job's last FINISHED row in supervise's ledger for `run`
+    (exit, timeout or launch-error; a deferral is not an end). A chart's author job id is its id."""
+    led = os.path.join(ROOT, "work", "runs", run, "ledger.jsonl") if run else None
+    out = {}
+    if led and os.path.exists(led):
+        for line in open(led, encoding="utf-8"):
+            try:
+                r = json.loads(line)
+            except ValueError:
+                continue
+            if r.get("outcome") in ("exit", "timeout", "launch-error"):
+                out[r.get("job")] = (r["outcome"], r.get("exit_code"))
+    return out
+
+
+def run_integrity(rows, rd, stage, run=None):
     """What would keep a run's grade from being ONE result of ONE registered code on ONE decode: a
     chart with no author.json (MISSING), a replay refused under a moved decode namespace (NS_MOVED),
     an output made for another stage, outputs of more than one code hash or of a hash not registered
     for the stage (or retired), an output whose process loaded tools/ code outside its hashed closure
     or changed under it - or that carries no record of it (an author.json from before the closure fix,
     2026-09-28) - and any file loaded with two contents across the run's charts (a tools/ module, a
-    tools/ data file such as an atlas glyph, a converter module)."""
-    p = dict(missing=[], ns_moved=[], stage_mismatch=[], closure=[], hashes=Counter())
+    tools/ data file such as an atlas glyph, a converter module). A MISSING chart refuses whatever
+    became of its job - not started or deferred, ended at the supervisor's timeout, or exited without
+    writing one (a guard abort, exit 86, writes none) - and the refusal says which, from `run`'s
+    supervise ledger."""
+    p = dict(missing=[], ns_moved=[], stage_mismatch=[], closure=[], harness=[], hashes=Counter())
     seen = defaultdict(set)
     for r in rows:
         aj = A.load_json(os.path.join(rd, r["id"], "author.json"))
@@ -1213,6 +1346,8 @@ def run_integrity(rows, rd, stage):
         p["hashes"][aj.get("code_hash")] += 1
         if not inside_closure(aj):
             p["closure"].append(r["id"])
+        if _harness_state(aj.get("tools_modules") or {}) is False:
+            p["harness"].append(r["id"])
         for group in ("tools_modules", "tools_data", "converter"):
             for f, h in (aj.get(group) or {}).items():
                 seen["%s:%s" % (group, f)].add(h)
@@ -1221,7 +1356,12 @@ def run_integrity(rows, rd, stage):
     p["hashes"] = dict(p["hashes"])
     refusals = []
     if p["missing"]:
-        refusals.append("%d charts have no author.json (MISSING)" % len(p["missing"]))
+        ends = job_ends(run)
+        how = Counter("ended at the supervisor's timeout" if ends.get(i, ("",))[0] == "timeout" else
+                      "exited without one" if i in ends else "not finished" for i in p["missing"])
+        p["missing_how"] = dict(how)
+        refusals.append("%d charts have no author.json (MISSING: %s)" % (
+            len(p["missing"]), ", ".join("%d %s" % (n, k) for k, n in sorted(how.items()))))
     if p["ns_moved"]:
         refusals.append("%d charts were refused under a moved decode namespace (NS_MOVED): re-decode first" % len(p["ns_moved"]))
     if p["stage_mismatch"]:
@@ -1231,7 +1371,9 @@ def run_integrity(rows, rd, stage):
     if p["unregistered"]:
         refusals.append("code %s is not registered for stage %s (or was retired)" % (p["unregistered"], stage))
     if p["closure"]:
-        refusals.append("%d outputs ran code outside their hashed closure, or carry no record of it" % len(p["closure"]))
+        refusals.append("%d outputs ran code outside their hashed closure, or carry no record of it%s" % (
+            len(p["closure"]), " (%d of them loaded supervise's harness at a content neither the ledger registered nor "
+                                "main's)" % len(p["harness"]) if p["harness"] else ""))
     if p["conflicts"]:
         refusals.append("%d files were loaded with two contents across the run: %s" % (
             len(p["conflicts"]), ", ".join(list(p["conflicts"])[:5])))
@@ -1242,7 +1384,8 @@ def run_integrity(rows, rd, stage):
 def cmd_grade(args):
     m = load_manifest()
     rows = scope_rows(m, args.split, args.phase, anchor=False)
-    if args.split != "tune":
+    held = args.split != "tune"
+    if held:
         looks = [r for r in ledger_rows() if r.get("kind") == "look" and r.get("split") == args.split]
         cap = GATE["caps"]["validate_looks" if args.split == "validate" else "sealed_looks"]
         if len(looks) >= cap:
@@ -1251,10 +1394,23 @@ def cmd_grade(args):
             die("a held-out grade is a look: pass --look (it is logged, capped at %d)" % cap)
     rd = run_dir(args.run)
     if args.wait:
-        pending = [r["id"] for r in rows if not os.path.exists(os.path.join(rd, r["id"], "author.json"))]
+        # pending: no author.json yet and its job has not ended (a job that ended without one never
+        # will write one - the grade then runs and names it MISSING)
+        ends = job_ends(args.run)
+        pending = [r["id"] for r in rows if not os.path.exists(os.path.join(rd, r["id"], "author.json")) and r["id"] not in ends]
         if pending:
             print("VERDICT: WAITING for %d of %d charts" % (len(pending), len(rows)))
             return 75
+    anchor = [r for r in m["charts"] if r["anchor"]][:1] if not held else []
+    integ = run_integrity(rows + anchor, rd, args.stage, args.run)
+    ghash, gfiles, gpin = grader_code()
+    if held and integ["refusals"]:
+        # A look is taken on ONE result of ONE registered code, or not at all: the same rules --record
+        # applies, checked BEFORE anything is graded or written, so a refused look costs no look (sealed
+        # allows one), leaves no ledger row and shows no held-out number. MISSING refuses too - a chart
+        # still running, killed at the timeout or ended without a record (a guard abort writes none)
+        # needs a human, not a silent zero on the one sealed look.
+        die("no look taken - nothing graded, no ledger row written: " + "; ".join(integ["refusals"]))
     recs = []
     hashes = Counter()
     for r in rows:
@@ -1264,34 +1420,34 @@ def cmd_grade(args):
         recs.append(rec)
     known = {h for h in hashes if h and registered(args.stage, h)}
     unregistered = {h: c for h, c in hashes.items() if h and h not in known}
-    if unregistered and args.split != "tune":
-        die("outputs made by unregistered code for stage %s: %s" % (args.stage, unregistered))
-    anchor = [r for r in m["charts"] if r["anchor"]]
     arec = None
-    if anchor and args.split == "tune":
+    if anchor:
         d = os.path.join(rd, anchor[0]["id"])
         arec = grade_chart(anchor[0], d if os.path.isdir(d) else None)
-    integ = run_integrity(rows + (anchor[:1] if args.split == "tune" else []), rd, args.stage)
     summ = dict(run=args.run, stage=args.stage, split=args.split, phase=args.phase, manifest_sha256=m["sha256"],
-                gate_sha256=digest(GATE), code_hashes=dict(hashes), unregistered=unregistered,
-                integrity=dict(refusals=integ["refusals"], missing=len(integ["missing"]), ns_moved=len(integ["ns_moved"]),
-                               closure_not_ok=len(integ["closure"]), conflicts=integ["conflicts"], hashes=integ["hashes"]),
+                gate_sha256=digest(GATE), grader_hash=ghash, grader_files=gfiles, converter_pin=gpin,
+                code_hashes=dict(hashes), unregistered=unregistered,
+                integrity=dict(refusals=integ["refusals"], missing=len(integ["missing"]), missing_how=integ.get("missing_how"),
+                               ns_moved=len(integ["ns_moved"]), closure_not_ok=len(integ["closure"]),
+                               harness_not_ok=len(integ["harness"]), conflicts=integ["conflicts"], hashes=integ["hashes"]),
                 all=summarize(recs),
                 p1=summarize([r for r in recs if r["mix"] != "P2"]), p2=summarize([r for r in recs if r["mix"] == "P2"]),
                 classes={k: summarize([r for r in recs if k in r["classes"]]) for k in m["classes"]["definitions"]
                          if any(k in r["classes"] for r in recs)},
                 anchor=arec and {k: v for k, v in arec.items() if k != "matched_truth"})
-    if args.split != "tune":
+    if held:
         append_ledger(dict(kind="look", split=args.split, run=args.run, stage=args.stage, code_hashes=sorted(known),
-                           summary_sha256=digest(summ)))
+                           grader_hash=ghash, summary_sha256=digest(summ)))
     dest = os.path.join(rd, "grade-%s.json" % args.split)
     A.write_json(dest, dict(summary=summ, charts=recs), indent=1, ensure_ascii=False)
     a = summ["all"]
-    print("%s %s %s: %d charts %s" % (args.run, args.stage, args.split, a["charts"], a["outcomes"]))
-    print("  closure-free exact %d (%d more if a final-jump region is ruled a read; %d charts carry one), count-exact (any) "
-          "%d, chart pass %d; regions priced %d, unpriced %d" % (
+    print("%s %s %s: %d charts %s (grader %s)" % (args.run, args.stage, args.split, a["charts"], a["outcomes"], ghash))
+    print("  closure-free exact %d (%d more if the end-of-video jump is ruled a read; %d charts use it: %d price the last "
+          "region from it, %d lengthen the last hold by it), count-exact (any) %d, chart pass %d; regions priced %d, "
+          "unpriced %d" % (
               a["closure_free_exact"], a["exact_if_final_jump_read"] - a["closure_free_exact"], a["final_jump"],
-              a["count_exact_any"], a["chart_pass"], a["regions_priced"], a["regions_unpriced"]))
+              a["final_jump_price"], a["final_jump_hold"], a["count_exact_any"], a["chart_pass"], a["regions_priced"],
+              a["regions_unpriced"]))
     print("  kind-aware F1 %.3f, kind-blind F1 %.3f (R %.3f P %.3f) @45ms; @30 %.3f @60 %.3f; median chart kind F1 %.4f" % (
         a["kind_f1"], a["blind_f1_45"], a["recall_45"], a["precision_45"], a["blind_f1_30"], a["blind_f1_60"], a["median_chart_kind_f1"]))
     print("  hold-tail F1 %.3f; per-hold-tick exact %.3f (%d of %d units); absorbed regions %d" % (
@@ -1309,14 +1465,77 @@ def cmd_grade(args):
             die("not recorded: outputs made by unregistered code %s" % unregistered)
         if integ["refusals"]:
             die("not recorded: " + "; ".join(integ["refusals"]))
-        row = append_ledger(dict(kind="baseline" if args.stage == "baseline" else "result", split=args.split, run=args.run,
-                                 stage=args.stage, code_hashes=sorted(known), summary_sha256=digest(summ),
+        kind = "baseline" if args.stage == "baseline" else "result"
+        row = append_ledger(dict(kind=kind, split=args.split, run=args.run, stage=args.stage, code_hashes=sorted(known),
+                                 grader_hash=ghash, summary_sha256=digest(summ),
                                  headline={k: a[k] for k in ("charts", "closure_free_exact", "exact_if_final_jump_read",
                                                              "chart_pass", "kind_f1", "blind_f1_45", "hold_tail_f1",
                                                              "hold_tick_exact", "absorbed")}))
         print("recorded as ledger row %d" % row["n"])
+        other = [r for r in ledger_rows() if r.get("kind") in ("baseline", "result") and r.get("split") == args.split
+                 and r["n"] != row["n"] and r.get("grader_hash") != ghash]
+        if other:
+            print("  note: %d earlier recorded rows on %s were scored by another grader (%s): `compare` refuses them until "
+                  "they are re-graded" % (len(other), args.split, ", ".join("row %d %s" % (r["n"], r.get("grader_hash") or "none")
+                                                                           for r in other)))
     print("-> %s" % os.path.relpath(dest, ROOT))
     return 0
+
+
+def cmd_compare(args):
+    """gate-v1's accept_tune, a candidate run against the incumbent, from their grade-tune.json. Both
+    must have been scored by THIS grader - the grader_hash each summary carries equal to each other's
+    and to the code running now (the scoring code's closure and the converter pin) - on the same
+    manifest and gate, over the same charts, and each must be one integral result (no record refusal).
+    Otherwise it refuses and names the run to re-grade: a comparison never crosses graders."""
+    if args.split != "tune":
+        die("accept_tune is the tune rule: a held-out result is read as a look, not compared here")
+    ghash = grader_code()[0]
+    g = {}
+    for side, run in (("incumbent", args.base), ("candidate", args.cand)):
+        d = A.load_json(os.path.join(run_dir(run), "grade-%s.json" % args.split))
+        if d is None:
+            die("the %s %s has no grade-%s.json: grade it first" % (side, run, args.split))
+        s = d["summary"]
+        if not s.get("grader_hash"):
+            die("the %s %s was graded before grades carried the grader's hash: re-grade it" % (side, run))
+        if s["grader_hash"] != ghash:
+            die("the %s %s was scored by grader %s and this code is grader %s: re-grade it - a comparison never crosses "
+                "graders" % (side, run, s["grader_hash"], ghash))
+        if s["integrity"]["refusals"]:
+            die("the %s %s is not one integral result: %s" % (side, run, "; ".join(s["integrity"]["refusals"])))
+        g[side] = d
+    b, c = g["incumbent"], g["candidate"]
+    for k in ("manifest_sha256", "gate_sha256", "split", "phase"):
+        if b["summary"][k] != c["summary"][k]:
+            die("the two grades differ in %s (%s / %s)" % (k, b["summary"][k], c["summary"][k]))
+    bc, cc = {r["id"]: r for r in b["charts"]}, {r["id"]: r for r in c["charts"]}
+    if set(bc) != set(cc):
+        die("the two grades are over different charts")
+    sb, sc = b["summary"]["all"], c["summary"]["all"]
+    lost = {i: len(set(bc[i].get("matched_truth") or []) - set(cc[i].get("matched_truth") or [])) for i in bc}
+    lost = {i: n for i, n in lost.items() if n}
+    total_truth = sum(r["truth_arrows"] for r in b["charts"])
+    cap_all = max(3, 0.0002 * total_truth)
+    rules = [
+        ("chart passes or closure-free exact charts rise", sc["chart_pass"] > sb["chart_pass"] or
+         sc["closure_free_exact"] > sb["closure_free_exact"],
+         "chart pass %d -> %d, closure-free exact %d -> %d" % (sb["chart_pass"], sc["chart_pass"], sb["closure_free_exact"],
+                                                               sc["closure_free_exact"])),
+        ("kind-aware F1 falls by no more than 0.1 pt", sc["kind_f1"] >= sb["kind_f1"] - 0.1,
+         "%.3f -> %.3f" % (sb["kind_f1"], sc["kind_f1"])),
+        ("absorbed regions do not rise", sc["absorbed"] <= sb["absorbed"], "%d -> %d" % (sb["absorbed"], sc["absorbed"])),
+        ("real file arrows lost at most max(3, 0.02%%) in all (%.1f of %d)" % (cap_all, total_truth),
+         sum(lost.values()) <= cap_all, "%d lost over %d charts" % (sum(lost.values()), len(lost))),
+        ("and at most 1 per chart", all(n <= 1 for n in lost.values()),
+         "worst %d" % max(lost.values()) if lost else "none lost")]
+    ok = all(r[1] for r in rules)
+    print("accept_tune, grader %s: %s (candidate %s) against %s (incumbent %s)" % (
+        ghash, args.cand, c["summary"]["stage"], args.base, b["summary"]["stage"]))
+    for name, passed, detail in rules:
+        print("  %s %s: %s" % ("ok  " if passed else "FAIL", name, detail))
+    print("VERDICT: %s" % ("ACCEPTED" if ok else "REJECTED"))
+    return 0 if ok else 1
 
 
 def decode_finished(run, vid):
@@ -1395,6 +1614,11 @@ def main():
     rt.add_argument("--stage", required=True)
     rt.add_argument("--code-hash", required=True)
     rt.add_argument("--reason", required=True)
+    sub.add_parser("harness")
+    cp = sub.add_parser("compare")
+    cp.add_argument("--base", required=True, help="the incumbent run (the recorded baseline, or the last accepted)")
+    cp.add_argument("--cand", required=True, help="the candidate run")
+    cp.add_argument("--split", default="tune")
     ex = sub.add_parser("exposure")
     ex.add_argument("--class", dest="cls", required=True)
     ex.add_argument("--fields", required=True)
@@ -1433,6 +1657,10 @@ def main():
         return cmd_register(args)
     if args.cmd == "retire":
         return cmd_retire(args)
+    if args.cmd == "harness":
+        return cmd_harness(args)
+    if args.cmd == "compare":
+        return cmd_compare(args)
     if args.cmd == "exposure":
         return cmd_exposure(args)
     if args.cmd == "grade":
