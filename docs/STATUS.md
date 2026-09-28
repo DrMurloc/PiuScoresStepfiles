@@ -620,12 +620,31 @@ no stepfile changed, so the snapshot is exactly as far behind as main. **Synthet
 enter a ship, a certification or a credit**; they sit in their own column below.
 
 **The plan was frozen first** (`sources/sandbox/plan-v1.json`, commit `c233b09`, before anything
-was rendered): bucket #5's manifest v1, its tune split only (304 eligible truth charts; 9 out:
-identity pending, no cached field fit, no baseline record), split by the bench's component into
+was rendered): bucket #5's manifest v1, its tune split only (304 eligible truth charts; 9 out, all
+nine for identity pending on bucket #2), split by a salted coin over the bench's component into
 dev 148 / holdout 156, twenty of each drawn four per quintile of real F1 (edges 0.9246 / 0.9625 /
 0.9795 / 0.9936), one per component. Gate, on the holdout: Spearman of render F1 against real F1
 >= 0.7, and the tail-cap, seen-twice and >45 ms shares of extras each within 0.10 of real's. At
 most three renderer revisions, one held-out look each (`sources/sandbox/runs.jsonl`).
+
+**Plan v2 replaced v1's holdout before any of it was read** (`sources/sandbox/plan-v2.json`, frozen
+08:53:54, commit `3f1bbc0`; ledger row 3 carries the reason). Verification found v1's split blind to
+bucket #5's named and sentinel flags - 8 of its 20 holdout charts were themselves named in the docs
+or code, or sentinels, which the cross-cutting rules keep tune-only, and 17 sat in a component
+holding one - and found that development before v1's freeze had read %X (Percent X) D13 and S20
+(whose component holds v1 holdout chart %X (Percent X) S18) and 1949 D22 (whose dropped frame motivated
+the per-frame clock, and whose component hashed to the holdout). v2 sends to dev every component
+holding a chart named in the docs or code (bucket #5's flag, or the same scan over this tree at the
+freeze, which adds the 20 dev charts STATUS now names), a sentinel, a chart sharing a family, video
+or song file with a canary, or a chart development read: 102 components, 232 of the 304 charts. The
+41 components left (72 charts) are too few to halve and still draw four per quintile, so all of them
+are holdout. Dev keeps v1's 20 (all pinned). The holdout is 20 charts drawn by v1's rule and salt: 3
+of v1's survive and 17 moved to dev (plan-v2.json lists them; no doc or code names a holdout chart,
+since a name there would pin it). One v1 holdout render was running at the freeze (Good Night S23,
+moved to dev); nothing of it was opened. The look and every holdout report print aggregates only,
+and a record counts only if its real side reproduced the bench record. Population, exclusions, edges
+and gate numbers are v1's.
+
 
 **The real side is main's production path, checked every time.** The post-decode step is
 `note_extract._read` itself with its decode swapped for the render (bucket #5's `post_decode()`
@@ -635,7 +654,7 @@ baseline record's notes exactly (key 21672f3b, the original extractor).
 **The position model.** The .ssc's own timing (`Timing` reproduces the converter's row times to
 6e-12 s on all 313 tune charts), SCROLLS and SPEEDS as StepMania draws them, one scroll speed and
 one clock fitted to the real pass's peaks, and a per-frame clock correction taken only where the
-notes on screen agree on it. On the 19 dev charts rendered, where the real matcher found a note it
+notes on screen agree on it. On the 20 dev charts, where the real matcher found a note it
 found it a median 0.43-0.66 px from the model (p95 1.3-3.7 px), and it found the note within 3 px on
 68-98% of note-frames (median 92%; 1949 D22, a tune chart, went from 38% to 92% once its
 duplicated-then-dropped frame at 49.5-57.7 s was measured as a clock). Where the footage does
@@ -676,32 +695,37 @@ covers.
 | Turkey March -Minimal Tunes- S17 | 0.9959 | 0.9732 | 0.60 / 0.52 |
 | Jonathan's Dream S18 | 0.9984 | 1.0000 | 0.60 / 0.60 |
 | Chicken Wing D18 | 1.0000 | 0.9983 | 0.60 / 0.60 |
-| Caprice of Otada S17 | 0.9968 | not yet rendered | |
+| Caprice of Otada S17 | 0.9968 | 0.9968 | 0.58 / 0.58 |
 
-On the 19 rendered: **Spearman 0.767**; the floor the receptor flashes choose agrees on 15 of 19
+On all 20: **Spearman 0.800** (0.767 on the first 19; Caprice of Otada S17, the last, reads the same
+F1 on both sides with no extra on either); the floor the receptor flashes choose agrees on 16 of 20
 (on Broken Karma S16, one of the four that differ, the flash agreement moves by under 0.01 across
 the four floors in both real and render - a near-tie; on Bee S10 the real extraction prefers 0.36 by
 0.017, below); tail-cap extras are close on most charts (real/render Skeptic S22 69/66, Galaxy
 Collapse D24 55/49, PRiMA MATERiA S24 37/39, Broken Karma 27/25; Beethoven Virus D24 36/25). The
-error-class mix does not: shares of extras real/render are tail caps 0.503 / 0.596, seen twice
-0.394 / 0.242, >45 ms 0.037 / 0.063, other 0.066 / 0.099 - the render reads too few notes twice, so
-seen twice is 0.15 short (outside the 0.10 tolerance) and tail caps read high by the same cause. Two
+error-class mix does not: shares of extras real/render are tail caps 0.503 / 0.596, seen twice 0.394
+/ 0.242, >45 ms 0.037 / 0.063, other 0.066 / 0.099 - the render reads too few notes twice, so seen
+twice is 0.15 short (outside the 0.10 tolerance) and tail caps read high by the same cause. Two
 charts carry most of the rank error: Bee S10 (a faint object one sprite height above each real note,
 correlating at ~0.41 in the lower field, tips the real extraction to floor 0.36 and 63 double reads;
 the render keeps only part of it) and Beethoven Virus D24 (real notes hidden in stretches the .ssc
-model does not describe). `sources/sandbox/report-r1-dev.json` has every number, synthetic in its own
-columns. The gate itself is judged on the holdout at r1's single look, which waits for its 20 renders.
+model does not describe). `sources/sandbox/report-r1-dev.json` has every number, synthetic in its
+own columns. The gate itself is judged on plan v2's holdout at r1's single look, which waits for its
+20 renders (3 queued in `sandbox-1-r1`, 17 in `sandbox-1-r1h2`).
+
 
 **Why the render reads notes too well, and the r2 candidate.** r1 cut its note instances only where
-the real matcher found the note, so no harvested instance was a hard one: the render's notes are found
-on 96-100% of note-frames against 68-96% real, streaks rarely break, and a broken streak is what a
-second read is. The r2 candidate (staged, not registered: `work/sandbox-1-scratch/r2/`) cuts every
-instance where the model puts the note, and each drawn note borrows the frame-by-frame deviation of
-one neighbouring real note in its column (the nearest in hit time, never itself) at the same number
-of frames before its hit. On Broken Karma S16 (dev) that brings the render's note-frames found to the
-real 0.894 exactly (r1 0.964) and F1 to 0.9556 against the real 0.9501 (r1 0.9628); double reads
-21 against 36 (r1 22). It also computes the background about 20% faster, with byte-identical
-frames on a synthetic check.
+the real matcher found the note, so no harvested instance was a hard one: the render's notes are
+found on 96-100% of note-frames against 68-98% real, streaks rarely break, and a broken streak is
+what a second read is. The r2 candidate (not registered; pinned in the ledger before r1's look, row
+4: the files' hashes and stamp b322050079d3b242, which adds `_bvd` to the stamp;
+`work/sandbox-1-scratch/r2/`) cuts every instance where the model puts the note, and each drawn note
+borrows the frame-by-frame deviation of one neighbouring real note in its column (the nearest in hit
+time, never itself) at the same number of frames before its hit. On Broken Karma S16 (dev) that
+brings the render's note-frames found to the real 0.894 exactly (r1 0.964) and F1 to 0.9556 against
+the real 0.9501 (r1 0.9628); double reads 21 against 36 (r1 22). It also computes the background
+about 20% faster, with byte-identical frames on a synthetic check.
+
 
 **Throughput.** A render is 8-23 minutes of one decode slot at below-normal priority (it decodes the
 video twice: harvest, then render). Tonight the pool was held by longer queues; a run whose job ends

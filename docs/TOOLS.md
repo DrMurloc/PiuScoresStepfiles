@@ -924,9 +924,10 @@ lattice_reauthor all check it). `footage_corrupt_reason(vid, band)` reads
 
 ## The synthetic render sandbox (bucket #7)
 
-**`render_sim.py plan [--dry-run]`** / **`register --rev R [--note T]`** / **`render --rev R --chart C`** /
+**`render_sim.py plan [--version v1|v2] [--dry-run]`** / **`register --rev R [--note T]`** /
+**`candidate --rev R --files F.. [--stamp-module M] [--note T]`** / **`render --rev R --chart C`** /
 **`jobs --rev R --set dev|holdout --out F`** / **`report --rev R [--set dev|holdout] [--json F]`** /
-**`look --rev R`** / **`chain`**
+**`look --rev R [--drift-scores-zero]`** / **`chain`**
 Draws a chart the repo already has into real frames of the video it was certified on, and reads the
 render back through the extractor, so a question no count can settle - where a hold's tail is, which
 column a jump arrow is in, whether a dense stretch was read note for note - has a truth that is
@@ -953,17 +954,40 @@ synthetic ones drawn in their place:
   path. The real side is checked every time: `_read` over the real pass must return the bench
   record's notes exactly (`real_same_as_bench`).
 
-`plan` freezes `sources/sandbox/plan-v1.json` before anything is graded: bucket #5's manifest v1
-(its tune split only - sprites and backgrounds come from dev videos, and a chart is only ever drawn
-into its own video), a salted split by the bench's component into dev and holdout, 20 charts of each
-(four per quintile of real F1, one per component), and the gate: on the holdout, Spearman of
-per-chart render F1 against real F1 >= 0.7, and each of the tail-cap, seen-twice and >45 ms shares
-of extras within 0.10 of real's; a failed render scores zero; at most three renderer revisions and
-one held-out look each. `register` stamps a revision (every renderer function and constant);
-records live under `work/sandbox/<rev>.<stamp>/` and a changed renderer never reads an old one.
-`render` is one chart, one supervised job (it decodes the video twice: harvest, render; a slot);
-it runs under `forbid_writes` into its own record folder. `report` prints dev freely and holdout
-only after `look`, which is logged in `sources/sandbox/runs.jsonl` (hash-chained; `chain` checks it).
+`plan` freezes `sources/sandbox/plan-<v>.json` before anything is graded: bucket #5's manifest v1,
+its tune split only (sprites and backgrounds come from "dev videos", read as bucket #5's tune
+split, and a chart is only ever drawn into its own video - a reading the orchestrator was asked to
+confirm), 20 dev and 20 holdout charts (four per quintile of real F1, one per component), and the
+gate: on the holdout, Spearman of per-chart render F1 against real F1 >= 0.7, and each of the
+tail-cap, seen-twice and >45 ms shares of extras within 0.10 of real's; a failed render scores zero;
+at most three renderer revisions and one held-out look each. Plan v1 split the bench's components by
+a salted coin; **plan v2 supersedes it** (frozen before any holdout record was read, the reason in
+the ledger): a component is dev whenever any of its charts is named in the docs or the code (bucket
+#5's flag, and the same scan re-run over the tree at the freeze), is a bucket #5 sentinel, shares a
+title family, video or song file with a bucket #5 canary, or was read by sandbox development
+(`TOUCHED`, from an audit of every scratch script and debug record); every other component is
+holdout. `plan --version v1 --dry-run` still re-derives v1; a v2 dry run re-derives v2 only while
+the tree names the same charts, so the plan records every pin with its reason, and **no doc or code
+names a holdout chart** (a name would pin it; `render_sim.named_in_docs` over the plan's holdout
+must come back empty).
+
+`register` stamps a revision (every renderer function and constant - but r1's stamp leaves out
+`_bvd`, which `Timing` reads; it has not changed since r1 was registered, and the r2 candidate
+stamps it); records live under
+`work/sandbox/<rev>.<stamp>/` and a changed renderer never reads an old one. `candidate` pins a
+revision before a held-out look: the hashes of its files and, with `--stamp-module`, the stamp it
+would register with; `register` then says whether it registers as the candidate, and needs a `--note`
+when it does not. `render` is one chart, one supervised job (it decodes the video twice: harvest,
+render; a slot); it runs under `forbid_writes` into its own record folder, prints nothing about a
+holdout chart but its verdict, and answers `VERDICT: WITHDRAWN` for a chart the current plan moved
+out of the holdout. A record counts only if it rendered, its real side reproduced the bench record
+(else `REAL_DRIFT`: a shared cache another loop rewrote would mix old and new real reads) and it was
+graded by the scorer its revision registered (else `SCORER_CHANGED`); `look` refuses either (with
+`--drift-scores-zero` it scores drift zero, and the ledger row counts them). `report` prints dev
+chart by chart; the holdout it prints only after `look`, and like `look` as aggregates only (the
+record counts, the Spearman, the class shares - never a chart, whose real F1 would name it through
+the plan). Every freeze, candidate, registration and look is a row of `sources/sandbox/runs.jsonl`
+(hash-chained; `chain` checks it).
 
 **Synthetic numbers never enter a ship, a certification or a credit.** They are reported in their
 own column, and no tool reads a render record except this one.

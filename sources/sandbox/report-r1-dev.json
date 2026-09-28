@@ -2,12 +2,13 @@
  "kind": "sim-to-real report, DEV charts only",
  "rev": "r1",
  "stamp": "553a93d55eea7311:a6f19679",
- "plan_sha": "ce002d15badb824240b20dc13999448b91a9ab7aabe713093b8ac5db69d685d9",
- "written": "2026-09-28 08:13",
- "rendered": 19,
+ "plan": "v2",
+ "plan_sha": "acf232efef79f95dcd6b41b007a52d9aef23f949a6bdde8689538ebf81b7ebe0",
+ "written": "2026-09-28 08:56",
+ "rendered": 20,
  "of": 20,
  "note": "Synthetic numbers are reported in their own column and never enter a ship, a certification or a credit. The gate is judged on the HOLDOUT set at the revision's single logged look, not here.",
- "spearman_dev": 0.7666666666666666,
+ "spearman_dev": 0.7999999999999999,
  "extras_mix": {
   "real": {
    "tailcap": 0.5031,
@@ -799,10 +800,34 @@
    "chart": "Caprice of Otada S17",
    "quintile": 4,
    "real": {
-    "f1": 0.99683
+    "f1": 0.99683,
+    "recall": 0.993681,
+    "precision": 1.0,
+    "floor": 0.582,
+    "onsets": 617,
+    "extras_by_class": {},
+    "note_frames_found": 0.9636,
+    "reproduced_by_main_read": true
    },
-   "synthetic": null,
-   "status": "NOT YET RENDERED"
+   "synthetic": {
+    "f1": 0.99683,
+    "recall": 0.993681,
+    "precision": 1.0,
+    "floor": 0.582,
+    "onsets": 699,
+    "extras_by_class": {},
+    "note_frames_found": 0.9818
+   },
+   "status": "OK",
+   "model_fit": {
+    "clocked_pairs": 13135,
+    "clocked_res_med": 0.5184,
+    "clocked_res_p95": 1.3412,
+    "clocked_within3": 0.9636,
+    "clocked_within8": 0.9656,
+    "px_per_s": 975.4235
+   },
+   "seconds": 1544.7
   }
  ]
 }

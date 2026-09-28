@@ -1288,6 +1288,9 @@ def grade(notes, fn, holds, fakes, ncols, align=None):
                 classes=cls)
 
 
+# r1's stamp leaves out _bvd, which Timing reads (verification round 1). _bvd is unchanged since r1
+# was registered; adding it here would re-stamp r1 and orphan its records, so the next revision adds it
+# (the r2 candidate's patch_stamp_bvd.py).
 def renderer_stamp():
     """The renderer as it stands: every function and class that decides what a render holds, and the
     constants they read. A record is keyed by it, so a changed renderer never reads an old render."""
