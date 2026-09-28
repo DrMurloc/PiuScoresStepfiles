@@ -28,17 +28,22 @@
 #   jack             two notes in one column under 150 ms apart, or a short hold whose end lands on
 #                    a flash of its own column (a second tap swallowed into the rail)
 #   triplet-snap     a row on a triplet position of the local lattice, alone among 16th-lattice rows
-#   judgement-lane   the middle lanes the judgement text covers: a flash there with no note, a note
-#                    there on a short streak, and a hole in a regular stream (a missed note)
-#   adjacent-lane    a note whose own receptor did not flash but a neighbour's did, unexplained;
-#                    two notes in adjacent lanes at one instant where one is a short streak
+#   judgement-lane   the middle lanes the judgement text covers: a flash there with no note while
+#                    another column has one (a lost jump partner), a note there on a short streak, a
+#                    hole in a regular stream, and in a regular stream a thin row (fewer notes than its
+#                    neighbours: a lost note) or a thick one (more: an added one)
+#   adjacent-lane    a note on a short streak (ADJ_FRAMES) whose own receptor did not flash but a
+#                    neighbour's did, unexplained; two notes in adjacent lanes at one instant where one
+#                    is a short streak
 #   mirror           an 8-second stretch where a column holds almost nothing and its mirror column
 #                    is busy (a lane fit off by a lane looks exactly like that)
 #
-# Every flag carries a score in [0, 1]; `select` takes flags by score until a share of the chart's
-# note span is covered, which is how recall "at 10% budget" is measured. Two baselines ride along
-# for the comparison the bucket requires: density-only (the busiest seconds) and
-# extractor-confidence (the seconds whose streaks were shortest).
+# Every flag carries a score in [0, 1]: since revision 1 (2026-09-28) its sub-kind's rate of
+# extraction errors per second of window, fitted on tune charts (RATE), over RATE_SCALE. `select`
+# takes flags by score until a share of the chart's note span is covered, which is how recall "at
+# 10% budget" is measured. Two baselines ride along for the comparison the bucket requires:
+# density-only (the busiest seconds) and extractor-confidence (the seconds whose streaks were
+# shortest).
 #
 #   python -X utf8 -B tools/flags.py run --spec <vid>:<band>:<side>:<cols>:<dur>[:<atlas>] [--out f.json]
 #   python -X utf8 -B tools/flags.py ratchet --spec ... [--spec ...]
@@ -97,6 +102,25 @@ FLASH_TOL = 0.08     # s: a flash this near a note is that note's flash
 MID = {5: (2,), 10: (4, 5), 6: (2, 3)}   # the lanes the judgement text covers
 RAIL_OCC = 0.40      # lane occupancy a hold rail needs (receptors.rails' occ_th)
 RAIL_MIN = 0.065     # s: the shortest stretch that counts as a rail (receptors.rails' min_len)
+ADJ_FRAMES = 12      # revision 1: a neighbour-flashed note is flagged only on a streak this short or shorter
+JACK_BINS = (0.020, 0.040, 0.070, 0.110)   # s: the jack gaps a flag's sub-kind is binned by
+# Revision 1's scores (2026-09-28). A flag's score is the rate at which a window of its sub-kind held
+# extraction errors on TUNE charts: errors inside the window (+-0.05 s) per second of window, shrunk
+# toward the base rate (0.611/s) by 5 s of prior, over split v1's 160-chart salted tune sample (10,471
+# errors; work/flags-1-scratch/rev1/fit_r1.py). `select` takes windows by score until the budget is
+# spent, so ranking by errors per second is what a budget rewards. Revision 0 scored by hand, and its
+# two most numerous kinds ranked first while holding errors at about the base rate (on tune,
+# neighbour-flashed 1.0/s and a lone flash 0.66/s, against a jack under 110 ms at 5-6/s).
+RATE = {
+    "adjacent-lane/short streak beside": 9.236, "jack/gap<70": 7.092, "jack/gap<40": 5.134,
+    "jack/gap<110": 4.298, "off-grid": 3.676, "jack/gap<20": 2.960, "adjacent-lane/neighbour flashed fr<=6": 2.886,
+    "judgement-lane/short streak": 2.855, "judgement-lane/hole in a stream": 1.965, "short-rail/len<100": 1.914,
+    "short-rail/len<50": 1.887, "jack/gap<150": 1.807, "short-rail/thin": 1.3845, "triplet-snap": 1.337,
+    "mirror": 0.868, "judgement-lane/thick row": 0.828, "judgement-lane/flash in a row": 0.746,
+    "adjacent-lane/neighbour flashed fr<=12": 0.726, "jack/swallowed": 0.561, "judgement-lane/thin row": 0.526,
+    "combo-stretch": 0.292,
+}
+RATE_SCALE = 10.0    # score = rate / RATE_SCALE, capped at 1
 
 
 class NotCached(RuntimeError):
@@ -199,9 +223,16 @@ def mirror_of(c, ncols):
     return ncols - 1 - c
 
 
-def flag(cls, t0, t1, cols, score, **detail):
+def flag(cls, t0, t1, cols, sub="", **detail):
+    """One flag, scored by its sub-kind's tune-fitted rate (RATE): a sub-kind with no rate is a bug,
+    never a default score."""
+    kind = cls + ("/" + sub if sub else "")
+    if kind not in RATE:
+        raise KeyError("flags: %s has no fitted rate in RATE" % kind)
+    if sub:
+        detail["sub"] = sub
     return dict(cls=cls, t0=round(float(t0), 3), t1=round(float(t1), 3), cols=sorted(set(int(c) for c in cols)),
-                score=round(float(min(1.0, max(0.0, score))), 3), detail=detail)
+                score=round(float(min(1.0, RATE[kind] / RATE_SCALE)), 3), detail=detail)
 
 
 # ---------------------------------------------------------------- the rules
@@ -260,8 +291,7 @@ def rule_combo_stretch(rows, rails, scan_rows):
         held = sum(1 for h0, h1 in spans if h0 < b and h1 > a)
         if (not held and n != moved) or (held and n > moved):
             cols = [m["col"] for t, ns in rows if a < t <= b for m in ns]
-            out.append(flag("combo-stretch", a, b, cols, abs(n - moved) / 3.0,
-                            moved=int(moved), rows=int(n), held=int(held)))
+            out.append(flag("combo-stretch", a, b, cols, moved=int(moved), rows=int(n), held=int(held)))
     return out
 
 
@@ -313,7 +343,7 @@ def rule_off_grid(rows, lats):
         e16 = abs(r16 - round(r16)) * s16
         e = min(e12, e16)
         if e > max(0.010, 0.30 * s12):
-            out.append(flag("off-grid", t - 0.15, t + 0.15, [m["col"] for m in ns], e / (0.5 * s12),
+            out.append(flag("off-grid", t - 0.15, t + 0.15, [m["col"] for m in ns],
                             err_ms=round(1000 * e, 1), bpm=round(L["bpm"], 2)))
     return out
 
@@ -336,7 +366,7 @@ def rule_triplet_snap(rows, lats):
         beat = 12 * p[2]["step"]
         nb = [pos[j] for j in range(len(rows)) if j != i and abs(rows[j][0] - t) <= 2 * beat and pos[j] is not None]
         if len(nb) >= 6 and sum(1 for q in nb if q[0] % 3 == 0) >= 0.9 * len(nb):
-            out.append(flag("triplet-snap", t - 0.15, t + 0.15, [m["col"] for m in ns], 0.8,
+            out.append(flag("triplet-snap", t - 0.15, t + 0.15, [m["col"] for m in ns],
                             twelfth=int(p[0]), neighbours=len(nb)))
     return out
 
@@ -349,8 +379,8 @@ def rule_short_rail(notes):
         L = n["hold_end"] - n["t"]
         occ = n.get("rail_occ", 1.0)
         if L < SHORT_RAIL or occ < THIN_OCC:
-            s = max(1.0 - L / SHORT_RAIL if L < SHORT_RAIL else 0.0, (THIN_OCC - occ) / THIN_OCC if occ < THIN_OCC else 0.0)
-            out.append(flag("short-rail", n["t"] - 0.1, n["hold_end"] + 0.1, [n["col"]], 0.5 + 0.5 * s,
+            sub = "len<50" if L < 0.05 else "len<100" if L < SHORT_RAIL else "thin"
+            out.append(flag("short-rail", n["t"] - 0.1, n["hold_end"] + 0.1, [n["col"]], sub,
                             length_ms=round(1000 * L, 1), occ=round(occ, 2)))
     return out
 
@@ -361,11 +391,12 @@ def rule_jack(cols, flashes):
         for a, b in zip(ns, ns[1:]):
             dt = b["t"] - a["t"]
             if 0.0 < dt < JACK:
-                out.append(flag("jack", a["t"] - 0.1, b["t"] + 0.1, [c], 0.4 + 0.6 * (JACK - dt) / JACK, gap_ms=round(1000 * dt, 1)))
+                top = next((x for x in JACK_BINS if dt < x), JACK)
+                out.append(flag("jack", a["t"] - 0.1, b["t"] + 0.1, [c], "gap<%d" % round(1000 * top), gap_ms=round(1000 * dt, 1)))
         fl = flashes.get(c, [])
         for n in ns:
             if n.get("hold_end") and 0.065 <= n["hold_end"] - n["t"] <= 0.16 and near(fl, n["hold_end"], 0.06):
-                out.append(flag("jack", n["t"] - 0.1, n["hold_end"] + 0.1, [c], 0.6,
+                out.append(flag("jack", n["t"] - 0.1, n["hold_end"] + 0.1, [c], "swallowed",
                                 swallowed=True, length_ms=round(1000 * (n["hold_end"] - n["t"]), 1)))
     return out
 
@@ -373,14 +404,19 @@ def rule_jack(cols, flashes):
 def rule_judgement_lane(notes, cols, rows, flashes, ncols, lats):
     out = []
     mid = MID.get(ncols, ())
+    all_ts = sorted(n["t"] for n in notes)
     for c in mid:
         ts = [n["t"] for n in cols.get(c, [])]
         for f in flashes.get(c, []):
-            if not near(ts, f, 0.07):
-                out.append(flag("judgement-lane", f - 0.15, f + 0.15, [c], 0.7, why="flash without a note"))
+            # a flash with no note of its own at an instant another column has one: a jump partner the
+            # extraction lost. Revision 0 flagged every lone flash; on tune, 5-7% of those with no row
+            # there held an error, and a lone flash overall held errors below the base rate
+            if not near(ts, f, 0.07) and near(all_ts, f, 0.05):
+                out.append(flag("judgement-lane", f - 0.15, f + 0.15, [c], "flash in a row", why="flash without a note"))
         for n in cols.get(c, []):
             if n["frames"] <= 6:
-                out.append(flag("judgement-lane", n["t"] - 0.15, n["t"] + 0.15, [c], 0.4, why="short streak", frames=n["frames"]))
+                out.append(flag("judgement-lane", n["t"] - 0.15, n["t"] + 0.15, [c], "short streak", why="short streak",
+                                frames=n["frames"]))
     # a hole in a regular stream: four rows at one spacing, a gap of two, four more at the spacing
     st = [t for t, _ in rows]
     for i in range(4, len(st) - 4):
@@ -392,8 +428,28 @@ def rule_judgement_lane(notes, cols, rows, flashes, ncols, lats):
             continue
         if np.all(np.abs(before - s) <= 0.012) and np.all(np.abs(after - s) <= 0.012) and abs(g - 2 * s) <= 0.015:
             hole = st[i - 1] + s
-            out.append(flag("judgement-lane", hole - 0.15, hole + 0.15, list(mid), 0.5, why="hole in a stream",
+            out.append(flag("judgement-lane", hole - 0.15, hole + 0.15, list(mid), "hole in a stream", why="hole in a stream",
                             spacing_ms=round(1000 * s, 1)))
+    # a thin row: in a regular stream whose rows carry at least k >= 2 notes (one neighbour of the eight
+    # may itself be thin, or hold a duplicate), a row with fewer - a note the judgement text or anything
+    # else hid from the extraction, as the D27's column-5 tap at 99.3 s, which a hole in the stream
+    # cannot see because the row is there. And its mirror, a thick row: more notes than all but one
+    # neighbour (an extra the extraction added)
+    cnt = [len({m["col"] for m in ns}) for _, ns in rows]
+    for i in range(4, len(rows) - 4):
+        d = np.diff(st[i - 4:i + 5])
+        s = float(np.median(d))
+        if s <= 0.04 or s > 0.25 or not np.all(np.abs(d - s) <= 0.012):
+            continue
+        nb = sorted(cnt[i - 4:i] + cnt[i + 1:i + 5])
+        if nb[1] >= 2 and cnt[i] < nb[1]:
+            have = {m["col"] for m in rows[i][1]}
+            lanes = [c for c in mid if c not in have] or [c for c in range(ncols) if c not in have]
+            out.append(flag("judgement-lane", st[i] - 0.15, st[i] + 0.15, lanes, "thin row", why="thin row",
+                            notes=cnt[i], neighbours=int(nb[1])))
+        elif cnt[i] > nb[-2]:
+            out.append(flag("judgement-lane", st[i] - 0.15, st[i] + 0.15, [m["col"] for m in rows[i][1]], "thick row",
+                            why="thick row", notes=cnt[i], neighbours=int(nb[-2])))
     return out
 
 
@@ -404,11 +460,14 @@ def rule_adjacent_lane(notes, cols, flashes, ncols):
     cts = {c: [n["t"] for n in cols.get(c, [])] for c in range(ncols)}
     for n in notes:
         c = n["col"]
-        if near(flashes.get(c, []), n["t"], FLASH_TOL):
+        # revision 1: only a short streak (on tune, a neighbour-flashed note on a streak over 12 frames
+        # held errors at 0.12 precision, about the base rate; 6 frames or fewer, 0.44-0.68)
+        if n["frames"] > ADJ_FRAMES or near(flashes.get(c, []), n["t"], FLASH_TOL):
             continue
         for d in (c - 1, c + 1):
             if 0 <= d < ncols and near(flashes.get(d, []), n["t"], FLASH_TOL) and not near(cts[d], n["t"], FLASH_TOL):
-                out.append(flag("adjacent-lane", n["t"] - 0.15, n["t"] + 0.15, [c, d], 0.8, why="neighbour flashed"))
+                out.append(flag("adjacent-lane", n["t"] - 0.15, n["t"] + 0.15, [c, d],
+                                "neighbour flashed fr<=%d" % (6 if n["frames"] <= 6 else ADJ_FRAMES), why="neighbour flashed"))
                 break
     srt = sorted(notes, key=lambda n: (n["t"], n["col"]))
     for i, a in enumerate(srt):
@@ -416,7 +475,8 @@ def rule_adjacent_lane(notes, cols, flashes, ncols):
             if b["t"] - a["t"] > 0.02:
                 break
             if abs(b["col"] - a["col"]) == 1 and min(a["frames"], b["frames"]) <= 4:
-                out.append(flag("adjacent-lane", a["t"] - 0.15, b["t"] + 0.15, [a["col"], b["col"]], 0.5, why="short streak beside"))
+                out.append(flag("adjacent-lane", a["t"] - 0.15, b["t"] + 0.15, [a["col"], b["col"]], "short streak beside",
+                                why="short streak beside"))
     return out
 
 
@@ -434,7 +494,7 @@ def rule_mirror(notes, ncols, span):
                 continue
             hi, lo = max(cnt[c], cnt[m]), min(cnt[c], cnt[m])
             if hi >= 8 and lo <= 0.2 * hi:
-                out.append(flag("mirror", t, t + 8.0, [c, m], 0.3, counts=[cnt[c], cnt[m]]))
+                out.append(flag("mirror", t, t + 8.0, [c, m], counts=[cnt[c], cnt[m]]))
         t += 4.0
     return out
 

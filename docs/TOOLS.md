@@ -1108,9 +1108,16 @@ neither the 12th- nor 16th-of-a-beat lattice of the tempo its own +-4 s aligns b
 `short-rail` (a hold whose rail ran under 0.10 s or read thin), `jack` (two notes in one column
 under 150 ms apart, or a short hold ending on its own column's flash), `triplet-snap` (a row on a
 triplet position alone among 16th-lattice rows), `judgement-lane` (the lanes the judgement text
-covers: a flash with no note, a short streak, a hole in a regular stream), `adjacent-lane` (a note
-whose receptor did not flash but a neighbour's did; two notes in adjacent lanes at one instant, one
-of them a short streak) and `mirror` (8 s where a column is nearly empty and its mirror is busy).
+covers: a flash with no note of its own while another column has one, a short streak, a hole in a
+regular stream, and in a regular stream a row with fewer or more notes than its neighbours),
+`adjacent-lane` (a note on a streak of 12 frames or fewer whose receptor did not flash but a
+neighbour's did; two notes in adjacent lanes at one instant, one of them a short streak) and
+`mirror` (8 s where a column is nearly empty and its mirror is busy). Since revision 1
+(2026-09-28, stamp `9ef848b901dc3121`) a flag's score is its sub-kind's rate of extraction errors
+per second of window measured on tune charts (`RATE`: 21 sub-kinds - a jack gap bin, a short-rail
+length bin and so on - fitted on split v1's 160-chart tune sample by
+`work/flags-1-scratch/rev1/fit_r1.py`), so `select` spends a budget on the kinds that held the most
+errors per second; a sub-kind with no fitted rate is an error, never a default score.
 The output also carries the two baselines a flag rule must beat: density-only and
 extractor-confidence, per 1 s bin. `ratchet` computes every subject twice - normally, and from a
 shadow checkout in the temp folder (tools/, sources/, work/ and videos/ by junction, no simfiles/)
