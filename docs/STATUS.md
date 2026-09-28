@@ -658,14 +658,18 @@ packets of 21 items (17 windows and 4 seeds), three per view, every window once 
   extraction sides with the authored claim (the 17 short holds, the jack, the missing note) - their
   answer rests on The Resistance's file alone, and they are scored and reported apart.
 
-**Flag recall at 10% of each chart's note span** (`work/flags-1-scratch/cal/b1/recall-10.json`):
+**Flag recall at 10% of each chart's note span, IN-SAMPLE** (`work/flags-1-scratch/cal/b1/recall-10.json`):
 20 of 41 known errors (0.488), against 4 (0.098) for density-only and 4 (0.098) for
 extractor-confidence; at 5% the same 20 against 2 and 2, at 20% 22 (0.537) against 11 and 13. The
 errors are the D27's 26 groups and the extraction's own 15 disagreements with the ten exact files
 (13 extra notes, 2 missed; four of the charts have none). 17 of the 20 are the D27's short holds; the
 five row shifts are invisible to any footage-only flag, because the footage-derived extraction had
-them right. Far from the bucket's stop (>= 90% at <= 10%): this is the baseline the rules are
-revised against.
+them right. Every one of the 41 sits on a tune-only chart: the D27 is named in code, and the ten
+exact charts are named above. So 0.488 is an in-sample (tune) figure. The rules may be revised
+against it, but it is never a baseline that a held-out number is compared with. That comparison is
+made only on split v1's validate side (below), with both baselines recomputed on the same charts.
+It was first written here as "the baseline" before any split existed (verification round 1). It is
+far from the bucket's stop (>= 90% at <= 10%).
 
 **Reader results, batch b1** (`sources/adjudication-calibration-2026-09-28.json`; the answers are
 review-ledger seq 5, the score seq 6): two blind readers per packet, 12 spawns. No reader opened
@@ -675,9 +679,16 @@ D10, lanes 4-5; the chart has no gimmicks, and the other reader answered correct
 unsure). Under the registered rule an unanswered seed counts as missed, so that reader is void for
 the packet, and its 17 windows could not be committed.
 - Committed (both views' reader pairs agree): **34 of 51 windows (coverage 0.667), all 34
-  correct**, one-sided CP95 lower bound 0.916. Same-view pairs were correct on 85 of 85, and
-  single readers on 187 of 187 committed answers. No window was disputed.
-- Must-not-ship: 27 of 39 committed, **zero false confirms**.
+  correct**, one-sided CP95 lower bound 0.916. Same-view pairs were correct on 85 of 85. Single
+  readers were correct on all 187 answers the valid readers gave: 136 on the 34 committed windows,
+  and 51 on the voided packet's 17 uncommitted windows (three valid readers each). No window was
+  disputed.
+- Must-not-ship: 27 of 39 committed, **zero false confirms**. That zero needs a qualifier. 17 of
+  the 27 have an all-zero truth: the 13 committed holds windows (truth 0, claim 1) and the 4
+  committed off-grid windows (the arrow sits next to a line, truth all 0). A reader who answered 0
+  to everything would also post zero false confirms on those 17, and no b1 seed tests that bias.
+  The zero that such a reader could not produce rests on the other 10 (9 lanes, 1 counter), whose
+  truths are non-zero.
 - By question: lanes 17 of 26 committed, all correct (CP95 0.838); holds 13 of 19 (0.794);
   counter 4 of 6 (0.473).
 - By class (committed of windows, every one correct): short rail 13/20, off-grid 4/5, controls
@@ -694,6 +705,60 @@ the packet, and its 17 windows could not be committed.
 - Post-hoc sensitivity, which is not the registered rule and is used for nothing: had an UNSURE on
   a seed counted as an abstention instead of a miss, the voided reader's 17 window answers all
   agree with its partner and with the key, and b1 would commit 51 of 51 (CP95 0.943).
+
+**The held-out split, and verification round 1's corrections (2026-09-28).** Round 1 of
+verification found no frozen split behind the recall figure. The loop rules require one before any
+baseline is recorded: three-way, hashed, grouped by song family and video, with every chart named
+in the docs or code tune-only. `tools/review_split.py` now builds that split. Split v1
+(`sources/review-split-flags-1-v1.json`, sha256 `8d1b9f1c2408`) was frozen by committed code
+(`80a167a`) and registered as review-ledger seq 7, before any held-out number existed. The flags
+rules' stamp `fad263c82589551a` (the stamp seq 2 recorded for b1's flags outputs) was registered
+as seq 8.
+- Population: 537 untouched exact charts with an extraction, in 237 groups (title family, video
+  and song file joined).
+- Tune-only: 292 charts, in 113 pinned groups. These are the charts named in any doc or tool at
+  the tip of any of the 11 local branches, in any commit message, in the loop plan or the
+  orchestrator's records at the top of work/, in a top-level work/ file name or in the b1 key.
+  They also include every chart on the video of a named chart or of a calibration subject, and
+  every chart grouped with one of those. The extraction loop's two tuning samples count among
+  them, since the extractor was fitted there. The D27 and the ten b1 charts are tune-only by name.
+- The unpinned groups were dealt in thirds, skin by skin. Split v1 is **tune 374, validate 82,
+  sealed 81**. Only 2 XX-skin charts are on each held-out side: 25 of the 34 are pinned, and the
+  other 9 were dealt in thirds.
+- Looks are capped. A held-out grade is a `review_packet.py recall --look` that writes its ledger
+  row before the number exists. Validate gets 4 looks (a baseline and three revisions, the
+  bucket's stop) and sealed gets 1, at the stop. A look needs a rules stamp registered before it.
+  Drilled on a copy of the ledger: the fifth validate look, a second sealed look and an
+  unregistered stamp are all refused.
+- `review_split.py check` re-runs the scan over today's text and exits 1 if any validate or sealed
+  chart has been named since the freeze. It passed after this section was committed. From b2,
+  calibration batches draw their charts from the tune side only.
+- b1's recall files now carry the split and an `in_sample: true` label (ledger seq 10), with their
+  numbers unchanged.
+
+b1's seeds (the second finding) were all one stimulus. All 12 were lanes questions whose truth was
+exactly one arrow across two lanes, all drawn from the XX and Phoenix skins. None came from Phoenix
+2 official, where 31 of the 51 windows sit, and none was a holds or counter seed. The "50/50 by
+polarity" existed only in a scripted claim that readers never see. From b2 every packet carries one
+seed of each kind: lanes with nothing to count, lanes with one or two arrows, a lane of taps with no
+hold, a lane with a real hold, and a counter pair. Seeds are shared over the skins in proportion to
+the windows. Phoenix 2 official seeds come from the D27's video, where The Resistance's file, the
+authored file, the extraction and the flashes all agree, because no untouched exact chart has
+Phoenix 2 official footage. A dry run of a b2-shaped build (scratch key, nothing registered) gave
+15 seeds: 6 answer zero, 6 answer one or two, and 3 are counter pairs. 6 of them sit on Phoenix 2
+official, 4 on the XX pack era, and the other 5 on three more eras. The same dry run gave 9
+real-hold controls with truth >= 1, three each under 150 ms, at 150-500 ms and longer, plus 5
+must-not-ship holds written as taps (truth 1, claim 0). So the holds question can now fail a
+reader who always answers 0. Hold windows needed one change to the flash test. It had turned down
+199 of 209 hold windows on four dry-run charts, because a hold's head is judged without the tap
+flash. For those windows the test now asks only taps, and the extraction's head and read bar stand
+for the hold.
+
+The review ledger's seq 6 hashed `sources/adjudication-calibration-2026-09-28.json` as its CRLF
+working copy (`a08f7cb8cc99`). The blob committed in b68ac50 is LF and hashes to `bdb964642a1b`.
+Rows now also record `sha256_lf` for a text file holding CRLF. Seq 9 gives seq 6 that blob as an
+alias, and `review_ledger.py check` verifies every named file by its bytes, its line-end twin or
+an alias.
 
 ## Beyond the census (sized 2026-09-06, listed in full 2026-09-08)
 
