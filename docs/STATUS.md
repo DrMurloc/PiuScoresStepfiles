@@ -610,6 +610,67 @@ AiNqD7lZjiM (Beat of The War S21, 66 decode errors and a stop at 15 s). The owne
 now enforced in every worklist that can ship: Slam D24, which sat in the extraction loop's
 worklist as a PARK, is skipped with its reason.
 
+## Flags and a blind spot-check, phase 1: calibration (2026-09-28)
+
+Bucket 8 of the loop plan, on the local branch `loops/flags-1`: the review architecture, built and
+measured before anything is allowed to rely on it. Nothing in this section edits a stepfile, so
+the snapshot is exactly as far behind as it was.
+
+**The tools** (TOOLS.md, "Looking at a window"). `flags.py` names the seconds of an extraction to
+look at, in eight classes, from the video's cached sprite pass, counter scan and lane fit alone -
+it takes no file argument and never reads a stepfile, and its `ratchet` recomputes every subject
+from a shadow checkout with no `simfiles/` (every real one refused by an audit hook) and demands
+identical bytes: SAME on all 11 calibration subjects, and both planted peeks at `simfiles/` (by a
+relative and by an absolute path) are caught. `review_packet.py` builds blind packets a reader
+counts or transcribes from, and `review_ledger.py` is the hash-chained record every label key,
+release, answer set and score goes into (a key is registered before a packet exists).
+
+**The D27's items, measured under the pinned converter.** The authored L (PIU Edit) D27
+(`work/authored-new/L_PIU_Edit.ssc`) against The Resistance's file, note by note in video time
+(both fitted to the extraction at +1.471 s): 26 item groups, 27 notes - 17 taps written as 32 ms
+holds, one tap written as a 129 ms hold that swallowed the next tap of its column (a jack of two:
+one group, two notes), 5 rows written 65 ms early (the extraction had every one of them where The
+Resistance does; author_new's quantisation moved them), one hold written 129 ms where it runs 194,
+one missing tap in a judgement-text lane (column 5 of 10), and the final hold. Fixing each group alone changes the converter's total for **6 of the 26 and leaves
+it unchanged for 20**: the plan's "20 of which change the count" is the count-NEUTRAL number.
+
+**Batch b1** (key `work/blind-keys/flags-1/b1.json`, registered as review-ledger seq 1, sha
+`a47876117888`; flags outputs registered as seq 2-3 before release): 51 windows and 12 seeds in six
+packets of 21 items (17 windows and 4 seeds), three per view, every window once in each view.
+- D27, must-not-ship: 25 of the 26 groups get a window - 17 `holds` (short rail), 5 `lanes` with
+  one line between the row's two positions (off-grid), 1 jack, 1 missing note (judgement lane), 1
+  `counter` (the 129/194 ms hold, the one count-changing group with a clean counter window). The
+  final hold has none: the authored hold runs past the end of the video. (The commit that added
+  the builder says 24; it is 25.)
+- Ten untouched exact charts (PROTECTED at the import, untouched since, extraction >= 98%/98%;
+  salted over skin, centre/split band and full combo: Passacaglia S4, Jonathan's Dream S18, Money
+  S9 on the XX skin; VANISH D10, MURDOCH D14, Clematis Rapsodia S15, Halcyon S18, Nxde D15,
+  INFINITY D10, Cycling! S19 on Phoenix): 14 scripted perturbations in windows where file,
+  extraction and flashes agree (adjacent lane 2, jack 2, judgement lane 3, mirror 3, short rail 2,
+  triplet snap 1, combo stretch 1; six found no site that passed the guards - a beat of 0.25-0.75 s
+  and a shift of at least 40 px for the timing ones, a clean window where file and extraction agree
+  for all - and are listed as dropped in the key: both of VANISH D10's and Nxde D15's timing shifts,
+  both of Passacaglia S4's) and 6 agreement controls; 6 D27 controls.
+- By skin: Phoenix 2 official 25 must-not-ship / 6 should-ship, Phoenix 10 / 6, XX 4 / 0 - no
+  class comes near 149 in any skin, so this batch measures, it cannot clear anything.
+- By evidence: 26 windows where the file and the extraction agree on the answer, 6 counter windows
+  where the file's count and the counter scan's reads agree, and 19 D27 windows where the
+  extraction sides with the authored claim (the 17 short holds, the jack, the missing note) - their
+  answer rests on The Resistance's file alone, and they are scored and reported apart.
+
+**Flag recall at 10% of each chart's note span** (`work/flags-1-scratch/cal/b1/recall-10.json`):
+20 of 41 known errors (0.488), against 4 (0.098) for density-only and 4 (0.098) for
+extractor-confidence; at 5% the same 20 against 2 and 2, at 20% 22 (0.537) against 11 and 13. The
+errors are the D27's 26 groups and the extraction's own 15 disagreements with the ten exact files
+(13 extra notes, 2 missed; four of the charts have none). 17 of the 20 are the D27's short holds; the
+five row shifts are invisible to any footage-only flag, because the footage-derived extraction had
+them right. Far from the bucket's stop (>= 90% at <= 10%): this is the baseline the rules are
+revised against.
+
+**Reader results**: pending - the packets go to two blind readers per packet, and `score` reports
+coverage, accuracy, the one-sided 95% Clopper-Pearson lower bound and false confirms per class,
+per skin, per question and per evidence tag, to `sources/adjudication-calibration-<date>.json`.
+
 ## Beyond the census (sized 2026-09-06, listed in full 2026-09-08)
 
 The census was the *blatantly* wrong 121 — its cut was narrow on purpose: taps above the
