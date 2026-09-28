@@ -955,7 +955,7 @@ by eye - never label a frame you have not looked at - and carries on numbering f
 atlas already holds. A frame is skipped unless it splits into exactly as many glyphs as its
 value has digits, which is what a note scrolling past the digits usually prevents.
 
-**`counter_bench.py freeze | crop | jobs | score | verify | labels | register | grade | gate | throughput | audit | harvest | packets | answers | replay | manifest-baseline | probe-font | record`**
+**`counter_bench.py freeze | crop | jobs | score | verify | labels | register | grade | gate | throughput | audit | itemize | harvest | packets | answers | replay | manifest-baseline | probe-font | record`**
 The counter reader's benchmark (loop bucket 3): how well a set of digit templates reads the
 counter, graded against labels the reader never produced. It writes only under
 `work/counter-bench/`, `work/blind/counter-1/` and `work/blind-keys/counter-1/`; the committed record
@@ -1020,6 +1020,17 @@ and every grading phase asserts the three certification ledgers still hash as at
 - **`audit --rev N`** per template: wins and precision at 0.6 and 0.7, which true digits it takes,
   its connected components, and what removing it would do (the runner-up takes its wins). Tune
   only: a held-out split is read by `grade --rev` alone, through the ledger.
+  **`itemize --base A --head B`** names the frames behind a gate's counts, tune only and
+  report-only (it changes no count `gate` reads): per floor, every labelled frame B reads wrong
+  where A read it right, abstained, or read another wrong value, classed by B's error - `adjacent`
+  (one off F(cut), with the distance in song seconds from the cut to the judged event that
+  separates read and label), `eleven` (F holds "11" and the read drops one of those 1s), `length`
+  (any other digit-count mismatch), `digit` - and the aligned glyphs B gets wrong that A got right,
+  by true digit, B's digit and B's template. Written to `work/counter-bench/audits/itemize-A-B.tune.json`.
+  A revision is materialized by `write_atlas` (digit glyphs `d<digit>_<name>`), which reads the
+  directory back and refuses unless it classifies alike: the same (template, digit) set and the
+  digits met in the same order. Order inside one digit cannot change a read (a tie there names
+  that digit at that score), and a harvested glyph's file stem sorts differently from its pool name.
   **`harvest`** picks candidate glyphs from TUNE labels only (one component, no rail column, nothing
   fused below), greedily by the reads they would fix on tune, each pooled with its provenance.
   **`packets`** writes blind packets (one glyph per item, opaque names, the same question, no

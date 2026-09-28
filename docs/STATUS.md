@@ -920,6 +920,99 @@ bands (`counter-1-probe1`, 581 jobs; 4 bands have no cached video): the P2 font'
 change, so which font a band reads in does not wait on this one. The certified backfill waits on an
 accepted atlas, as before.
 
+## The combo-counter bench: the 9 confirmed and held out, the gate itemized (2026-09-28)
+
+Bucket 3, on `loops/counter-1`. c9_h9a_1 now meets both admission bars: the owner's (its F(cut)
+label confirmed by two seeded blind readers) and the bucket's (held-out precision >= 0.98). The
+revision that carries it, rev2b = rev0 + c9_h9a_1, still fails the revision gate's letter on tune
+and on validate, in the same three classes, none of them a read rev0 had right. Nothing is
+materialized into `tools/atlas-combo`; the rev2b atlas is staged. No stepfile changed; the
+snapshot is exactly as far behind as it was.
+
+**Evidence classes.** Labels are F(cut) from PROTECTED exact files under the census clocks. The
+blind read is the only eye-read, and it confirms a label, never supplies one. Two held-out looks
+are spent (validate: rev0, rev2b; 2 of 24; sealed 0 of 6). Frame-level classification below is
+tune only; validate is read only through `grade`. The certification ledgers still hash as at the
+freeze.
+
+**The blind read** (batch `h9a-r1`, packet `b332653d64`: the candidate among 6 digit seeds from
+tune rest frames and 2 known-X seeds). Both readers answered 9 for c9_h9a_1. Both got 6 of 6 digit
+seeds and 2 of 2 X seeds. Every file either opened was inside the packet. Their answer files are
+byte-identical (they agree on every item), and their transcripts differ (the confidences they
+gave), with the sha256 of each in `h9a-r1.audit.json`.
+
+**Held-out precision.** On validate (28 charts, 12,128 labelled frames, 957 aligned true-9 glyphs),
+c9_h9a_1 wins 810 glyphs at 0.50 with precision 0.9827; 790 at 0.60, 0.9962; 778 at 0.70, 0.9987;
+389 at 0.85, 0.9974. It clears 0.98 at every floor.
+
+| floor | split | rev | wrong of confident | disagree / label | off-chain | 9 as 5 | value +-1 | recall of 9 | finals = P+G |
+|---|---|---|---|---|---|---|---|---|---|
+| 0.60 | validate | rev0 | 25.36% | 0.1236 | 22.42% | 934 | 19 | 0.001 | 37 of 57 (0 of 16 with a 9) |
+| 0.60 | validate | rev2b | 9.19% | 0.0449 | 6.59% | 2 | 15 | 0.823 | 51 of 57 (14 of 16) |
+| 0.70 | validate | rev0 | 17.00% | 0.0737 | 14.36% | 532 | 5 | 0 | 37 of 57 |
+| 0.70 | validate | rev2b | 6.65% | 0.0312 | 3.90% | 2 | 6 | 0.812 | 51 of 57 |
+| 0.85 | validate | rev0 | 6.55% | 0.0155 | 3.95% | 0 | 2 | 0 | 24 of 57 |
+| 0.85 | validate | rev2b | 5.64% | 0.0157 | 3.37% | 0 | 3 | 0.405 | 32 of 57 |
+
+**The gate on validate fails 12 criteria**, at the floors and in the kinds the tune gate failed:
+recall of 3 and 8 and precision of 3 at 0.50-0.55; value +-1 up by one at 0.70, 0.75, 0.80 and
+0.85; disagreement at 0.85 only (0.01550 -> 0.01567 per label, 2 frames of 12,128).
+
+**What the tune failures are** (`counter_bench.py itemize --base rev0 --head rev2b`, new this
+pass). From 0.55 up, rev2b reads wrong **no frame rev0 read right**. At 0.50 it reads 4 such frames
+wrong, all at confidence 0.53-0.55, each an 8 read as 9 (BOCA S14 and STAGER S11 248 read 249, Set
+Me Up S14 383 read 393, TOMBOY S17 863 read 963). Every frame rev2b newly reads wrong at 0.55 or
+above is one rev0 abstained on; from 0.60 up every one of them is a value holding a 9 that rev0
+could not read and rev2b now can, carrying a defect that is not the template's (at 0.55, 3 of the
+14 have no 9 in F: 863 read 963, 550 read 690, 210 read 2199).
+- **The "11" frames.** At 0.85, 13 of rev2b's 17 newly wrong frames, and 15 of 23 at 0.80, are
+  F = 119 read 19. **Correction to the section above**: it said an 11 collapses into one 1. A
+  decode of 16 such frames and 10 controls (`work/counter-1-scratch/r5/gapprobe.json`, a slot job)
+  shows otherwise. The two 1s are separate boxes, 27-28 px wide. The gap between them is 30-31 px,
+  and `digit_boxes`' run-split limit is 0.6 x DIGIT_W x scale = 29.1-29.9 px. The row splits there
+  and the wider run wins. The digits sit on a 58 px pitch, with a 1 drawn 11 px into its cell;
+  every other digit gap measured 5-19 px. Boxes from the background turned up 30 and 32 px from
+  the digits in the same frames (and farther out), so nudging the limit would admit them. A pitch
+  rule is the candidate fix. It changes `digit_boxes`, which re-keys every crop and every scan.
+- **Other digit-count errors.** 3 at 0.85 and 7 at 0.80: a dropped leading digit (259 read 59), a
+  leading 0 read as a 5 (090 read 590), a wide glyph split in three (499 read 4959).
+- **Value +-1.** The additions are Love Is A Danger Zone (Cranky Mix) S17: 978 read 979 (0.19 s
+  before the next judged event) and 979 read 980 (0.13 s before it), both abstentions under rev0.
+  Every value +-1 read at 0.75 or above, under both revisions, is one ahead of F(cut), and within
+  0.25 s of the next judged event (0.15 s at 0.85). That is the counter showing an event early
+  against its label, not a misread digit. 47 of the 125 labelled charts carry the default display
+  lag of 0.100 s, because fewer than 15 isolated taps were available to measure it; Cranky Mix S17
+  (5 taps) is one of them. The one +-1 that is a misread, Headless Chicken S10 at 88.5 s (F 290
+  read 291), was wrong under rev0 too (251): a 0 read as 1.
+
+**No template fixes what is left.** A second harvest against rev2b (digits 0, 3, 5, 6, 7, 8, 9;
+per digit 2; floor 0.5; four parallel jobs, `counter-1-h2`) found one candidate, c7_h2b_1 (Smells
+Like A Chocolate S3, 9BFsXKRfP18 band L at 106.33 s: tune gain 33, precision 0.9921 over 1,010
+glyphs). rev3 = rev2b + c7_h2b_1 was registered and graded on tune. It is worse than rev2b on
+off-chain reads and disagreement at every floor from 0.55 to 0.85, and on the precision of 7 at
+0.50-0.65. It is rejected, with no blind read spent on it. The 0-read-as-1 frames are occlusions,
+not a missing glyph: 78 of the 80 true-0 glyphs rev2b reads as 1 at 0.6 have a component running
+below the box (a note fused to the digit), so none is eligible for harvest.
+
+**Throughput** (`counter-1-thr2`, read_frame on 600 frames, best of 3): rev0 14.36 s, rev2b
+14.24 s (-0.8%). On this shared machine the measure moves by about 15% either way: rev2 holds as
+many templates as rev0 and timed 16.2% slower, and rev2c timed 12.6% faster.
+
+**Staged, not committed:** the rev2b atlas under `work/counter-1-scratch/owner/rev2b/atlas-combo/`.
+Against `tools/atlas-combo` it adds one file, `d9_c9_h9a_1.png` (sha256 b7a11709...), and changes
+nothing else. The atlas digest goes from 41482c62ee98d35f to 8ad70b3bf81bdfda. Across all 425,054
+tune frames it reads the same as rev2b. The file sorts after `d9_1` where the pool name sorts before
+it; order inside one digit cannot change a read, and `write_atlas`'s read-back check now tests what
+a read depends on, not the order.
+
+**Also:** Full Moon S20 is labelled (`labels --decode`: sealed, 444 labelled frames, 329 at rest,
+lag 0.100 on 7 taps), so all 21 sealed bench charts are labelled (tune 76 of 77: Gargoyle S4 still
+has no clock; validate 28 of 28). The validate finals tail (Sorceress Elise D13) is cropped
+(`counter-1-vt2`). `counter-1-crops9` is
+at 269 of 301, all tails; `counter-1-post9` scores them and re-grades rev0 and rev2b on tune once
+it finishes. `probe-font` restarts as `counter-1-probe2` (581 jobs, 1 lane); `counter-1-probe1` was
+stopped at 0 of 581 so the crop tails could have the lane.
+
 ## Beyond the census (sized 2026-09-06, listed in full 2026-09-08)
 
 The census was the *blatantly* wrong 121 — its cut was narrow on purpose: taps above the

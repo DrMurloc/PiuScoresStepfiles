@@ -59,6 +59,7 @@
 #   python -X utf8 -B tools/counter_bench.py gate --base <grade.json> --head <grade.json> [--throughput-drop X]
 #   python -X utf8 -B tools/counter_bench.py throughput --revs rev0,revN [--vid V --band B] [--frames N]
 #   python -X utf8 -B tools/counter_bench.py audit --rev NAME [--split tune]
+#   python -X utf8 -B tools/counter_bench.py itemize --base REV --head REV
 #   python -X utf8 -B tools/counter_bench.py harvest --rev NAME --batch B [--per-digit N] [--digits 0123456789] [--floor F]
 #   python -X utf8 -B tools/counter_bench.py packets --batch B [--templates REV] [--candidates B] [--seed-source rest|p2atlas] [--x-seeds-per-packet N]
 #   python -X utf8 -B tools/counter_bench.py answers --batch B --a <answers.json> --b <answers.json> [--a-transcript P --b-transcript P]
@@ -1109,9 +1110,26 @@ def write_atlas(name, out_dir):
             with open(p, "rb") as f, open(dst, "wb") as g:
                 g.write(f.read())
     back = atlas_templates(out_dir)
-    if tpl_set_digest(back) != tpl_set_digest(tpls):
+    if not same_reads(back, tpls):
         sys.exit("the written atlas does not read back as revision %s" % name)
     return out_dir
+
+
+def same_reads(a, b):
+    """Two template lists classify every glyph alike: the same (sha, digit) set, and the digits met
+    in the same order. classify keeps the first strictly best score, so only a tie between templates
+    of DIFFERENT digits could be settled by order, and that is settled by the digit order; a tie
+    inside one digit's list names that digit at that score whichever wins. A harvested glyph's file
+    stem (d9_c9_h9a_1) sorts after d9_1 where its pool name (c9_h9a_1) sorts before, so a
+    materialized atlas can hold a revision's templates in another order inside one digit - which no
+    read can see - and tpl_set_digest, which hashes the order, is not the test."""
+    def firsts(t):
+        seen = []
+        for _, d, _ in t:
+            if d not in seen:
+                seen.append(d)
+        return seen
+    return sorted((s, d) for s, d, _ in a) == sorted((s, d) for s, d, _ in b) and firsts(a) == firsts(b)
 
 
 # ---------------------------------------------------------------- labels: F(cut) under a frozen clock
@@ -1694,9 +1712,108 @@ def op_audit():
     return 0
 
 
+def _eleven_short(v, F):
+    """The read is F with one 1 of a "11" dropped (the counter shows both 1s; the reader keeps one)."""
+    sv, sF = str(v), str(F)
+    return len(sv) == len(sF) - 1 and any(sF[k] == "1" and "11" in sF[max(0, k - 1):k + 2] and sF[:k] + sF[k + 1:] == sv
+                                          for k in range(len(sF)))
+
+
+def op_itemize():
+    """itemize --base REV --head REV: the frames behind a gate's counts, tune only (a held-out split is
+    read only by `grade`). Per floor, every labelled frame the head reads wrong that the base did not
+    (or read wrong otherwise), in classes: `adjacent` (one off F(cut), with the distance in song
+    seconds from its cut to the judged event that separates the read from the label), `eleven` (F
+    holds "11" and the read drops one of those 1s), `length` (any other digit-count mismatch) and
+    `digit` (same length, another digit); and per floor the aligned glyphs whose digit the head gets
+    wrong where the base got it right, by (true digit, head digit, template). Report-only: it
+    changes no count the gate reads."""
+    base, head = arg("--base"), arg("--head")
+    if arg("--split", "tune") != "tune":
+        sys.exit("REFUSED: itemize reads frames, and a held-out split is read only by `grade --rev`, through the ledger")
+    import trace_audit as TA
+    import tick_repair as T
+    _, tb = load_rev(base)
+    _, th = load_rev(head)
+    fz = load_freeze()
+    labels = load_labels()
+    seen = []
+    new = {f: defaultdict(list) for f in FLOORS}
+    fixed = {f: Counter() for f in FLOORS}
+    glyph_lost = {f: Counter() for f in FLOORS}
+    glyph_won = {f: Counter() for f in FLOORS}
+    for r in fz["charts"]:
+        if not r["bench"] or r["split"] != "tune" or r["chart"] not in labels:
+            continue
+        m, lz = labels[r["chart"]]
+        seen.append((r["vid"], r["band"]))
+        ev = TA.load_events(os.path.join(ROOT, "simfiles", *r["ssc_rel"].split("/")), r["tag"])
+        E = ev["times"]
+        clock = T.Clock(m["a"], m["b"])
+        clock.lag = m["lag"]
+        rb = band_reads(r["vid"], r["band"], tb)
+        rh = band_reads(r["vid"], r["band"], th)
+        _band_cache.pop((r["vid"], r["band"], STRIDE), None)
+        z = rb.z
+        for i, F in zip(lz["idx"].tolist(), lz["F"].tolist()):
+            vb, cb, vh, ch = rb.vals[i], rb.confs[i], rh.vals[i], rh.confs[i]
+            al = aligned(z, i, F)
+            for f in FLOORS:
+                wb = vb is not None and cb >= f and vb != F
+                wh = vh is not None and ch >= f and vh != F
+                if wb and not wh:
+                    fixed[f]["fixed"] += 1
+                if wh and not (wb and vb == vh):
+                    was = "wrong" if wb else "right" if (vb == F and cb >= f) else "abstain"
+                    fixed[f]["newly wrong" if was != "wrong" else "wrong both, another value"] += 1
+                    if abs(vh - F) == 1:
+                        cut = clock.cut(float(z["t"][i]))
+                        dist = (E[F] - cut) if vh == F + 1 else (cut - E[F - 1])
+                        kind = "adjacent"
+                    else:
+                        dist = None
+                        kind = "eleven" if _eleven_short(vh, F) else "length" if len(str(vh)) != len(str(F)) else "digit"
+                    new[f][kind].append(dict(chart=r["chart"], t=round(float(z["t"][i]), 3), F=F, head=vh, head_conf=round(float(ch), 3),
+                                             base=vb, base_conf=round(float(cb), 3), was=was,
+                                             sign=("+1" if vh > F else "-1") if kind == "adjacent" else None,
+                                             event_s=None if dist is None else round(dist, 3)))
+                if al is None:
+                    continue
+                for k, d in al:
+                    sb, sh = float(rb.g_score[k]), float(rh.g_score[k])
+                    okb = sb >= max(f, 0.5) and str(rb.g_dig[k]) == d
+                    okh = sh >= max(f, 0.5) and str(rh.g_dig[k]) == d
+                    name = th[int(rh.u_tpl[z["g_uid"][k]])][2]
+                    if okb and not okh:
+                        glyph_lost[f][(d, str(rh.g_dig[k]) if sh >= max(f, 0.5) else "-", name)] += 1
+                    elif okh and not okb:
+                        glyph_won[f][d] += 1
+    note_tune_look("itemize", head, seen, "base %s" % base)
+    out = dict(base=base, head=head, split="tune", floors={})
+    print("itemize %s -> %s on tune: labelled frames the head reads wrong where the base read them right, abstained, or read "
+          "another wrong value; by the head's error, (newly wrong / wrong both, another value)" % (base, head))
+    for f in FLOORS:
+        cls = {k: "%d/%d" % (sum(x["was"] != "wrong" for x in v), sum(x["was"] == "wrong" for x in v)) for k, v in sorted(new[f].items())}
+        adj = new[f].get("adjacent", [])
+        near = Counter("<=%.2f s" % next(x for x in (0.10, 0.15, 0.25, 0.40, 9.99) if a["event_s"] <= x) for a in adj)
+        out["floors"]["%.2f" % f] = dict(head_wrong=cls, counts=dict(fixed[f]), adjacent_event_s=dict(sorted(near.items())),
+                                         frames={k: v for k, v in sorted(new[f].items())},
+                                         glyphs_lost=[dict(true=d, head=h, template=n, glyphs=c) for (d, h, n), c in glyph_lost[f].most_common()],
+                                         glyphs_won=dict(sorted(glyph_won[f].items())))
+        print("  %.2f  %-62s newly wrong %4d, fixed %5d   adjacent's event: %s   glyphs lost %s" % (
+            f, cls, fixed[f]["newly wrong"], fixed[f]["fixed"], dict(sorted(near.items())),
+            dict(Counter({"%s>%s (%s)" % k: c for k, c in glyph_lost[f].items()}).most_common(4))))
+    p = os.path.join(BENCH, "audits", "itemize-%s-%s.tune.json" % (base, head))
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    A.write_json(p, out, encoding="utf-8", indent=1, sort_keys=True)
+    print("wrote", rel(p))
+    return 0
+
+
 OPS["gate"] = op_gate
 OPS["throughput"] = op_throughput
 OPS["audit"] = op_audit
+OPS["itemize"] = op_itemize
 
 
 # ---------------------------------------------------------------- harvest: candidate glyphs from the tune split's labels
