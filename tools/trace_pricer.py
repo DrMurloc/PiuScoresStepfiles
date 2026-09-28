@@ -67,9 +67,14 @@
 # clock the census cannot serve parks it; the audit runs with decoding off), a survey job writes
 # nothing outside this loop's scratch and the audit's (atomicio.forbid_writes), ORACLE_CONFLICT,
 # quarantine, owner-revisit and identity-overlay charts are out of every population, and every record
-# is stamped with the pricer version, the census, the base file, the scan and the atlas, so a resume
-# refuses a stale record. The pricer version hashes this file's syntax tree without its docstrings
+# is stamped with the pricer version, the census, the base files, the scan, its seal and the atlas;
+# a resume and the ledger both re-check every stamp against today's inputs (stamps_current), so
+# neither serves a stale record. The pricer version hashes this file's syntax tree without its docstrings
 # (comments are never in it), so a record outlives an edit to the prose and no edit to the code.
+# SCAN_POLICY lets the pricer READ a legacy scan (no completion sidecar) while the owner rules on it,
+# which relaxes the bucket's guard 1 ("only sealed #3 scans are read"); a SHIP-CANDIDATE still needs
+# a sealed scan (SHIP_NEEDS_SEALED_SCAN), and a chart that would be one on a legacy scan parks with its
+# evidence kept. A held-out split of a population whose looks are spent is refused (SPENT).
 import os  # noqa: E401
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -116,7 +121,11 @@ PARAMS = dict(
     plateau_min_half=2,   # ...and this many in one half of the frames
 )
 SCAN_POLICY = "complete"   # "sealed": a scan with its completion sidecar only; "complete": also a legacy scan that
-                           # parses and reaches within 3 s of its video's end (fsck's rule), sha-pinned in the record
+                           # parses and reaches within 3 s of its video's end (fsck's rule), sha-pinned in the record.
+                           # "complete" relaxes the bucket's guard 1 for PRICING only, pending the owner's scan-policy ruling
+SHIP_NEEDS_SEALED_SCAN = True   # guard 1 for every SHIP-CANDIDATE whatever SCAN_POLICY reads: a chart that would be a
+                                # candidate on a legacy scan is a PARK ("legacy scan (awaiting the scan-policy ruling)"),
+                                # every piece of its evidence kept; only the owner's ruling changes this
 
 
 def arg(name, default=None):
@@ -625,6 +634,45 @@ HARNESS_DIR = os.path.join(SCRATCH, "harness")
 POPULATION = os.path.join(HARNESS_DIR, "population-v2.json")   # v1 (2026-09-28 07:20) held out three research-seen charts; no look was taken on it
 SEED = 20260928
 PER_CHART = 6          # regions injected per chart (each +1 and, where a tick is there to take, -1): the research protocol
+HELDOUT_LOOKS = os.path.join(HARNESS_DIR, "heldout-looks.jsonl")   # next to the population: every look at a held-out split, hash-chained
+# A population whose held-out splits have been looked at by more than the one pricer they were drawn to
+# grade is spent: every later revision is graded on a freshly drawn population, never on these splits
+# again (the full account of each look is in HELDOUT_LOOKS). Keyed by the population file's LF sha256.
+SPENT = {
+    "fb33a493b3270003a9c6230456f8011f71d58fd4d038eba1f65999594ef9dff5":
+        "population v2: validate and sealed were looked at by the research prototype (07:43, split all), by pricer "
+        "a4e89b1a (07:46 validate, 07:48 sealed) and by the rejected 35 ms revision-2 candidate c4e3e7f5 (08:06 "
+        "validate, 08:07 sealed), 2026-09-28. Spent for every later revision: draw population v3 with every v2 "
+        "chart forced into tune.",
+}
+HELDOUT = ("validate", "sealed", "all")
+_POP_SHA = {}
+
+
+def population_sha(path=None):
+    path = path or POPULATION
+    if path not in _POP_SHA:
+        _POP_SHA[path] = sha(_lf(path))
+    return _POP_SHA[path]
+
+
+def heldout_refusal(split, path=None):
+    """Why a run on this split of the population is refused, or None: a held-out split of a spent
+    population is never priced again, by any pricer, through `harness run` or around it."""
+    if split in HELDOUT and population_sha(path) in SPENT:
+        return "refused: %s's held-out splits are spent - %s" % (os.path.basename(path or POPULATION), SPENT[population_sha(path)])
+    return None
+
+
+def append_look(row):
+    """One held-out look onto HELDOUT_LOOKS, chained to the line before it (lanefit's format)."""
+    prev = "0" * 64
+    text = open(HELDOUT_LOOKS, encoding="utf-8").read() if os.path.exists(HELDOUT_LOOKS) else ""
+    lines = [ln for ln in text.splitlines() if ln.strip()]
+    if lines:
+        prev = sha(lines[-1].encode("utf-8"))
+    A.write_text(HELDOUT_LOOKS, text + json.dumps(dict(row, prev=prev), sort_keys=True, ensure_ascii=False) + "\n",
+                 encoding="utf-8", newline="\n")
 
 
 def excluded():
@@ -783,6 +831,9 @@ def classify(v, k, sign):
 
 def _harness_job(job):
     c, rows, pricer = job
+    why = heldout_refusal(c.get("split"))
+    if why:
+        raise RuntimeError(why)       # a script that calls the job directly is refused too
     inp = load_inputs(c["c"], os.path.join(ROOT, "simfiles", *c["c"]["ssc_rel"].split("/")), clock=c["clock"])
     if inp.get("park"):
         return [dict(chart=c["c"]["chart"], region=p["region"], sign=p["sign"], out="input: " + inp["park"]) for p in rows]
@@ -808,6 +859,9 @@ def harness_run(split, pricer, workers):
     pop = A.load_json(POPULATION)
     if pop is None:
         sys.exit("no frozen population: run `harness freeze` first")
+    why = heldout_refusal(split)
+    if why:
+        sys.exit(why)
     allc = E.charts()
     charts = {r["chart"]: r for r in pop["charts"] if split == "all" or r["split"] == split}
     by = {}
@@ -829,6 +883,11 @@ def harness_run(split, pricer, workers):
                seconds=round(time.time() - t0, 1))
     path = os.path.join(HARNESS_DIR, "run-%s-%s.json" % (pricer, split))
     A.write_json(path, doc, encoding="utf-8", ensure_ascii=False, indent=1)
+    if split in HELDOUT:
+        append_look(dict(date=time.strftime("%Y-%m-%dT%H:%M:%S"), kind="look", population=os.path.basename(POPULATION),
+                         population_sha=doc["population_sha"], split=split, pricer=pricer, pricer_version=doc["pricer_version"],
+                         run=os.path.relpath(path, ROOT).replace(os.sep, "/"), run_sha=sha(_lf(path)),
+                         result={m: "%d ships, %d wrong" % (summary[m]["ships"], summary[m]["wrong"]) for m in summary}))
     for mode in ("strict", "loose"):
         s = summary[mode]
         print("%-6s %s: ships %d, wrong %d (%s)  %s" % (mode, pricer, s["ships"], s["wrong"],
@@ -1038,6 +1097,51 @@ def base_files(c):
     return out
 
 
+def base_stamp(c):
+    """{label: LF sha256[:16] of the base file, or None where base_files refused it}: what every
+    non-SKIP record is stamped with, wherever it parks."""
+    return {k: (sha(_lf(p))[:16] if p else None) for k, p, _ in base_files(c)}
+
+
+def stamps_current(c, rec, version, cs):
+    """None when every stamp the record carries still holds against today's inputs, else what moved:
+    the pricer, the census, the exclusions (a SKIP), the scan (appeared, gone, changed, sealed since),
+    the atlas (CR.atlas_digest()) and every base file. The resume and the ledger both ask this."""
+    s = rec.get("stamp") or {}
+    if s.get("pricer") != version:
+        return "pricer"
+    if s.get("census") != cs:
+        return "census"
+    if rec.get("verdict") == "SKIP":
+        return None if c["chart"] in excluded() else "no longer excluded"
+    if rec.get("verdict") == "ERROR":
+        return None         # read nothing it could stamp; a resume never reuses one (survey_one), the ledger shows it
+    if s.get("bases") != base_stamp(c):
+        return "base file"
+    play = TA.play_of(c["vid"], c["side"])
+    st = scan_state(c["vid"], play["band"])[1] if play else None
+    if "scan" not in s:
+        return "a usable scan exists now" if isinstance(st, dict) else None
+    if not isinstance(st, dict):
+        return "the scan is gone or unusable (%s)" % st
+    if st["sha256"][:16] != s["scan"]:
+        return "scan"
+    if st["sealed"] != s.get("scan_sealed"):
+        return "scan seal"
+    if s.get("atlas") != CR.atlas_digest():
+        return "atlas"
+    return None
+
+
+def _candidate(rec, reason):
+    """A SHIP-CANDIDATE only on a sealed scan (the bucket's guard 1, SHIP_NEEDS_SEALED_SCAN); on a legacy
+    scan the same chart parks, its candidate, audits and evidence all kept for when the owner rules."""
+    if SHIP_NEEDS_SEALED_SCAN and rec["stamp"].get("scan_sealed") is not True:
+        return dict(rec, verdict="PARK", held="legacy scan", would_be="SHIP-CANDIDATE",
+                    reason="legacy scan (awaiting the scan-policy ruling): " + reason)
+    return dict(rec, verdict="SHIP-CANDIDATE", reason=reason)
+
+
 def survey_chart(name, version):
     c = TA.resolve(name)
     rec = dict(chart=c["chart"], key=c["key"], ssc_rel=c["ssc_rel"], vid=c["vid"], side=c["side"], expected=c["expected"],
@@ -1045,6 +1149,7 @@ def survey_chart(name, version):
     ex = excluded()
     if c["chart"] in ex:
         return dict(rec, verdict="SKIP", reason=ex[c["chart"]])
+    rec["stamp"]["bases"] = base_stamp(c)
     play = TA.play_of(c["vid"], c["side"])
     rows, st = scan_state(c["vid"], play["band"]) if play else (None, "no maxcombo on the result screen")
     if rows is None:
@@ -1074,7 +1179,6 @@ def survey_chart(name, version):
                 s["after"] = after
                 s["_text"] = text
         sides[label] = s
-    rec["stamp"]["bases"] = {k: s.get("file_sha") for k, s in sides.items()}
     rec["sides"] = {k: {x: y for x, y in s.items() if x != "_text"} for k, s in sides.items()}
     closes = {k: s["verdict"] == "CLOSES" for k, s in sides.items()}
     if sides and all(s.get("verdict") == "EXACT" for s in sides.values()):
@@ -1117,8 +1221,8 @@ def survey_chart(name, version):
         return dict(rec, reason="the audit with this pricer's brackets (%.2f s): %s" % (au["strict"].get("bracket", 0), au["strict"]["why"]))
     if s["unpriced"]:
         rec["blind_needed"] = [dict(t0=cl["t0"], t1=cl["t1"], before=cl["before"], after=cl["after"]) for cl in s["clusters"] if cl["diff"]]
-        return dict(rec, verdict="SHIP-CANDIDATE", reason="every gate passes; %d cluster(s) stay unpriced, so the edited clusters' plateaus await a blind spot-check" % s["unpriced"])
-    return dict(rec, verdict="SHIP-CANDIDATE", reason="every gate passes (%s)" % au["gate"]["why"])
+        return _candidate(rec, "every gate passes; %d cluster(s) stay unpriced, so the edited clusters' plateaus await a blind spot-check" % s["unpriced"])
+    return _candidate(rec, "every gate passes (%s)" % au["gate"]["why"])
 
 
 def survey_one(name):
@@ -1131,14 +1235,10 @@ def survey_one(name):
     c = TA.resolve(name)
     path = os.path.join(SURVEY_DIR, c["key"] + ".json")
     old = A.load_json(path, quiet=True) if os.path.exists(path) else None
-    if old and old.get("stamp", {}).get("pricer") == version and old["stamp"].get("census") == census_stamp() and "--redo" not in sys.argv:
-        play = TA.play_of(c["vid"], c["side"])
-        st = scan_state(c["vid"], play["band"])[1] if play else None
-        bases = {k: sha(_lf(p).replace(b"\r\n", b"\n"))[:16] for k, p, _ in base_files(c) if p}
-        if bases == {k: v for k, v in (old["stamp"].get("bases") or {}).items() if v} and isinstance(st, dict) and st["sha256"][:16] == old["stamp"].get("scan"):
-            print("VERDICT: %s" % old["verdict"])
-            print("%s: %s (every stamp current, record reused)" % (old["chart"], old.get("reason")))
-            return
+    if old and old.get("verdict") != "ERROR" and "--redo" not in sys.argv and stamps_current(c, old, version, census_stamp()) is None:
+        print("VERDICT: %s" % old["verdict"])
+        print("%s: %s (every stamp current, record reused)" % (old["chart"], old.get("reason")))
+        return
     t0 = time.time()
     try:
         rec = survey_chart(name, version)
@@ -1169,7 +1269,9 @@ def write_jobs(out):
 def ledger(date):
     """The survey's records -> sources/tick-trace-<date>.json (named apart from tick-loop-*.json on
     purpose: trace_audit's clock index reads every tick-loop-*.json, and this ledger must not feed
-    the gate a clock). Refuses a record whose stamps are not today's."""
+    the gate a clock). Refuses a record any of whose stamps is not today's (stamps_current: the pricer,
+    the census, the scan and its seal, the atlas, every base file). The header says the survey READ
+    legacy scans with the bucket's guard 1 relaxed, pending the owner's scan-policy ruling."""
     version = pricer_version()
     cs = census_stamp()
     recs, stale = [], []
@@ -1180,8 +1282,9 @@ def ledger(date):
         if not x:
             stale.append((r["chart"], "no record"))
             continue
-        if x.get("stamp", {}).get("pricer") != version or x["stamp"].get("census") != cs:
-            stale.append((r["chart"], "stale stamp"))
+        why = stamps_current(c, x, version, cs)
+        if why:
+            stale.append((r["chart"], "stale stamp: " + why))
             continue
         recs.append(x)
     if stale:
@@ -1192,8 +1295,23 @@ def ledger(date):
         y["sides"] = {k: {kk: vv for kk, vv in s.items() if kk not in ("clusters", "halves")} for k, s in (x.get("sides") or {}).items()}
         y["sides_clusters"] = {k: [cl for cl in s.get("clusters", []) if cl.get("diff") or cl.get("why")] for k, s in (x.get("sides") or {}).items()}
         slim.append(y)
+    scans = Counter("none" if not (x.get("stamp") or {}).get("scan") else ("sealed" if x["stamp"].get("scan_sealed") else "legacy")
+                    for x in slim)
+    note = None
+    if SCAN_POLICY != "sealed":
+        note = ("GUARD 1 RELAXED, pending the owner's scan-policy ruling. Bucket #10's guard 1 reads only sealed #3 scans "
+                "(a missing one is a PARK); this survey read under SCAN_POLICY %r, which also admits a legacy scan with no "
+                "completion sidecar that parses and reaches within 3 s of its video's end (fsck's rule), its sha256 pinned in "
+                "the record. %d record(s) rest on a legacy scan, %d on a sealed one, %d read none - so every PARK and EXACT "
+                "below on a legacy scan is a reading of an unsealed scan. No SHIP-CANDIDATE is ever made on one "
+                "(SHIP_NEEDS_SEALED_SCAN): a chart that would be one parks as 'legacy scan (awaiting the scan-policy ruling)' "
+                "with its evidence kept (%d here)." % (SCAN_POLICY, scans["legacy"], scans["sealed"], scans["none"],
+                                                      sum(1 for x in slim if x.get("held") == "legacy scan")))
     doc = dict(generated=date, tool="tools/trace_pricer.py survey (bucket #10, the whole-trace pricer)", pricer_version=version, census=cs,
-               params=PARAMS, scan_policy=SCAN_POLICY, counts=dict(charts=len(slim), verdicts=dict(Counter(x["verdict"] for x in slim))),
+               params=PARAMS, scan_policy=SCAN_POLICY, guard1_relaxed=SCAN_POLICY != "sealed", scan_policy_note=note,
+               ship_needs_sealed_scan=SHIP_NEEDS_SEALED_SCAN,
+               counts=dict(charts=len(slim), verdicts=dict(Counter(x["verdict"] for x in slim)), scans=dict(scans),
+                           held_by_scan_policy=sum(1 for x in slim if x.get("held") == "legacy scan")),
                charts=sorted(slim, key=lambda x: x["chart"]))
     out = os.path.join(ROOT, "sources", "tick-trace-%s.json" % date)
     A.write_json(out, doc, encoding="utf-8", ensure_ascii=False, indent=1, default=str)
