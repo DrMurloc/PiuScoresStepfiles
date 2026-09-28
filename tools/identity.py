@@ -1085,38 +1085,19 @@ def _name_ball(name):
     return "%s/%d" % (word, int(lv)) if word and lv else None
 
 
-def _cat_balls(cat):
-    """The balls a catalog chart can show on Phoenix footage: its type at its Phoenix 1 or 2 level."""
+def _cat_balls(cat, mixes=("P1",)):
+    """The balls a catalog chart shows on footage of the given mixes: its type at each mix's level.
+    A decision compares against ONE mix, the footage's own (guard 2; footage_mix: Phoenix 1 unless another
+    side of the same screen shows otherwise). Both mixes are for hints to the owner only."""
     if not cat:
         return set()
-    return {"%s/%d" % (cat["type"].upper(), lv) for lv in (cat.get("p1_level"), cat.get("p2_level")) if lv is not None}
+    return {b for b in (mix_ball(cat, m) for m in mixes) if b}
 
 
-def cmd_reads(args):
-    """Apply one blind batch: score every reader against the seeded items (a missed seed, or a file
-    opened outside the packet, voids that reader's packet), keep an item's read only where two valid
-    readers agree, and turn the reads into what they settle - re-keys waiting on a ball, same-side
-    doubles, confirmations of census withdrawals - and into owner items for anything a read
-    contradicts. Nothing here looks at an image: the reads are the readers'."""
-    key = json.load(open(args.keys, encoding="utf-8"))
-    answers = json.load(open(args.answers, encoding="utf-8"))
-    rep = json.load(open(args.report, encoding="utf-8"))
-    preds = json.load(open(args.predictions, encoding="utf-8")).get("predictions", []) if args.predictions else []
-    smap = corpus_map.chart_map(overlays=[])
-    cert = corpus_map.certification(overlays=[])
-    pop = corpus_map.charts(overlays=[])
-    catalog = corpus_map._load(os.path.join(ROOT, "sources", "p1-note-counts-2026-07-04.json"), {}).get("charts", [])
-    by_id = {c["chartId"].lower(): c for c in catalog if c.get("chartId")}
-    census_names = {r["chart"] for r in corpus_map._load(corpus_map.CENSUS_MAP, [])}
-
-    def cat_of(name):
-        return by_id.get(((smap.get(name) or {}).get("chartId") or "").lower())
-
-    def cat_brief(c):
-        return c and dict(chartId=c["chartId"], type=c["type"], p1_level=c["p1_level"], p2_level=c.get("p2_level"),
-                          p1_notes=c.get("p1_notes"))
-
-    # ---- readers
+def _score_readers(key, answers):
+    """Every reader scored against its packet's seeds (a seed answered wrong, or a file opened outside the
+    packet, voids that reader for that packet), and each item's read: kept only where two valid readers
+    give the same answer. -> (readers, {item: read})."""
     by_packet = defaultdict(list)
     for r in answers.get("answers", []):
         by_packet[r["packet"]].append(r)
@@ -1147,6 +1128,35 @@ def cmd_reads(args):
                                      read=vals[0][0] if agreed else None,
                                      confidence=(("sure" if all(c == "sure" for _, c in vals) else "likely") if agreed
                                                  else "unsure"), readers=len(vals))
+    return readers, reads
+
+
+def cmd_reads(args):
+    """Apply one blind batch: score every reader against the seeded items (a missed seed, or a file
+    opened outside the packet, voids that reader's packet), keep an item's read only where two valid
+    readers agree, and turn the reads into what they settle - re-keys waiting on a ball, same-side
+    doubles, confirmations of census withdrawals - and into owner items for anything a read
+    contradicts. Nothing here looks at an image: the reads are the readers'."""
+    key = json.load(open(args.keys, encoding="utf-8"))
+    answers = json.load(open(args.answers, encoding="utf-8"))
+    rep = json.load(open(args.report, encoding="utf-8"))
+    preds = json.load(open(args.predictions, encoding="utf-8")).get("predictions", []) if args.predictions else []
+    smap = corpus_map.chart_map(overlays=[])
+    cert = corpus_map.certification(overlays=[])
+    pop = corpus_map.charts(overlays=[])
+    catalog = corpus_map._load(os.path.join(ROOT, "sources", "p1-note-counts-2026-07-04.json"), {}).get("charts", [])
+    by_id = {c["chartId"].lower(): c for c in catalog if c.get("chartId")}
+    census_names = {r["chart"] for r in corpus_map._load(corpus_map.CENSUS_MAP, [])}
+
+    def cat_of(name):
+        return by_id.get(((smap.get(name) or {}).get("chartId") or "").lower())
+
+    def cat_brief(c):
+        return c and dict(chartId=c["chartId"], type=c["type"], p1_level=c["p1_level"], p2_level=c.get("p2_level"),
+                          p1_notes=c.get("p1_notes"))
+
+    # ---- readers
+    readers, reads = _score_readers(key, answers)
 
     def ball_ev(rd):
         return dict(read=rd["read"], confidence=rd["confidence"], readers=rd["readers"], packet=rd["packet"],
@@ -1162,7 +1172,10 @@ def cmd_reads(args):
     for rd in reads.values():
         if rd["kind"] == "ball" and rd.get("purpose") == "pending re-key" and rd["chart"] in pend:
             cat = (pend[rd["chart"]]["evidence"] or {}).get("catalog")
-            agree[rd["chart"]] = (rd, rd["read"] is not None and rd["read"] in _cat_balls(cat), cat)
+            # guard 2: the chart's level in the footage's own mix. The ball read here is the re-keyed side
+            # itself, so it cannot also say which mix the screen is (that would accept either level):
+            # footage_mix's default, Phoenix 1
+            agree[rd["chart"]] = (rd, rd["read"] is not None and rd["read"] in _cat_balls(cat, ("P1",)), cat)
     for n, r in sorted(pend.items()):
         partner = r.get("crosses") or r.get("waits_on")
         mine = agree.get(n)
@@ -1172,15 +1185,15 @@ def cmd_reads(args):
         rd, ok, cat = mine
         why = None
         if not ok:
-            why = "the ball reads %s (%s), which is not the chart's catalog %s" % (
+            why = "the ball reads %s (%s), which is not the chart's Phoenix 1 catalog %s" % (
                 rd["read"] or "unsure", rd["confidence"], "/".join(sorted(_cat_balls(cat))) or "row")
         elif partner and not (theirs and theirs[1]):
             why = "its crossed partner %s is not settled by its ball" % partner
         if why:
             rejected.append(dict(chart=n, kind="rekey", to_tag=r["to_tag"], reason=why))
             continue
-        ev = dict(r["evidence"], ball=dict(ball_ev(rd), agrees_with="the chartId's catalog level (%s)" % "/".join(
-            sorted(_cat_balls(cat)))))
+        ev = dict(r["evidence"], ball=dict(ball_ev(rd), agrees_with="the chartId's Phoenix 1 catalog level (%s), the "
+                                           "footage's mix by footage_mix's default" % "/".join(sorted(_cat_balls(cat)))))
         rows.append(dict({k: v for k, v in r.items() if k != "waits_on"}, evidence=ev))
 
     # ---- one side, two names
@@ -1264,8 +1277,8 @@ def cmd_reads(args):
             judged = (e.get(s) or {}).get("judged")
             if not rd["read"] or not judged:
                 continue
-            exact = [x for x in catalog if rd["read"] in _cat_balls(x) and x.get("p1_notes") == judged]
-            close = [x for x in catalog if rd["read"] in _cat_balls(x) and x.get("p1_notes") is not None
+            exact = [x for x in catalog if rd["read"] in _cat_balls(x, ("P1", "P2")) and x.get("p1_notes") == judged]
+            close = [x for x in catalog if rd["read"] in _cat_balls(x, ("P1", "P2")) and x.get("p1_notes") is not None
                      and 0 < abs(x["p1_notes"] - judged) <= near]
             hints.append("%s shows %s at %s judged: catalog %s%s" % (
                 s, rd["read"], judged,
@@ -1305,9 +1318,13 @@ def cmd_reads(args):
                     kind="identity", status="song-level", detail="%s: %s" % (vid, "; ".join(probs)))]))
             elif good:
                 st = (rep["assessments"].get(n) or {}).get("status")
-                confirmed.append(dict(vid=vid, side=c.get("side"), chart=n, status=st, what="; ".join(good) + (
-                    " - the notes match no block (best F1 %.3f), so the extraction or the file is what differs, not "
-                    "the name" % (rep["assessments"][n].get("best_f1") or 0) if certified and st == "unmatched" else "")))
+                titled = any(x.startswith("the title matches") for x in good)
+                # a ball alone cannot rule out another song (guard 1): say what was read, and no more
+                confirmed.append(dict(vid=vid, side=c.get("side"), chart=n, status=st, title_read=titled, what="; ".join(good) + (
+                    "" if titled else " (ball only: no same-skin reference video of the song, so the title was not read "
+                    "and a song-level mismap is not ruled out by the reads)") + (
+                    " - the notes match no block (best F1 %.3f): nothing read contradicts the name" % (
+                        rep["assessments"][n].get("best_f1") or 0) if certified and st == "unmatched" else "")))
 
     # ---- the predictions registered before any read
     checked = []
@@ -1400,6 +1417,12 @@ def cmd_overlay(args):
         new = [_slim(r) for r in json.load(open(extra, encoding="utf-8")).get("rows", [])]
         ids = {(r["kind"], r["chart"], r.get("vid"), r.get("side")) for r in new}
         rows = [r for r in rows if (r["kind"], r["chart"], r.get("vid"), r.get("side")) not in ids] + new
+    for since in args.since or []:
+        # an earlier overlay file (committed, perhaps accepted): its rows are not written again here, so a
+        # later file carries only what was settled after it
+        old = {(r["kind"], r["chart"], r.get("vid"), r.get("side"))
+               for r in json.load(open(since, encoding="utf-8")).get("rows", [])}
+        rows = [r for r in rows if (r["kind"], r["chart"], r.get("vid"), r.get("side")) not in old]
     rows.sort(key=lambda r: (r["kind"], r["chart"], r.get("vid", "")))
     doc = dict(purpose=OVERLAY_PURPOSE, date=args.date, tool="tools/identity.py", code=rep.get("code"),
                rule=dict(best_f1=BEST_F1, margin=MARGIN,
@@ -1428,7 +1451,16 @@ def cmd_grade_delta(args):
     base = CG.Oracle(tree)
     CG.check_manifest(base, pin)
     head = CG.Oracle(tree)
-    ov = [(args.overlay_rel, json.load(open(args.overlay, encoding="utf-8")))]
+    # every overlay named, in corpus_map's order; its relative path is --overlay-rel for the first (the old
+    # single-overlay form) or the file's own path under the repository
+    paths = args.overlay if isinstance(args.overlay, list) else [args.overlay]
+    rels = []
+    for i, p in enumerate(paths):
+        rel = os.path.relpath(os.path.abspath(p), ROOT).replace("\\", "/")
+        rels.append(args.overlay_rel if (i == 0 and args.overlay_rel) else rel)
+    order = {r: k for k, r in enumerate(corpus_map.IDENTITY_OVERLAYS)}
+    ov = sorted(((rel, json.load(open(p, encoding="utf-8"))) for rel, p in zip(rels, paths)),
+                key=lambda x: order.get(x[0], len(order)))
     head.cert = corpus_map.overlay_certification(head.cert, ov)
     head.smap = corpus_map.overlay_chart_map(head.smap, ov)
     head.population = corpus_map.certified_charts(head.cert, head.smap,
@@ -1448,7 +1480,7 @@ def cmd_grade_delta(args):
         if a is None or b is None or any(a.get(k) != b.get(k) for k in ("exact", "key", "vid", "tier")):
             trans.append(dict(chart=n, before=a and {k: a.get(k) for k in keep}, after=b and {k: b.get(k) for k in keep},
                               oracle_conflict_before=n in base.conflict, oracle_conflict_rebuilt=n in conf1_names))
-    out = dict(tool="identity grade-delta", overlay=os.path.abspath(args.overlay), converter_pin=pin["pin"],
+    out = dict(tool="identity grade-delta", overlay=[os.path.abspath(p) for p in paths], overlay_rel=rels, converter_pin=pin["pin"],
                oracle_hash=base.hash, before=s0, after=s1,
                growth=dict(exact=s1["exact"] - s0["exact"], protected=s1["protected"] - s0["protected"],
                            provisional=s1["provisional"] - s0["provisional"], certified=s1["certified"] - s0["certified"]),
@@ -1621,6 +1653,638 @@ def cmd_jobs(args):
     print("%d passes in %d shards over %d songs -> %s" % (len(names), len(shards), len(by_song), args.jobs))
 
 
+# ---------------------------------------------------------------- the second pad
+#
+# A two-column result screen shows one total per pad. Where the ledgers certify only one side, the
+# other side's total is still on the screen, read by the same reader: when it equals exactly one
+# other catalog chart of the same song (both players play the song the one title names), the other
+# player's chart is very likely that chart. "Very likely" is not certified. A SECOND_PAD certification
+# needs three references, each independent of the others (loop bucket #2, 2026-09-26/28):
+#   1. the count: the side's total is exactly one other catalog chart of the song's Phoenix 1 count
+#      (a round hundred, or a total two charts carry, goes to the owner instead);
+#   2. the ball: a blind read of that side's level ball (two readers agree) shows the chart's type
+#      and its level in the footage's own mix, on a sheet seeded with the certified side's ball (a
+#      reader who misses a seed voids the whole sheet);
+#   3. the notes: one decode of that pad, and the extraction's best block (identical-event twins are
+#      one block) is the chart's block, by a margin of >= SECOND_PAD_MARGIN over the runner-up.
+# The certification lands in sources/second-pad-<date>.json as `certify` rows, an identity overlay
+# like the others: inert until the oracle manifest lists it (the owner's acceptance), then applied
+# last by corpus_map, which adds the chart map row a target has none of.
+SECOND_PAD_MARGIN = 0.3
+SECOND_PAD_FILE = "sources/second-pad-2026-09-28.json"
+
+
+def _catalog():
+    catalog = corpus_map._load(os.path.join(ROOT, "sources", "p1-note-counts-2026-07-04.json"), {}).get("charts", [])
+    by_id = {c["chartId"].lower(): c for c in catalog if c.get("chartId")}
+    by_song = defaultdict(list)
+    for c in catalog:
+        by_song[c["song"].lower()].append(c)
+    return catalog, by_id, by_song
+
+
+def _tag_level(tag):
+    m = re.match(r"^([SD])P?(\d+)(\D|$)", tag or "")
+    return (m.group(1), int(m.group(2))) if m else (None, None)
+
+
+def footage_mix(cat_certified, certified_read=None):
+    """The mix a result screen belongs to, for comparing a level ball (guard 2: a level is compared
+    against the chart's level in the footage's OWN mix). The one reference on the screen itself is the
+    certified side: when its chart's Phoenix 1 and Phoenix 2 levels differ, the level its ball shows says
+    which mix this is. Otherwise the screen is taken as Phoenix 1: the one Phoenix result-screen profile
+    (result_reader's `phoenix`) was built on Phoenix 1 footage, and every certification in the ledgers is at
+    the chart's Phoenix 1 count. -> ("P1"|"P2", how)."""
+    if cat_certified and certified_read and cat_certified.get("p2_level") is not None \
+            and cat_certified["p2_level"] != cat_certified["p1_level"]:
+        t = cat_certified["type"].upper()
+        if certified_read == "%s/%d" % (t, cat_certified["p2_level"]):
+            return "P2", "the certified side's ball shows its chart's Phoenix 2 level"
+        if certified_read == "%s/%d" % (t, cat_certified["p1_level"]):
+            return "P1", "the certified side's ball shows its chart's Phoenix 1 level"
+    return "P1", "default: the Phoenix result-screen profile and every certified total are Phoenix 1"
+
+
+def mix_ball(cat, mix):
+    """The ball a catalog chart shows on footage of one mix: its type at that mix's level."""
+    if not cat:
+        return None
+    lv = cat.get("p2_level") if mix == "P2" else cat.get("p1_level")
+    return None if lv is None else "%s/%d" % (cat["type"].upper(), lv)
+
+
+def second_pad_targets(X=None):
+    """Every two-column result screen in the committed ledgers where exactly one side is certified, and
+    what the other side's total says: the catalog charts of the song carrying it, the chart it names
+    when exactly one does, the chart map row that chart has (or the name and key a new one would take),
+    the block of the song's file it names by count and by level, and every reason the rule may not act
+    on its own. The certified side's catalog row rides along (its ball is the sheet's seed)."""
+    if X is None:
+        import extract_repair as X
+    cert = corpus_map.certification(sources_only=True, overlays=[])
+    smap = corpus_map.chart_map(overlays=[])
+    _, by_id, by_song = _catalog()
+    map_by_id = defaultdict(list)
+    for n, e in smap.items():
+        if e.get("chartId"):
+            map_by_id[e["chartId"].lower()].append(n)
+    keys_in_file = defaultdict(dict)
+    for n, e in smap.items():
+        keys_in_file[e["ssc_rel"]][e["key"]] = n
+    certified_on = defaultdict(list)
+    for vid, e in cert.items():
+        for n, c in (e.get("charts") or {}).items():
+            if c.get("verdict") == "CERTIFIED":
+                certified_on[n].append(vid)
+    revisit = {c["chart"] for c in corpus_map._load(os.path.join(ROOT, "sources", "owner-revisit.json"), {}).get("charts", [])}
+    quarantine = {c["chart"] for c in corpus_map._load(os.path.join(ROOT, "sources", "quarantine.json"), {}).get("charts", [])}
+    conflict = {c["chart"] for c in corpus_map._load(os.path.join(ROOT, "sources", "oracle-conflict.json"), {}).get("charts", [])}
+    rows = []
+    for vid, e in sorted(cert.items()):
+        j1, j2 = (e.get("1p") or {}).get("judged"), (e.get("2p") or {}).get("judged")
+        if not (j1 and j2):
+            continue
+        sides = defaultdict(list)
+        for n, c in sorted((e.get("charts") or {}).items()):
+            if c.get("verdict") == "CERTIFIED":
+                sides[c.get("side") or "1p"].append(n)
+        if len(sides) != 1:
+            continue
+        cside = next(iter(sides))
+        side = "2p" if cside == "1p" else "1p"
+        total = int((e.get(side) or {}).get("judged"))
+        cnames = sides[cside]
+        cn = cnames[0]
+        ccat = by_id.get((smap.get(cn, {}).get("chartId") or "").lower())
+        song = (ccat or {}).get("song") or re.sub(r"\s+[SD]\d+$", "", cn)
+        same = [c for c in by_song.get(song.lower(), []) if c.get("p1_notes") == total
+                and (not ccat or c["chartId"] != ccat["chartId"])]
+        r = dict(vid=vid, side=side, total=total, skin=e.get("skin"), t=e.get("t"), song=song,
+                 certified=dict(chart=cn, names=cnames, side=cside, total=int((e.get(cside) or {}).get("judged")),
+                                chartId=(ccat or {}).get("chartId"), type=(ccat or {}).get("type"),
+                                p1_level=(ccat or {}).get("p1_level"), p2_level=(ccat or {}).get("p2_level"),
+                                p1_notes=(ccat or {}).get("p1_notes"), key=smap.get(cn, {}).get("key"),
+                                ssc_rel=smap.get(cn, {}).get("ssc_rel")),
+                 matches=["%s %s%d" % (c["song"], c["type"][0], c["p1_level"]) for c in same], reasons=[])
+        rows.append(r)
+        if len(cnames) > 1:
+            r["reasons"].append("the certified side names %d charts (%s)" % (len(cnames), " + ".join(cnames)))
+        if not ccat:
+            r["reasons"].append("the certified chart %s has no catalog row" % cn)
+        if len(same) != 1:
+            r["reasons"].insert(0, "%s other catalog charts of the song carry %d notes" % (
+                "no" if not same else "%d" % len(same), total))
+            continue
+        c = same[0]
+        r["target"] = dict(chartId=c["chartId"], type=c["type"], p1_level=c["p1_level"], p2_level=c.get("p2_level"),
+                           p1_notes=c["p1_notes"])
+        if total % 100 == 0:
+            r["reasons"].append("round-hundred total %d" % total)
+        ncols = 10 if c["type"][0] == "D" else 5
+        r["ncols"] = ncols
+        names = map_by_id.get(c["chartId"].lower(), [])
+        rel = smap.get(cn, {}).get("ssc_rel")
+        if len(names) > 1:
+            r["reasons"].append("%d chart map rows carry its chartId (%s)" % (len(names), ", ".join(names)))
+        if names:
+            r["name"], r["map_row"] = names[0], dict(key=smap[names[0]]["key"], ssc_rel=smap[names[0]]["ssc_rel"])
+            if smap[names[0]]["ssc_rel"] != rel:
+                r["reasons"].append("its map row is in another file (%s) than the certified chart's" % smap[names[0]]["ssc_rel"])
+        else:
+            r["name"], r["map_row"] = "%s %s%d" % (song, c["type"][0], c["p1_level"]), None
+            if r["name"] in smap:
+                r["reasons"].append("the name %s is already the chart map's for another chartId (%s)" % (
+                    r["name"], smap[r["name"]].get("chartId")))
+        for why, bad in (("owner-revisit chart", revisit), ("quarantined chart", quarantine), ("ORACLE_CONFLICT chart", conflict)):
+            if r["name"] in bad:
+                r["reasons"].append(why)
+        others = sorted(v for v in certified_on.get(r["name"], []) if v != vid)
+        if others:
+            r["already_certified_on"] = others
+            r["reasons"].append("already certified on %s" % ", ".join(others))
+        if not rel:
+            r["reasons"].append("the certified chart has no chart map row")
+            continue
+        csha, blocks = song_blocks(rel, X)
+        same_w = [b for b in blocks if not b.get("unreachable") and not b.get("error") and b["ncols"] == ncols]
+        by_count = [b["tag"] for b in same_w if b["implied"] == total]
+        by_level = [b["tag"] for b in same_w if _tag_level(b["tag"]) == (c["type"][0], c["p1_level"])]
+        sig = {b["tag"]: b["sig"] for b in same_w}
+        r["blocks"] = dict(ssc_rel=rel, content_sha=csha, by_count=by_count, by_level=by_level,
+                           same_width=[[b["tag"], b["implied"]] for b in same_w])
+        pick = None
+        if by_count and len({sig[t] for t in by_count}) == 1:
+            pick = by_count[0] if len(by_count) == 1 else (next((t for t in by_count if t in by_level), by_count[0]))
+            r["blocks"]["named_by"] = "count"
+        elif not by_count and len(by_level) == 1:
+            pick = by_level[0]
+            r["blocks"]["named_by"] = "level (no block converts to the total)"
+        elif by_count:
+            r["blocks"]["named_by"] = "ambiguous: %d blocks of different notes convert to the total" % len(by_count)
+        else:
+            r["blocks"]["named_by"] = "none: no block converts to the total and %d carry the level" % len(by_level)
+        r["to_tag"] = pick
+        if pick:
+            key = r["map_row"]["key"] if r["map_row"] and guards.tag_of(r["map_row"]["key"]) == pick else \
+                key_for(smap[cn]["key"], pick)
+            r["key"] = key
+            r["implied"] = next(b["implied"] for b in same_w if b["tag"] == pick)
+            r["block_sha"] = next(b["block_sha"] for b in same_w if b["tag"] == pick)
+            if key is None:
+                r["reasons"].append("the block %s cannot be spelled as a chartstruct key" % pick)
+            holder = keys_in_file[rel].get(key) if key else None
+            if holder and holder != r["name"]:
+                r["reasons"].append("the block %s is %s's in the chart map" % (pick, holder))
+            if r["map_row"] and r["map_row"]["key"] != key:
+                r["reasons"].append("its chart map row keys %s, not the block the total names (%s)" % (
+                    guards.tag_of(r["map_row"]["key"]), pick))
+        else:
+            r["reasons"].append("no block of the song's file is named: %s" % r["blocks"]["named_by"])
+    return rows
+
+
+def cmd_pad_targets(args):
+    import extract_repair as X
+    rows = second_pad_targets(X)
+    one = [r for r in rows if len(r["matches"]) == 1]
+    ready = [r for r in one if not r["reasons"]]
+    doc = dict(tool="identity pad-targets", date=args.date, rule=dict(margin=SECOND_PAD_MARGIN),
+               counts=dict(screens=len(rows), single_match=len(one), multi_match=sum(1 for r in rows if len(r["matches"]) > 1),
+                           no_match=sum(1 for r in rows if not r["matches"]),
+                           round_hundred=sum(1 for r in one if r["total"] % 100 == 0),
+                           ready=len(ready), with_map_row=sum(1 for r in one if r.get("map_row")),
+                           named_by_count=sum(1 for r in one if (r.get("blocks") or {}).get("named_by") == "count")),
+               rows=rows)
+    atomicio.write_json(args.out, doc, indent=1, sort_keys=True, ensure_ascii=False)
+    print(json.dumps(doc["counts"]))
+    from collections import Counter
+    print(Counter(re.sub(r"\d+", "N", x) for r in one for x in r["reasons"]).most_common())
+    print("wrote " + args.out)
+
+
+def cmd_pad_jobs(args):
+    """A supervise.py jobs file: one decode of each pad (a slot each), then its fingerprint."""
+    t = json.load(open(args.targets, encoding="utf-8"))
+    pads = []
+    for r in t["rows"]:
+        if len(r["matches"]) != 1 or "ncols" not in r:
+            continue
+        if r["reasons"] or not r.get("to_tag"):     # the owner's (round hundreds among them): no decode spent
+            continue
+        pads.append((r["vid"], r["side"], r["ncols"], "second pad"))
+    for extra in args.extra or []:
+        vid, side, ncols = extra.split(":")
+        pads.insert(0, (vid, side, int(ncols), "mis-leveled pad"))
+    lines, seen = [], set()
+    for vid, side, ncols, why in pads:
+        if (vid, side) in seen:
+            continue
+        seen.add((vid, side))
+        lines.append(json.dumps(dict(id="pad-%s.%s" % (vid, side), cmd=["{py}", "{tools}/identity.py", "decode-pad",
+                                                                         "--vid", vid, "--side", side, "--ncols", str(ncols)],
+                                     slot=True, timeout=args.timeout, meta=dict(why=why))))
+    atomicio.write_text(args.jobs, "\n".join(lines) + "\n")
+    print("%d decode jobs -> %s" % (len(lines), args.jobs))
+
+
+def cmd_decode_pad(args):
+    """One decode of one pad (inside the supervised job's slot), cached where note_extract caches a
+    sprite pass, then every pass of that pad fingerprinted into work/identity/fp/ by the same replay
+    and scoring as the rest."""
+    import note_extract as N
+    import extract_repair as X
+    N.CACHE = True
+    cert, smap = corpus_map.certification(overlays=[]), corpus_map.chart_map(overlays=[])
+    e = cert.get(args.vid) or {}
+    other = e.get("2p" if args.side == "1p" else "1p") or {}
+    band = "C" if not other.get("judged") else ("L" if args.side == "1p" else "R")
+    if guards.footage_corrupt_reason(args.vid, band):
+        print("VERDICT: FOOTAGE_CORRUPT")
+        return
+    t0 = time.time()
+    try:
+        notes, meta = N._read(args.vid, band, args.ncols, args.side, float(e.get("t") or 150), True)
+    except Exception as ex:
+        print("decode failed: %s: %s" % (type(ex).__name__, str(ex)[:300]))
+        print("VERDICT: DECODE_FAILED")
+        sys.exit(1)
+    dec = time.time() - t0
+    prefix = "%s.%s.%s.%d." % (args.vid, band, args.side, args.ncols)
+    passes = sorted(f for f in os.listdir(PASS_DIR) if f.startswith(prefix) and f.endswith(".pkl"))
+    code = _code()
+    bad = 0
+    for p in passes:
+        res = fingerprint_pass(p, cert, smap, X)
+        res["code"] = code
+        atomicio.write_json(fp_path(p), res, indent=0, sort_keys=True)
+        bad += "error" in res
+        print("%s %s" % (p, "ERR " + res["error"] if "error" in res else "ok (%d notes)" % res["notes"]))
+    print("decoded in %.0fs: %d notes; %d pass(es) fingerprinted" % (dec, len(notes), len(passes)))
+    print("VERDICT: %s" % ("DECODED" if passes and not bad else "NO_PASS" if not passes else "FP_ERROR"))
+
+
+def cmd_pad_packets(args):
+    """Blind level-ball sheets for the second pads: each video gives two crops of its result screen, the
+    uncertified pad's ball (an item) and the certified pad's (the seed, its answer the certified chart's
+    type and Phoenix 1 level). A certified chart whose Phoenix 1 and Phoenix 2 levels differ cannot seed
+    (its answer depends on the mix the footage shows): its crop is read as an item, and the mix follows
+    from it (footage_mix). --per-packet videos a sheet (8 crops at 4), at least --min-seeds seeds on each.
+    No chart name, count or expected value enters a packet; the key goes to --keys and the predictions,
+    registered before any read, to --predictions."""
+    import cv2
+    import supervise
+    t = json.load(open(args.targets, encoding="utf-8"))
+    cert = corpus_map.certification(sources_only=True, overlays=[])
+    withdrawn = set()
+    for rel in corpus_map.IDENTITY_OVERLAYS:
+        doc = corpus_map._load(os.path.join(ROOT, *rel.split("/")), None) or {}
+        withdrawn |= {(r.get("vid"), r.get("chart")) for r in doc.get("rows", []) if r.get("kind") == "withdraw"}
+    conflict = {c["chart"] for c in corpus_map._load(os.path.join(ROOT, "sources", "oracle-conflict.json"), {}).get("charts", [])}
+    skip_vids = set()
+    for k in args.exclude_keys or []:
+        kk = json.load(open(k, encoding="utf-8"))
+        skip_vids |= {it.get("vid") for p in kk["packets"].values() for it in p["items"]}
+    only = set(v for v in (args.only_vids or "").split(",") if v)
+    rows = [r for r in t["rows"] if len(r["matches"]) == 1 and not r["reasons"] and r.get("to_tag")
+            and r["vid"] not in skip_vids and (not only or r["vid"] in only)]
+    if args.limit:
+        rows = rows[:args.limit]
+    rng = random.Random(args.seed)
+    frames, anchors = {}, {}
+    with supervise.decode_slot():
+        for r in rows:
+            e = cert.get(r["vid"]) or {}
+            if not e.get("t"):
+                continue
+            f = _frame(r["vid"], e["t"])
+            if f is None:
+                continue
+            a = _anchor(f, e.get("skin"))
+            if a and a[0] >= 0.75 and CROPS[a[2]]["ball"].get("2p"):
+                frames[r["vid"]], anchors[r["vid"]] = f, a
+    print("frames: %d of %d videos anchored on a two-ball skin" % (len(frames), len(rows)))
+
+    def ball_img(vid, side):
+        mx, loc, skin = anchors[vid]
+        return _crop(frames[vid], loc, CROPS[skin]["ball"][side])
+
+    vids, skipped = [], []
+    for r in rows:
+        if r["vid"] not in frames:
+            skipped.append(dict(vid=r["vid"], side=r["side"], why="no anchored result frame on a two-ball skin"))
+            continue
+        c = r["certified"]
+        seedable = (c.get("p1_level") is not None and c.get("p1_notes") == c.get("total")
+                    and (c.get("p2_level") is None or c["p2_level"] == c["p1_level"])
+                    and (r["vid"], c["chart"]) not in withdrawn and c["chart"] not in conflict)
+        vids.append((r, seedable))
+    # sheets of --per-packet videos, each with at least --min-seeds seedable certified sides
+    rng.shuffle(vids)
+    seeded = [v for v in vids if v[1]]
+    other = [v for v in vids if not v[1]]
+    sheets = []
+    while seeded or other:
+        cur = []
+        while seeded and len(cur) < args.min_seeds:
+            cur.append(seeded.pop())
+        while len(cur) < args.per_packet and (other or seeded):
+            cur.append((other or seeded).pop())
+        if sum(1 for _, s in cur if s) < args.min_seeds:
+            skipped += [dict(vid=r["vid"], side=r["side"], why="no sheet left with %d seeds" % args.min_seeds) for r, _ in cur]
+            break
+        sheets.append(cur)
+    if len(sheets) > args.max_packets:
+        for sh in sheets[args.max_packets:]:
+            skipped += [dict(vid=r["vid"], side=r["side"], why="past --max-packets (next hop)") for r, _ in sh]
+        sheets = sheets[:args.max_packets]
+    out_root = os.path.abspath(os.path.join(args.out_root, args.batch))
+    os.makedirs(out_root, exist_ok=True)
+    key = dict(batch=args.batch, seed=args.seed, kind="second-pad", targets=os.path.abspath(args.targets), packets={},
+               skipped=skipped)
+    preds = []
+
+    def opaque():
+        return "%012x" % rng.getrandbits(48)
+
+    for sh in sheets:
+        pid = "%s-%s" % (args.batch, opaque()[:8])
+        pdir = os.path.join(out_root, pid)
+        os.makedirs(pdir, exist_ok=True)
+        entries = []
+        for r, seedable in sh:
+            c = r["certified"]
+            entries.append(("item", dict(vid=r["vid"], side=r["side"], purpose="second pad", target=r["name"],
+                                         total=r["total"]), ball_img(r["vid"], r["side"])))
+            cmeta = dict(vid=r["vid"], side=c["side"], chart=c["chart"])
+            if seedable:
+                entries.append(("seed", dict(cmeta, seed_chart=c["chart"], answer="%s/%d" % (c["type"].upper(), c["p1_level"])),
+                                ball_img(r["vid"], c["side"])))
+            else:
+                entries.append(("item", dict(cmeta, purpose="certified side (footage mix)"), ball_img(r["vid"], c["side"])))
+            tc = r["target"]
+            preds.append(dict(vid=r["vid"], side=r["side"], target=r["name"], predicted_ball="%s/%d" % (
+                tc["type"].upper(), tc["p1_level"]), p2_level=tc.get("p2_level"),
+                why="the side's total is the Phoenix 1 count of exactly one other chart of the song; its Phoenix 1 type and level"))
+        rng.shuffle(entries)
+        q, kp = [], []
+        for role, meta, img in entries:
+            iid, fn = opaque(), opaque() + ".png"
+            cv2.imwrite(os.path.join(pdir, fn), img)
+            q.append(dict(item=iid, images=[fn], ask=BALL_ASK, answer_format=BALL_FORMAT))
+            kp.append(dict(meta, item=iid, role=role, images=[fn]))
+        atomicio.write_json(os.path.join(pdir, "question.json"), dict(id=pid, instructions=INSTRUCTIONS, items=q), indent=1)
+        key["packets"][pid] = dict(kind="ball", dir=pdir, items=kp)
+    os.makedirs(os.path.dirname(os.path.abspath(args.keys)), exist_ok=True)
+    atomicio.write_json(args.keys, key, indent=1, sort_keys=True, ensure_ascii=False)
+    atomicio.write_json(args.predictions, dict(batch=args.batch, written_before_any_answer=True,
+                                               purpose="Pre-registered predictions for batch %s, written with the packets and "
+                                                       "before any reader answered. Not shown to readers." % args.batch,
+                                               predictions=preds), indent=1, sort_keys=True, ensure_ascii=False)
+    n_items = sum(1 for p in key["packets"].values() for i in p["items"] if i["role"] == "item")
+    n_seeds = sum(1 for p in key["packets"].values() for i in p["items"] if i["role"] == "seed")
+    print("%d packets (%d items, %d seeds) under %s; key %s; %d skipped" % (
+        len(sheets), n_items, n_seeds, out_root, args.keys, len(skipped)))
+    for s in skipped:
+        print("  skipped %s %s: %s" % (s["vid"], s["side"], s["why"]))
+
+
+def pad_notes(r, sides):
+    """The notes' verdict on one second pad: its decoded pass(es) replayed against the song's same-width
+    blocks, identical-event twins one block. The named block must be in the best group, by
+    SECOND_PAD_MARGIN or more over the runner-up. -> dict(status, ...)."""
+    cands = sides.get((r["vid"], r["side"], r["ncols"]), [])
+    if not cands:
+        return dict(status="no-pass")
+    cur = [d for d in cands if d.get("current")] or cands
+    res = []
+    for d in cur:
+        song = next((s for s in d["songs"] if s["ssc_rel"] == r["blocks"]["ssc_rel"]), None)
+        gs = groups_of(song) if song else []
+        if not gs:
+            res.append(dict(pass_name=d["pass_name"], status="no-blocks"))
+            continue
+        best = gs[0]
+        runner = gs[1]["f1"] if len(gs) > 1 else 0.0
+        mine = next((g for g in gs if any(m["tag"] == r["to_tag"] for m in g["members"])), None)
+        rank = gs.index(mine) + 1 if mine else None
+        res.append(dict(pass_name=d["pass_name"], notes=d.get("notes"), best_f1=best["f1"],
+                        best_tags=[m["tag"] for m in best["members"]], runner_f1=runner,
+                        margin=round(best["f1"] - runner, 4), named_f1=mine["f1"] if mine else None, named_rank=rank,
+                        table=[[m["tag"] for m in g["members"]] + [g["f1"], sorted({m["implied"] for m in g["members"]})]
+                               for g in gs[:5]]))
+    ok = [x for x in res if x.get("named_rank") == 1 and x["margin"] >= SECOND_PAD_MARGIN]
+    bests = {tuple(sorted(x["best_tags"])) for x in res if "best_tags" in x}
+    top = max((x for x in res if "best_f1" in x), key=lambda x: x["best_f1"], default=None)
+    if top is None:
+        return dict(status="no-blocks", passes=res)
+    if len(bests) > 1:
+        return dict(top, status="passes-disagree", passes=res)
+    if ok:
+        return dict(ok[0], status="agrees", passes=res)
+    if top["named_rank"] == 1:
+        return dict(top, status="margin-short", passes=res)
+    return dict(top, status="another-block", passes=res)
+
+
+def cmd_pad_reads(args):
+    """Score one second-pad batch's readers against its seeds (the certified sides' balls) and keep each
+    item's read where two valid readers agree. Looks at no image."""
+    key = json.load(open(args.keys, encoding="utf-8"))
+    answers = json.load(open(args.answers, encoding="utf-8"))
+    preds = json.load(open(args.predictions, encoding="utf-8")).get("predictions", []) if args.predictions else []
+    readers, reads = _score_readers(key, answers)
+    checked = []
+    for p in preds:
+        rd = next((x for x in reads.values() if x.get("vid") == p["vid"] and x.get("side") == p["side"]), None)
+        got = rd and rd["read"]
+        checked.append(dict(vid=p["vid"], side=p["side"], target=p.get("target"), predicted=p["predicted_ball"], read=got,
+                            hit=None if got is None else got == _canon("ball", p["predicted_ball"])))
+    out = dict(tool="identity pad-reads", batch=key.get("batch"), keys=os.path.abspath(args.keys),
+               answers=os.path.abspath(args.answers), readers=readers,
+               reads=sorted(reads.values(), key=lambda x: (x["packet"], x["item"])), predictions=checked)
+    atomicio.write_json(args.out, out, indent=1, sort_keys=True, ensure_ascii=False)
+    nv = sum(1 for r in readers if r["valid"])
+    print("readers: %d of %d valid (%s)" % (nv, len(readers), ", ".join(
+        "%s r%d missed %s outside %d" % (r["packet"], r["reader"], r["missed_seeds"], len(r["outside"]))
+        for r in readers if not r["valid"]) or "every seed answered right, nothing opened outside a packet"))
+    print("items: %d read by two agreeing readers, %d unsure" % (
+        sum(1 for r in reads.values() if r["read"]), sum(1 for r in reads.values() if not r["read"])))
+    print("predictions: %d of %d read hit (%s)" % (
+        sum(1 for c in checked if c["hit"]), sum(1 for c in checked if c["hit"] is not None),
+        ", ".join("%s %s %s" % (c["vid"], c["side"], c["read"]) for c in checked if c["hit"] is False) or "no miss"))
+    print("wrote " + args.out)
+
+
+SECOND_PAD_PURPOSE = (
+    "Second-pad certifications (tools/identity.py pad-settle, loop bucket #2): on a two-column result screen whose "
+    "ledgers certify one side, the OTHER side certified as the chart its total names, when three independent "
+    "references agree - the total is exactly one other catalog chart of the song's Phoenix 1 count (never a round "
+    "hundred), a blind read of that side's level ball (two readers agree, on a sheet seeded with the certified "
+    "side's ball) shows the chart's type and level in the footage's own mix, and one decode of that pad puts the "
+    "chart's block first among the song's same-width blocks by a margin >= 0.3. Rows are kind `certify`: vid, side, "
+    "chart, expected (the side's total), chartId, ssc_rel, key (the block), map (`new`: corpus_map adds the chart "
+    "map row; `existing`: the chart already has it). It never edits the ledgers or the chart map: corpus_map applies "
+    "it LAST, and only once sources/oracle-manifest.json lists this file (the owner's acceptance).")
+
+
+def cmd_pad_settle(args):
+    """Every second pad against the three references, and the certify rows the ones that pass become."""
+    t = json.load(open(args.targets, encoding="utf-8"))
+    fps = load_fps(args.fp_dir)
+    sides = by_side(fps)
+    _, by_id, _ = _catalog()
+    reads = {}
+    for f in args.reads or []:
+        rd = json.load(open(f, encoding="utf-8"))
+        for x in rd["reads"]:
+            reads[(x.get("vid"), x.get("side"))] = dict(x, batch=rd.get("batch"))
+    rows, report, owner = [], [], []
+    for r in t["rows"]:
+        base = dict(vid=r["vid"], side=r["side"], total=r["total"], certified=r["certified"]["chart"],
+                    target=r.get("name"), matches=r["matches"])
+        if len(r["matches"]) != 1 or r["reasons"] or not r.get("to_tag"):
+            why = "; ".join(r["reasons"]) or ("%d catalog matches" % len(r["matches"]))
+            report.append(dict(base, status="owner" if len(r["matches"]) == 1 else "not-a-match", why=why))
+            if len(r["matches"]) == 1:
+                owner.append(dict(chart=r.get("name"), vid=r["vid"], side=r["side"], proposed=dict(kind="certify", total=r["total"]),
+                                  reason="second pad of %s (%s certified): total %d is catalog %s - %s" % (
+                                      r["vid"], r["certified"]["chart"], r["total"], r["matches"][0], why)))
+            continue
+        notes = pad_notes(r, sides)
+        rd = reads.get((r["vid"], r["side"]))
+        cread = reads.get((r["vid"], r["certified"]["side"]))
+        ccat = by_id.get((r["certified"].get("chartId") or "").lower())
+        mix, how = footage_mix(ccat, cread and cread.get("read"))
+        want = mix_ball(r["target"], mix)
+        ball = dict(read=rd and rd["read"], confidence=rd and rd["confidence"], readers=rd and rd["readers"],
+                    packet=rd and rd["packet"], item=rd and rd["item"], batch=rd and rd.get("batch"),
+                    want=want, mix=mix, mix_how=how) if rd else None
+        cball = None
+        if cread:
+            cwant = {mix_ball(ccat, "P1"), mix_ball(ccat, "P2")}
+            cball = dict(read=cread["read"], confidence=cread["confidence"], shows_its_chart=cread["read"] in cwant)
+        st = []
+        if notes["status"] != "agrees":
+            st.append("notes: %s" % notes["status"])
+        if rd is None:
+            st.append("ball: not read yet")
+        elif rd["read"] is None:
+            st.append("ball: unsure (%s)" % (", ".join(rd["answers"]) or "no valid reader"))
+        elif rd["read"] != want:
+            st.append("ball: reads %s, the chart shows %s on %s footage" % (rd["read"], want, mix))
+        if cball and cball["read"] and not cball["shows_its_chart"]:
+            st.append("the certified side's ball reads %s, not its chart's" % cball["read"])
+        entry = dict(base, notes={k: v for k, v in notes.items() if k != "passes"}, ball=ball, certified_ball=cball,
+                     to_tag=r["to_tag"], implied=r["implied"], exact_if_certified=r["implied"] == r["total"])
+        pending = [s for s in st if s in ("notes: no-pass", "ball: not read yet")]
+        if not st:
+            entry["status"] = "certify"
+            rows.append(dict(kind="certify", vid=r["vid"], side=r["side"], chart=r["name"], expected=r["total"],
+                             chartId=r["target"]["chartId"], ssc_rel=r["blocks"]["ssc_rel"], key=r["key"], to_tag=r["to_tag"],
+                             map="existing" if r.get("map_row") else "new",
+                             evidence=dict(
+                                 count=dict(total=r["total"], catalog=r["target"], song=r["song"],
+                                            block_implied=r["implied"], block_sha=r["block_sha"],
+                                            named_by=r["blocks"]["named_by"]),
+                                 ball=ball, certified_side=dict(chart=r["certified"]["chart"], side=r["certified"]["side"],
+                                                                total=r["certified"]["total"], ball=cball or "seed"),
+                                 notes={k: v for k, v in notes.items() if k not in ("passes", "status")})))
+        elif pending and len(pending) == len(st):
+            entry["status"] = "pending"
+            entry["why"] = "; ".join(st)
+        else:
+            entry["status"] = "rejected"
+            entry["why"] = "; ".join(s for s in st if s not in pending)
+            if any(s.startswith("ball: reads") or s.startswith("the certified") for s in st) or \
+                    notes["status"] in ("another-block", "passes-disagree"):
+                owner.append(dict(chart=r["name"], vid=r["vid"], side=r["side"], proposed=None,
+                                  reason="second pad of %s (%s certified), total %d = catalog %s, not certified: %s" % (
+                                      r["vid"], r["certified"]["chart"], r["total"], r["matches"][0], entry["why"]),
+                                  evidence=dict(notes=entry["notes"], ball=ball, certified_ball=cball)))
+        report.append(entry)
+    rows.sort(key=lambda x: (x["chart"], x["vid"]))
+    doc = dict(purpose=SECOND_PAD_PURPOSE, date=args.date, tool="tools/identity.py pad-settle", code=_code(),
+               rule=dict(margin=SECOND_PAD_MARGIN, count="exactly one other catalog chart of the song carries the total "
+                         "(Phoenix 1 counts); never a round hundred", ball="two valid readers agree; the chart's type and "
+                         "level in the footage's own mix (footage_mix); a sheet whose seed a reader misses is void for that "
+                         "reader", notes="the named block's group is first, by >= margin over the runner-up"),
+               evidence_classes=["result-screen total (certification ledger's read of the side)",
+                                 "Phoenix 1 catalog row (chartId, note count)", "blind level-ball read (seeded, two readers)",
+                                 "extraction F1 (one decode of the pad, replayed)"],
+               rows=rows)
+    if args.out:
+        atomicio.write_json(args.out, doc, indent=1, sort_keys=True, ensure_ascii=False)
+    from collections import Counter
+    summ = dict(Counter(e["status"] for e in report))
+    atomicio.write_json(args.report_out, dict(tool="identity pad-settle", date=args.date, summary=summ, rows=report,
+                                              owner_items=owner, certify=len(rows),
+                                              exact_if_accepted=sum(1 for e in report if e["status"] == "certify"
+                                                                    and e["exact_if_certified"])),
+                        indent=1, sort_keys=True, ensure_ascii=False)
+    print("second pads: %s; certify rows %d (%d of them exact once accepted); owner items %d" % (
+        ", ".join("%s %d" % kv for kv in sorted(summ.items())), len(rows),
+        sum(1 for e in report if e["status"] == "certify" and e["exact_if_certified"]), len(owner)))
+    print(Counter(e.get("why", "")[:70] for e in report if e["status"] in ("rejected", "pending")).most_common(12))
+    if args.out:
+        print("wrote " + args.out)
+
+
+def cmd_cross_song(args):
+    """Guard 1's null, measured: how well an extraction matches a block of ANOTHER song. The re-key rule
+    asks F1 >= BEST_F1 against a block of the named song's own file; if extractions of one song never
+    reach that against another song's blocks, a note-driven re-key carries its own song-level check (the
+    title guard exists because ball plus type alone can pass a song-level mismap). Replays random
+    current-format passes of exact, own-block charts (no decode) and scores each against every same-width
+    block of --songs random other song files."""
+    import extract_repair as X
+    atomicio.forbid_writes([os.path.dirname(os.path.abspath(args.out))])
+    rep = json.load(open(args.report, encoding="utf-8"))
+    grade = {r["chart"]: r for r in corpus_map._load(os.path.join(ROOT, "sources", "corpus-grade.json"), {}).get("charts", [])}
+    smap = corpus_map.chart_map(overlays=[])
+    rng = random.Random(args.seed)
+    own = sorted(n for n, a in rep["assessments"].items() if a.get("status") == "own" and grade.get(n, {}).get("exact")
+                 and a.get("current") and (a.get("mapped_f1") or 0) >= BEST_F1)
+    rng.shuffle(own)
+    rels = sorted({e["ssc_rel"] for e in smap.values()})
+    rows = []
+    for n in own[:args.passes]:
+        a = rep["assessments"][n]
+        info = parse_pass(a["pass_name"])
+        notes, _ = replay(os.path.join(PASS_DIR, a["pass_name"]), info["ncols"], info["scale"])
+        mine = smap[n]["ssc_rel"]
+        best = (0.0, None, None)
+        tried = 0
+        for rel in rng.sample([r for r in rels if r != mine], args.songs * 3):
+            if tried >= args.songs:
+                break
+            try:
+                _, blocks = song_blocks(rel, X)
+            except Exception:
+                continue
+            bl = [b for b in blocks if not b.get("unreachable") and not b.get("error") and b["ncols"] == info["ncols"]]
+            if not bl:
+                continue
+            tried += 1
+            for b in bl:
+                f = score(notes, b["fnotes"], info["ncols"], X)["f1"]
+                if f > best[0]:
+                    best = (f, rel, b["tag"])
+        rows.append(dict(chart=n, pass_name=a["pass_name"], own_f1=a["mapped_f1"], foreign_best=best[0],
+                         foreign_song=best[1], foreign_tag=best[2], foreign_songs=tried))
+        print("%-40s own %.3f  best foreign %.3f (%s %s)" % (n[:40], a["mapped_f1"], best[0], (best[1] or "")[-40:], best[2]),
+              flush=True)
+    fb = sorted(r["foreign_best"] for r in rows)
+    out = dict(tool="identity cross-song", seed=args.seed, passes=len(rows), songs_per_pass=args.songs,
+               best_f1=BEST_F1, foreign_best_max=fb[-1] if fb else None,
+               foreign_best_p99=fb[int(0.99 * (len(fb) - 1))] if fb else None,
+               foreign_best_median=fb[len(fb) // 2] if fb else None,
+               at_or_above_best_f1=sum(1 for f in fb if f >= BEST_F1), rows=rows)
+    atomicio.write_json(args.out, out, indent=1, sort_keys=True, ensure_ascii=False)
+    print("%d passes x %d foreign songs: foreign best F1 median %.3f, p99 %.3f, max %.3f; %d at or above %.1f" % (
+        len(rows), args.songs, out["foreign_best_median"], out["foreign_best_p99"], out["foreign_best_max"],
+        out["at_or_above_best_f1"], BEST_F1))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -1652,9 +2316,11 @@ def main():
     o.add_argument("--out", required=True)
     o.add_argument("--extra", action="append", help="a JSON {rows: [...]} of rows settled since (ball reads)")
     o.add_argument("--date", default="2026-09-27")
+    o.add_argument("--since", action="append", help="an earlier overlay file: its rows are left out of this one")
     gd = sub.add_parser("grade-delta")
-    gd.add_argument("--overlay", required=True)
-    gd.add_argument("--overlay-rel", default=corpus_map.IDENTITY_OVERLAYS[0])
+    gd.add_argument("--overlay", required=True, action="append", help="an overlay file (repeat for several)")
+    gd.add_argument("--overlay-rel", default=None, help="the first overlay's path as corpus_map lists it "
+                                                        "(default: the file's own path under the repository)")
     gd.add_argument("--out", required=True)
     gd.add_argument("--workers", type=int, default=4)
     sc = sub.add_parser("selfcheck")
@@ -1681,10 +2347,55 @@ def main():
     j.add_argument("--list-dir", required=True)
     j.add_argument("--out-dir", default=FP_DIR)
     j.add_argument("--shard-size", type=int, default=20)
+    pt = sub.add_parser("pad-targets")
+    pt.add_argument("--out", required=True)
+    pt.add_argument("--date", default="2026-09-28")
+    pj = sub.add_parser("pad-jobs")
+    pj.add_argument("--targets", required=True)
+    pj.add_argument("--jobs", required=True)
+    pj.add_argument("--extra", action="append", help="<vid>:<side>:<ncols> of a further pad to decode first")
+    pj.add_argument("--timeout", type=int, default=5400)
+    dp = sub.add_parser("decode-pad")
+    dp.add_argument("--vid", required=True)
+    dp.add_argument("--side", required=True, choices=("1p", "2p"))
+    dp.add_argument("--ncols", type=int, required=True, choices=(5, 10))
+    pk = sub.add_parser("pad-packets")
+    pk.add_argument("--targets", required=True)
+    pk.add_argument("--batch", required=True)
+    pk.add_argument("--out-root", required=True)
+    pk.add_argument("--keys", required=True)
+    pk.add_argument("--predictions", required=True)
+    pk.add_argument("--seed", type=int, default=928)
+    pk.add_argument("--per-packet", type=int, default=4, help="videos a sheet: two crops each (8 crops at 4)")
+    pk.add_argument("--min-seeds", type=int, default=2)
+    pk.add_argument("--max-packets", type=int, default=20)
+    pk.add_argument("--limit", type=int, default=0)
+    pk.add_argument("--only-vids", default="")
+    pk.add_argument("--exclude-keys", action="append", help="an earlier batch's key: its videos are not read again")
+    pr = sub.add_parser("pad-reads")
+    pr.add_argument("--keys", required=True)
+    pr.add_argument("--answers", required=True)
+    pr.add_argument("--predictions")
+    pr.add_argument("--out", required=True)
+    ps = sub.add_parser("pad-settle")
+    ps.add_argument("--targets", required=True)
+    ps.add_argument("--reads", action="append", help="a pad-reads output")
+    ps.add_argument("--fp-dir", default=FP_DIR)
+    ps.add_argument("--out", help="the certify rows (sources/second-pad-<date>.json)")
+    ps.add_argument("--report-out", required=True)
+    ps.add_argument("--date", default="2026-09-28")
+    cs = sub.add_parser("cross-song")
+    cs.add_argument("--report", required=True, help="a decide report (its assessments pick the passes)")
+    cs.add_argument("--out", required=True)
+    cs.add_argument("--passes", type=int, default=120)
+    cs.add_argument("--songs", type=int, default=4)
+    cs.add_argument("--seed", type=int, default=928)
     args = ap.parse_args()
     {"fingerprint": cmd_fingerprint, "jobs": cmd_jobs, "decide": cmd_decide, "packets": cmd_packets,
      "overlay": cmd_overlay, "grade-delta": cmd_grade_delta, "selfcheck": cmd_selfcheck,
-     "owner-list": cmd_owner_list, "reads": cmd_reads}[args.cmd](args)
+     "owner-list": cmd_owner_list, "reads": cmd_reads, "pad-targets": cmd_pad_targets, "pad-jobs": cmd_pad_jobs,
+     "decode-pad": cmd_decode_pad, "pad-packets": cmd_pad_packets, "cross-song": cmd_cross_song,
+     "pad-reads": cmd_pad_reads, "pad-settle": cmd_pad_settle}[args.cmd](args)
 
 
 if __name__ == "__main__":
