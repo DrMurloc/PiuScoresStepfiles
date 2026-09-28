@@ -1880,8 +1880,9 @@ def cmd_pad_jobs(args):
         if (vid, side) in seen:
             continue
         seen.add((vid, side))
+        # --vid=<id>, never "--vid <id>": argparse takes an id starting with "-" (-1ObS9u0zz4) for an option
         lines.append(json.dumps(dict(id="pad-%s.%s" % (vid, side), cmd=["{py}", "{tools}/identity.py", "decode-pad",
-                                                                         "--vid", vid, "--side", side, "--ncols", str(ncols)],
+                                                                         "--vid=" + vid, "--side", side, "--ncols", str(ncols)],
                                      slot=True, timeout=args.timeout, meta=dict(why=why))))
     atomicio.write_text(args.jobs, "\n".join(lines) + "\n")
     print("%d decode jobs -> %s" % (len(lines), args.jobs))
