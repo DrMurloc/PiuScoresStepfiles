@@ -94,6 +94,9 @@ FLASH_OK = 0.080
 SEED_KINDS = ("lanes-zero", "lanes-positive", "holds-zero", "holds-positive", "counter")
 SEEDS_PER_PACKET = len(SEED_KINDS)     # b1 had 4, all lanes-positive
 SEED_HOLD_MIN = 0.25  # s: a seed's real hold has a bar long enough to see at a glance
+SEED_STREAK_MIN = 0.8  # from b3: every arrow a seed counts ran a sprite streak at least this share of the
+                       # chart's median (b2's two failed seeds counted arrows tracked for 7 of a median 21
+                       # frames and 9-14 of 15; the same seeds in their other view were read correctly)
 HOLD_BINS = ((0.0, 0.15), (0.15, 0.5), (0.5, 99.0))   # real-hold controls: short, medium, long
 PACKETS_PER_VIEW = 3
 PERTURB_KINDS = ("adjacent-lane", "jack", "judgement-lane", "mirror", "triplet-snap", "off-grid", "short-rail",
@@ -578,7 +581,8 @@ class Builder:
     def seed(self, subj, kind, want2=False):
         """One seed of `kind` (SEED_KINDS) from this subject, or None. Its answer is known because the
         file (and on the D27 the authored file), the extraction and the receptor flashes agree there;
-        it is easy: at most two arrows in a lane, and a real hold's bar at least SEED_HOLD_MIN long."""
+        it is easy: at most two arrows in a lane, a real hold's bar at least SEED_HOLD_MIN long, and from b3
+        every arrow it counts tracked normally (streak_ok)."""
         tr = subj.truth
         sides = self._sides(subj)
         same = lambda f, lanes, w: all(f(s, lanes, w[0], w[1]) == f(tr, lanes, w[0], w[1]) for s in sides)
@@ -605,7 +609,7 @@ class Builder:
                     continue
                 hc, lc = hold_counts(tr, [c], win[0], win[1]), lane_counts(tr, [c], win[0], win[1])
                 if hc[0] >= 1 and lc[0] <= 2 and extraction_agrees(subj, [c], win[0] - 0.1, win[1] + 0.1, holds_flash=False) \
-                        and extracted_holds(subj, [c], win[0], win[1]) == hc:
+                        and extracted_holds(subj, [c], win[0], win[1]) == hc and self.streak_ok(subj, [c], win):
                     return self.add(subj, "seed", "seed", "holds", "seed", [c], win, truth=hc, claim=hc,
                                     note="seed: a real hold of %.0f ms" % (1000 * (t1 - t0)))
             return None
@@ -637,7 +641,7 @@ class Builder:
                 cnt = lane_counts(tr, lanes, win[0], win[1])
                 near_hold = any(x[2] in lanes and win[0] - 0.3 < x[0] < win[1] + 0.3 for x in tr["holds"])
                 if max(cnt) == (2 if want2 else 1) and not near_hold \
-                        and extraction_agrees(subj, lanes, win[0] - 0.1, win[1] + 0.1):
+                        and extraction_agrees(subj, lanes, win[0] - 0.1, win[1] + 0.1) and self.streak_ok(subj, lanes, win):
                     return self.add(subj, "seed", "seed", "lanes", "seed", lanes, win, truth=cnt, claim=cnt,
                                     note="seed: file, extraction and flashes agree")
             elif kind == "holds-zero":
@@ -647,10 +651,20 @@ class Builder:
                 near_hold = any(x[2] == c and win[0] - 0.3 < x[0] < win[1] + 0.3 for x in tr["holds"])
                 if 1 <= lane_counts(tr, [c], win[0], win[1])[0] <= 2 and not near_hold \
                         and extraction_agrees(subj, [c], win[0] - 0.1, win[1] + 0.1) \
-                        and extracted_holds(subj, [c], win[0], win[1]) == [0]:
+                        and extracted_holds(subj, [c], win[0], win[1]) == [0] and self.streak_ok(subj, [c], win):
                     return self.add(subj, "seed", "seed", "holds", "seed", [c], win, truth=[0], claim=[0],
                                     note="seed: taps, no hold")
         return None
+
+    def streak_ok(self, subj, lanes, win):
+        """Every extracted arrow in the named lanes between the lines ran a sprite streak of at least
+        SEED_STREAK_MIN of the chart's median: a seed is an item a reader should not miss. Batches
+        b1 and b2 were built without this (a registered key is never rebuilt)."""
+        if self.batch in ("b1", "b2"):
+            return True
+        med = float(np.median([n["frames"] for n in subj.notes])) if subj.notes else 0.0
+        return all(n["frames"] >= SEED_STREAK_MIN * med for n in subj.notes
+                   if n["col"] in lanes and win[0] < n["t"] < win[1])
 
     def holds_real(self, subj, lo, hi):
         """A control: a real hold of the file, its length in [lo, hi) s, asked as a holds question

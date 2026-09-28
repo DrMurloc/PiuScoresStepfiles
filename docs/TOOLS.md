@@ -1101,7 +1101,7 @@ Where to look: windows of video time in an extraction, each with its columns, a 
 side, width and duration, and the inputs are that video's cached sprite pass (the extraction, its
 receptor flashes, its lane rails), its cached counter scan (`p2` picks `tools/atlas-combo-p2`) and
 the lane fit. A pass that is not cached is a refusal, never a decode; the run is read-only
-(`atomicio.forbid_writes`), and a cache that would have to be rebuilt refuses too. Eight classes:
+(`atomicio.forbid_writes`), and a cache that would have to be rebuilt refuses too. Nine classes:
 `combo-stretch` (the counter moved by a different amount than the extraction has rows between two
 quiet reads, per unbroken run of the counter, so a play with breaks works), `off-grid` (a row on
 neither the 12th- nor 16th-of-a-beat lattice of the tempo its own +-4 s aligns best on),
@@ -1111,13 +1111,22 @@ triplet position alone among 16th-lattice rows), `judgement-lane` (the lanes the
 covers: a flash with no note of its own while another column has one, a short streak, a hole in a
 regular stream, and in a regular stream a row with fewer or more notes than its neighbours),
 `adjacent-lane` (a note on a streak of 12 frames or fewer whose receptor did not flash but a
-neighbour's did; two notes in adjacent lanes at one instant, one of them a short streak) and
-`mirror` (8 s where a column is nearly empty and its mirror is busy). Since revision 1
+neighbour's did; two notes in adjacent lanes at one instant, one of them a short streak),
+`mirror` (8 s where a column is nearly empty and its mirror is busy) and, since revision 2,
+`short-streak` (a note outside the judgement lanes the sprite tracker followed for 6 frames or
+fewer: the extractor-confidence baseline's own signal, taken note by note). Since revision 1
 (2026-09-28, stamp `9ef848b901dc3121`) a flag's score is its sub-kind's rate of extraction errors
 per second of window measured on tune charts (`RATE`: 21 sub-kinds - a jack gap bin, a short-rail
 length bin and so on - fitted on split v1's 160-chart tune sample by
 `work/flags-1-scratch/rev1/fit_r1.py`), so `select` spends a budget on the kinds that held the most
 errors per second; a sub-kind with no fitted rate is an error, never a default score.
+Revision 2 (2026-09-28, stamp `9099b26ce2552755`) adds short-streak, splits each jack gap bin by
+whether the pair's shorter streak ran under `JACK_SHORT` (0.7) of the chart's median, and refits
+`RATE` on the same 160 charts (27 sub-kinds; `work/flags-1-scratch/rev2/fit_r2.py` with
+`R2=streak1,jack2`, on the flags' own inputs cached by `rev2/collect.py`; revision 1's other 16
+sub-kinds refit to within 0.0005 of their committed rates). The split cuts both ways, which the
+rates carry: a pair closer than any real jack (under 70 ms) held more errors with both streaks
+long, a pair at a real jack's spacing (70-150 ms) more with a short one.
 The output also carries the two baselines a flag rule must beat: density-only and
 extractor-confidence, per 1 s bin. `ratchet` computes every subject twice - normally, and from a
 shadow checkout in the temp folder (tools/, sources/, work/ and videos/ by junction, no simfiles/)
@@ -1213,7 +1222,11 @@ bins (under 150 ms, 150-500 ms, longer) and, on every other chart, a must-not-sh
 tap, so the holds question can be failed by a reader who answers 0. A hold's head is judged
 without the tap flash, so for those windows the flash test asks taps only and the extraction's
 head and read bar stand for the hold (the flash test had turned down 199 of 209 hold windows on
-four dry-run charts).
+four dry-run charts). From batch b3, every arrow a seed counts must have run a sprite streak of at
+least `SEED_STREAK_MIN` (0.8) of its chart's median: b2's only two failed seeds (three readers
+voided, 21 windows left uncommitted) counted arrows the tracker had followed for 7 of a median 21
+frames and 9-14 of 15, and the same seeds in their other view were answered correctly by all four
+readers. A seed is an item a reader should not miss; b1's and b2's keys are unchanged.
 
 **`review_split.py freeze | check | show | of <chart>... | register-rules | drop [--name flags-1]`**
 The held-out split flag rules are judged on, frozen before any baseline is compared with it. The

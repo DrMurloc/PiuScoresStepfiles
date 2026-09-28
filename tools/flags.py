@@ -17,7 +17,7 @@
 # byte. Both runs are read-only (atomicio.forbid_writes): a cache that is missing is a refusal,
 # never a decode - flags are computed from what has already been read.
 #
-# The eight classes (bucket #8 of the 2026-09-26 loop plan):
+# The classes (the first eight are bucket #8 of the 2026-09-26 loop plan; short-streak is revision 2's):
 #   combo-stretch    the counter moved by a different amount than the extraction has rows between
 #                    two quiet reads (combo_check's judge, on every quiet stretch; a stretch a lane
 #                    rail crosses is flagged only when the rows EXCEED the counter, since its ticks
@@ -37,6 +37,10 @@
 #                    is a short streak
 #   mirror           an 8-second stretch where a column holds almost nothing and its mirror column
 #                    is busy (a lane fit off by a lane looks exactly like that)
+#   short-streak     a note outside the judgement lanes that the sprite tracker followed for
+#                    STREAK_FRAMES frames or fewer (inside them it is judgement-lane's short streak):
+#                    the extractor-confidence baseline's own signal, taken note by note rather than
+#                    averaged over a second
 #
 # Every flag carries a score in [0, 1]: since revision 1 (2026-09-28) its sub-kind's rate of
 # extraction errors per second of window, fitted on tune charts (RATE), over RATE_SCALE. `select`
@@ -91,7 +95,7 @@ from cachekey import canon, code_stamp  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CLASSES = ("combo-stretch", "off-grid", "short-rail", "jack", "triplet-snap", "judgement-lane",
-           "adjacent-lane", "mirror")
+           "adjacent-lane", "mirror", "short-streak")
 ROW = 0.025          # arrows nearer than this are one row (combo_check.ROW, author_new.ROW)
 CONF = 0.7           # counter reads below this confidence are not used (combo_check.curve)
 STILL = 0.15         # two reads of one value at least this far apart make a quiet instant
@@ -103,22 +107,28 @@ MID = {5: (2,), 10: (4, 5), 6: (2, 3)}   # the lanes the judgement text covers
 RAIL_OCC = 0.40      # lane occupancy a hold rail needs (receptors.rails' occ_th)
 RAIL_MIN = 0.065     # s: the shortest stretch that counts as a rail (receptors.rails' min_len)
 ADJ_FRAMES = 12      # revision 1: a neighbour-flashed note is flagged only on a streak this short or shorter
+STREAK_FRAMES = 6    # revision 2: a note outside the judgement lanes on a streak this short or shorter
 JACK_BINS = (0.020, 0.040, 0.070, 0.110)   # s: the jack gaps a flag's sub-kind is binned by
-# Revision 1's scores (2026-09-28). A flag's score is the rate at which a window of its sub-kind held
-# extraction errors on TUNE charts: errors inside the window (+-0.05 s) per second of window, shrunk
-# toward the base rate (0.611/s) by 5 s of prior, over split v1's 160-chart salted tune sample (10,471
-# errors; work/flags-1-scratch/rev1/fit_r1.py). `select` takes windows by score until the budget is
-# spent, so ranking by errors per second is what a budget rewards. Revision 0 scored by hand, and its
-# two most numerous kinds ranked first while holding errors at about the base rate (on tune,
-# neighbour-flashed 1.0/s and a lone flash 0.66/s, against a jack under 110 ms at 5-6/s).
+JACK_SHORT = 0.7     # revision 2: a jack's sub-kind also says whether its shorter streak ran under this share
+                     # of the chart's median streak
+# The scores. A flag's score is the rate at which a window of its sub-kind held extraction errors on
+# TUNE charts: errors inside the window (+-0.05 s) per second of window, shrunk toward the base rate
+# (0.611/s) by 5 s of prior, over split v1's 160-chart salted tune sample (10,471 errors). `select` takes
+# windows by score until the budget is spent, so ranking by errors per second is what a budget rewards.
+# Revision 1 (2026-09-28, work/flags-1-scratch/rev1/fit_r1.py) replaced revision 0's hand scores, whose
+# two most numerous kinds ranked first while holding errors at about the base rate. Revision 2
+# (2026-09-28, work/flags-1-scratch/rev2/fit_r2.py with R2=streak1,jack2) adds short-streak and the jack
+# split and refits on the same charts; revision 1's other 16 sub-kinds refit to within 0.0005.
 RATE = {
-    "adjacent-lane/short streak beside": 9.236, "jack/gap<70": 7.092, "jack/gap<40": 5.134,
-    "jack/gap<110": 4.298, "off-grid": 3.676, "jack/gap<20": 2.960, "adjacent-lane/neighbour flashed fr<=6": 2.886,
-    "judgement-lane/short streak": 2.855, "judgement-lane/hole in a stream": 1.965, "short-rail/len<100": 1.914,
-    "short-rail/len<50": 1.887, "jack/gap<150": 1.807, "short-rail/thin": 1.3845, "triplet-snap": 1.337,
-    "mirror": 0.868, "judgement-lane/thick row": 0.828, "judgement-lane/flash in a row": 0.746,
-    "adjacent-lane/neighbour flashed fr<=12": 0.726, "jack/swallowed": 0.561, "judgement-lane/thin row": 0.526,
-    "combo-stretch": 0.292,
+    "adjacent-lane/short streak beside": 9.236, "jack/gap<70 long": 7.958, "jack/gap<40 long": 7.076,
+    "jack/gap<70 short": 6.447, "short-streak": 6.087, "jack/gap<20 long": 5.065, "jack/gap<110 short": 4.682,
+    "jack/gap<40 short": 4.578, "jack/gap<110 long": 3.920, "off-grid": 3.676,
+    "adjacent-lane/neighbour flashed fr<=6": 2.886, "judgement-lane/short streak": 2.855,
+    "jack/gap<20 short": 2.518, "jack/gap<150 short": 2.109, "judgement-lane/hole in a stream": 1.965,
+    "short-rail/len<100": 1.914, "short-rail/len<50": 1.887, "jack/gap<150 long": 1.603,
+    "short-rail/thin": 1.3845, "triplet-snap": 1.337, "mirror": 0.868, "judgement-lane/thick row": 0.828,
+    "judgement-lane/flash in a row": 0.746, "adjacent-lane/neighbour flashed fr<=12": 0.726,
+    "jack/swallowed": 0.561, "judgement-lane/thin row": 0.526, "combo-stretch": 0.292,
 }
 RATE_SCALE = 10.0    # score = rate / RATE_SCALE, capped at 1
 
@@ -385,14 +395,20 @@ def rule_short_rail(notes):
     return out
 
 
-def rule_jack(cols, flashes):
+def rule_jack(cols, flashes, med):
     out = []
     for c, ns in cols.items():
         for a, b in zip(ns, ns[1:]):
             dt = b["t"] - a["t"]
             if 0.0 < dt < JACK:
                 top = next((x for x in JACK_BINS if dt < x), JACK)
-                out.append(flag("jack", a["t"] - 0.1, b["t"] + 0.1, [c], "gap<%d" % round(1000 * top), gap_ms=round(1000 * dt, 1)))
+                # revision 2: the sub-kind also says whether the pair's shorter streak ran under JACK_SHORT of
+                # the chart's median. On tune it cuts both ways, and RATE carries it: a pair closer than any
+                # real jack held more errors with both streaks long (one arrow seen twice), a pair at a real
+                # jack's spacing more with a short one (a doubtful second detection)
+                short = min(a["frames"], b["frames"]) < JACK_SHORT * med
+                out.append(flag("jack", a["t"] - 0.1, b["t"] + 0.1, [c], "gap<%d %s" % (round(1000 * top), "short" if short else "long"),
+                                gap_ms=round(1000 * dt, 1)))
         fl = flashes.get(c, [])
         for n in ns:
             if n.get("hold_end") and 0.065 <= n["hold_end"] - n["t"] <= 0.16 and near(fl, n["hold_end"], 0.06):
@@ -478,6 +494,16 @@ def rule_adjacent_lane(notes, cols, flashes, ncols):
                 out.append(flag("adjacent-lane", a["t"] - 0.15, b["t"] + 0.15, [a["col"], b["col"]], "short streak beside",
                                 why="short streak beside"))
     return out
+
+
+def rule_short_streak(notes, ncols):
+    """Revision 2: a note outside the judgement lanes the tracker followed for STREAK_FRAMES frames or
+    fewer. On tune its window held extraction errors at ten times the base rate (6.1/s) - the note itself
+    added, or a note beside it lost - and nothing else in revision 1 looked outside the judgement lanes
+    for it (the adjacent-lane kinds need a neighbour's flash or a neighbour at the same instant)."""
+    mid = MID.get(ncols, ())
+    return [flag("short-streak", n["t"] - 0.15, n["t"] + 0.15, [n["col"]], frames=int(n["frames"]))
+            for n in notes if n["col"] not in mid and n["frames"] <= STREAK_FRAMES]
 
 
 def rule_mirror(notes, ncols, span):
@@ -581,11 +607,13 @@ def compute(sp):
     fl += rule_combo_stretch(rows, rails, scan_rows)
     fl += rule_off_grid(rows, lats)
     fl += rule_short_rail(notes)
-    fl += rule_jack(cols, flashes)
+    med = float(np.median([n["frames"] for n in notes])) if notes else 0.0
+    fl += rule_jack(cols, flashes, med)
     fl += rule_triplet_snap(rows, lats)
     fl += rule_judgement_lane(notes, cols, rows, flashes, ncols, lats)
     fl += rule_adjacent_lane(notes, cols, flashes, ncols)
     fl += rule_mirror(notes, ncols, span)
+    fl += rule_short_streak(notes, ncols)
     fl.sort(key=lambda f: (f["t0"], CLASSES.index(f["cls"]), f["cols"], f["t1"]))
     for i, f in enumerate(fl):
         f["id"] = "%s-%04d" % (f["cls"], i)
@@ -652,7 +680,7 @@ def cmd_run(args):
 
 STAMPED = (compute, spec_str, rows_of, by_col, near, mirror_of, flag, counter_stretches, rule_combo_stretch,
            local_lattices, lattice_at, rule_off_grid, rule_triplet_snap, rule_short_rail, rule_jack,
-           rule_judgement_lane, rule_adjacent_lane, rule_mirror, baselines, select, _union, _new_length, _clip_to,
+           rule_judgement_lane, rule_adjacent_lane, rule_mirror, rule_short_streak, baselines, select, _union, _new_length, _clip_to,
            R.rails)
 LOADERS = (extraction, counter)
 TOOLS_DIR = os.path.dirname(os.path.abspath(__file__))
