@@ -1926,11 +1926,15 @@ def cmd_decode_pad(args):
     import note_extract as N
     import extract_repair as X
     N.CACHE = True
+    import cv2
+    # the fingerprint step's replay swaps _no_video in for cv2.VideoCapture (it must decode nothing),
+    # and the swap outlives it: each decode puts the real one back first
+    real = cv2.VideoCapture
     cert, smap = corpus_map.certification(overlays=[]), corpus_map.chart_map(overlays=[])
     if not args.pad:
         if not (args.vid and args.side and args.ncols):
             raise SystemExit("decode-pad: --vid, --side and --ncols, or one --pad=<vid>:<side>:<ncols> or more")
-        v = _decode_one(N, X, cert, smap, args.vid, args.side, args.ncols)
+        v = _decode_one(N, X, cert, smap, args.vid, args.side, args.ncols, real)
         print("VERDICT: %s" % v)
         if v == "DECODE_FAILED":
             sys.exit(1)
@@ -1946,7 +1950,7 @@ def cmd_decode_pad(args):
             got["CACHED"] += 1
             continue
         try:
-            got[_decode_one(N, X, cert, smap, vid, side, int(ncols))] += 1
+            got[_decode_one(N, X, cert, smap, vid, side, int(ncols), real)] += 1
         except Exception as ex:
             print("failed: %s: %s" % (type(ex).__name__, str(ex)[:300]))
             got["ERROR"] += 1
@@ -1955,8 +1959,10 @@ def cmd_decode_pad(args):
         sys.exit(1)
 
 
-def _decode_one(N, X, cert, smap, vid, side, ncols):
+def _decode_one(N, X, cert, smap, vid, side, ncols, real):
     """One pad: its decode (cached as a sprite pass), then every pass of it fingerprinted."""
+    import cv2
+    cv2.VideoCapture = real
     e = cert.get(vid) or {}
     band = _pad_band(cert, vid, side)
     if guards.footage_corrupt_reason(vid, band):
