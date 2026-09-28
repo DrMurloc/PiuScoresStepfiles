@@ -38,7 +38,11 @@ CENSUS = os.path.join(ROOT, "sources", "census-final.json")
 # the loops' populations and the corpus grade's cannot disagree about it: until corpus_grade reads
 # the same file as oracle, applying it here alone would send a repair loop to a block the gate
 # grades as another chart's.
-IDENTITY_OVERLAYS = ("sources/identity-overlay-2026-09-27.json",)
+IDENTITY_OVERLAYS = ("sources/identity-overlay-2026-09-27.json",
+                     "sources/identity-overlay-2026-09-28.json",
+                     # second-pad certifications (`certify` rows): the other side of a two-column result
+                     # screen, certified by its total, a blind ball read and the pad's own notes
+                     "sources/second-pad-2026-09-28.json")
 ORACLE_MANIFEST = os.path.join(ROOT, "sources", "oracle-manifest.json")
 
 def _load(path, default):
@@ -68,7 +72,29 @@ def overlay_chart_map(smap, overlays):
     A row applies only while the chart still maps to the row's `from_key` in its `ssc_rel` (a map
     that moved since the overlay was written is left alone), and never when the result would
     leave two charts on one key - a crossed pair re-keys both of its charts or neither. The entry
-    keeps what it was: `identity = {from_key, overlay}`."""
+    keeps what it was: `identity = {from_key, overlay}`. Then every `certify` row whose chart has no
+    map row adds one (`map: "new"`), after the re-keys and only onto a name and a key nobody holds."""
+    return _certified_map_rows(_rekeyed(smap, overlays), overlays)
+
+def _certified_map_rows(smap, overlays):
+    """A `certify` row (a second-pad certification) names the block it certified; a chart the map
+    does not know yet gets that block as its map row - never over another chart's name or key."""
+    rows = [(rel, r) for rel, doc in overlays for r in (doc or {}).get("rows", [])
+            if r.get("kind") == "certify" and r.get("map") == "new"]
+    if not rows:
+        return smap
+    out = dict(smap)
+    held = {(e.get("ssc_rel"), e.get("key")) for e in out.values()}
+    for rel, r in rows:
+        name, key, file = r.get("chart"), r.get("key"), r.get("ssc_rel")
+        if not (name and key and file) or name in out or (file, key) in held:
+            continue
+        out[name] = dict(chart=name, chartId=r.get("chartId"), key=key, ssc_rel=file, source="second-pad",
+                         identity=dict(overlay=rel, kind="certify"))
+        held.add((file, key))
+    return out
+
+def _rekeyed(smap, overlays):
     rows = [(rel, r) for rel, doc in overlays for r in (doc or {}).get("rows", []) if r.get("kind") == "rekey"]
     if not rows:
         return smap
@@ -93,10 +119,12 @@ def overlay_chart_map(smap, overlays):
 def overlay_certification(cert, overlays):
     """The merged ledgers with every `withdraw` row applied: this video's side does not show this
     chart (another chart's notes, a name the eye-verified census contradicts), so the chart's
-    certification on that video is taken out. Nothing else in the entry changes."""
+    certification on that video is taken out. Nothing else in the entry changes. Then every `certify`
+    row adds a second-pad certification: only onto a video the ledgers already read, whose side's total
+    is the row's, and on which no chart is certified on that side or under that name. The added chart
+    carries the block it certified (`block_key`, `block_file`); certified_charts drops it when the map
+    puts the chart anywhere else."""
     rows = [r for rel, doc in overlays for r in (doc or {}).get("rows", []) if r.get("kind") == "withdraw"]
-    if not rows:
-        return cert
     out = dict(cert)
     for r in rows:
         e = out.get(r.get("vid"))
@@ -105,6 +133,23 @@ def overlay_certification(cert, overlays):
         if not c or (c.get("side") or "1p") != (r.get("side") or "1p"):
             continue
         out[r["vid"]] = dict(e, charts={n: v for n, v in charts.items() if n != r["chart"]})
+    for rel, doc in overlays:
+        for r in (doc or {}).get("rows", []):
+            if r.get("kind") != "certify":
+                continue
+            e = out.get(r.get("vid"))
+            side = r.get("side")
+            if not e or side not in ("1p", "2p") or not r.get("chart") or not r.get("expected"):
+                continue
+            if str((e.get(side) or {}).get("judged")) != str(r["expected"]):
+                continue
+            charts = e.get("charts") or {}
+            if r["chart"] in charts or any((c.get("side") or "1p") == side and c.get("verdict") == "CERTIFIED"
+                                           for c in charts.values()):
+                continue
+            out[r["vid"]] = dict(e, charts=dict(charts, **{r["chart"]: dict(
+                expected=int(r["expected"]), side=side, verdict="CERTIFIED", source="second-pad", overlay=rel,
+                block_key=r.get("key"), block_file=r.get("ssc_rel"))}))
     return out
 
 def ledger_entries(raw):
@@ -168,6 +213,8 @@ def certified_charts(cert, smap, tail_sweep, census):
             if c.get("verdict") != "CERTIFIED" or name not in smap:
                 continue
             m = smap[name]
+            if c.get("block_key") and (m.get("key"), m.get("ssc_rel")) != (c["block_key"], c.get("block_file")):
+                continue                # a second-pad certification of a block the map no longer names
             row = tail.get(m["key"])
             expected = c.get("expected") or judged.get(name) or (row and row["implied"] - row["delta"])
             out[name] = dict(chart=name, key=m["key"], ssc_rel=m["ssc_rel"], vid=vid, side=c.get("side") or "1p",
