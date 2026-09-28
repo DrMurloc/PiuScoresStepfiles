@@ -801,6 +801,82 @@ registered again before any look.
 - The split file records per-chart extraction precision and recall for the held-out charts too.
   That is extraction metadata, not a flag outcome, but no revision may use it to target rules.
 
+**Held-out looks 1 and 2, revision 1, and batch b2 (2026-09-28).** All numbers below are
+measured. Nothing edits a stepfile, so the snapshot is exactly as far behind as it was.
+- **Leaks, voided rather than re-dealt.** `review_split.py check`, run on resuming, found one
+  validate chart whose video another loop's STATUS now names. Split v1 had had no look, so a v2
+  could have repaired it, but a dry-run v2 re-deal would have sent a third of the held-out charts
+  to tune (v1's 82 validate / 81 sealed would have become 54 / 53). The leaked group was voided
+  instead (`review_split.py drop`, ledger seq 14): out of every held-out grade, charts spent. `look`
+  now re-runs the scan and refuses while a group of its side is named and not voided. Before look
+  2 it refused, with nothing logged: four other loops' docs and tools had named 12 more held-out
+  groups since the freeze (3 validate, 7 sealed, and then 2 more validate between two scans). All
+  12 were voided (seq 20, 21). Validate is now 67 charts and sealed 61. Titles and videos are never
+  written here: the scan reads this file.
+- **The validate error set** (`review_packet.py errors --split validate`, seq 16, sha
+  `304140c6c09a`), frozen by committed code before any look: the extraction's disagreements with
+  the file on all 82 validate charts (every one had an extraction), 6,617 errors (4,871 extracted
+  notes with no file note, 1,746 file notes missed). It lives under `work/flags-1-scratch/errors/`,
+  which the scan never reads.
+- **Validate look 1 (seq 17), revision 0** (`71df3cec3b12346e`), at 10% of each chart's note span,
+  over 81 charts (78 with an error), 6,566 errors: **flags 0.251, density-only 0.171,
+  extractor-confidence 0.165**. Per-chart mean: 0.352 / 0.280 / 0.217. The top five charts hold 34%
+  of the errors. Each class alone: jack 0.438 (on its own it beats all eight together), short-rail
+  0.191, adjacent-lane 0.123, judgement-lane 0.106, off-grid 0.093, mirror 0.026, combo-stretch
+  0.006, triplet-snap 0.002.
+- **Revision 1** (`9ef848b901dc3121`, committed `5cc9e13`, registered seq 18), fitted on tune only:
+  a 160-chart salted sample of split v1's tune side (10,471 errors) and the b1 set. Revision 0's
+  hand scores put its two most numerous kinds first (neighbour-flashed 0.8, a lone flash 0.7)
+  although on tune they held 1.0 and 0.66 errors per second of window, against a base rate of 0.61
+  and 5-7 for a jack under 110 ms. A flag's score is now its sub-kind's tune rate of errors per
+  second (21 sub-kinds, shrunk toward the base rate by 5 s of prior). A neighbour-flashed note is
+  flagged only on a streak of 12 frames or fewer (above that, 0.12 precision on tune; 6 or fewer,
+  0.44-0.68). A lone flash in a judgement lane is flagged only where another column has a note at
+  that instant. A thin row (in a regular stream, fewer notes than all but one of eight neighbours)
+  and a thick row are new. Tried on tune and left out: a context multiplier (flags within 0.5 s),
+  which lowered the half-to-half figures from 0.406 / 0.542 to 0.374 / 0.511, and a quarter-beat
+  lattice for triplet-snap (below). In sample, fitted on one half of the tune sample and graded on
+  the other, recall at 10% was 0.406 and 0.542 (revision 0 0.226 / 0.201; density 0.168 / 0.207;
+  confidence 0.193 / 0.188). On the b1 set it is 0.317 / 0.707 / 0.732 at 5 / 10 / 20% (revision 0:
+  0.488 / 0.488 / 0.537; ledger seq 19). The 5% figure fell because the D27's short holds now rank
+  below the jacks. The approach (tune rates, the frame cut, the lone-flash cut) was fixed on tune
+  before look 1; everything tried after look 1 was graded on tune alone.
+- **Validate look 2 (seq 22), revision 1**, at 10%, over the 67 validate charts left (64 with an
+  error), 5,858 errors: **flags 0.426, density-only 0.177, extractor-confidence 0.163**. On the same
+  64 charts revision 0 had 0.251 (from look 1's own rows). Extra notes rose from 0.289 to 0.506 and
+  missed notes from 0.144 to 0.197. Per-chart mean rose from 0.323 to 0.672. Revision 1 found more
+  on 58 charts, fewer on 2, and the same on 4. It beats density on 59 charts and confidence on 60.
+  **Revision 1 is kept**: held-out recall rose at the same budget and it beats both baselines. The
+  stop (>= 90% at <= 10%) is far off. Two validate looks remain, and sealed is opened once, at the
+  stop. Each class alone: jack 0.415, judgement-lane 0.261, adjacent-lane 0.191, short-rail 0.185,
+  off-grid 0.095, mirror 0.025, combo-stretch 0.006, triplet-snap 0.002.
+- **Why off-grid and triplet-snap barely fire** (12 tune charts, 6,786 rows). The lattice is not
+  what stops them: 98.6% of rows have one (align >= 0.45). Off-grid measures against the union of
+  the 12th- and 16th-of-a-beat lattices, whose farthest point is 0.375 of a 12th step, and it fires
+  past 0.30. Only 0.3% of correct rows and 3.1% of extra notes exceed that; the extras sit on the
+  grid (median 0.06 of a step), because they are mostly doubled notes. Triplet-snap reads positions
+  off a tempo found on the 12th harmonic, which cannot tell a tempo from 4/3 or 3/2 of it (a 16th
+  stream aligns with all of them). So 66% of rows land on a "triplet" position, and its
+  90%-of-neighbours test almost never holds. A quarter-beat search for the coarsest lattice
+  (prototype) raised triplet-snap from 25 to 163 flags at precision 0.73. It gained nothing at 10%
+  on tune (0.408 against 0.406 half-to-half) and cost 3 of the D27's 17 short holds, so it is not
+  in revision 1.
+- **The D27's missing column-5 tap** (99.3 s) is a lost jump partner, not a hole in a stream: the
+  row is there with one note where its neighbours have two, so the hole rule never saw it. The new
+  thin-row flag covers it (99.154-99.454 s, lane 5). But thin rows held 0.53 errors per second on
+  tune, so it ranks near the bottom and is not selected at 10%.
+- **Batch b2** (key seq 13, sha `5e705d21dde7`; released seq 15): 63 windows and 15 seeds in six
+  packets of 26 items, three per view, drawn from split v1's tune side. Must-not-ship: 23 holds, 20
+  lanes and 2 counter windows; should-ship: 9 lanes, 6 holds and 3 counter windows. Ten holds
+  windows now have a real hold as the answer: 6 real-hold controls and 4 holds written as taps. By
+  skin: Phoenix 2 official 25 must-not-ship / 6 should-ship, Phoenix 15 / 9, XX 5 / 3. Seeds: three
+  of each kind (lanes with nothing to count, lanes with one or two arrows, a lane of taps with no
+  hold, a lane with a real hold, a counter pair), 6 on Phoenix 2 official. The seed rule is written
+  into the key. 172 images, every frame within 8.3 ms of its time and every line inside its crop,
+  checked by program only. 27 of b2's windows are b1's (the D27's 25 must-not-ship windows and 2
+  controls, which the builder places deterministically). When batches are pooled toward a clear,
+  each of those counts once.
+
 ## Beyond the census (sized 2026-09-06, listed in full 2026-09-08)
 
 The census was the *blatantly* wrong 121 — its cut was narrow on purpose: taps above the
