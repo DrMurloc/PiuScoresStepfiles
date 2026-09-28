@@ -1,0 +1,560 @@
+{
+ "recorded": "2026-09-28",
+ "pricer_version": "8c4b03983d4f73f386f6342e49dd61fba9b824fc85deb415a4596ae6ce21cd9b",
+ "params": {
+  "conf": 0.6,
+  "quiet": 0.08,
+  "hold_margin": 0.08,
+  "penalty": 6,
+  "level_min": 3,
+  "seg_min": 4,
+  "span": 0.6,
+  "window_regions": 4,
+  "window_seconds": 4.0,
+  "rate_max": 128,
+  "bracket_floor": 0.6,
+  "start_anchor": true,
+  "confusions": [
+   [
+    9,
+    5,
+    [
+     0,
+     1,
+     2,
+     3
+    ]
+   ],
+   [
+    9,
+    8,
+    [
+     0,
+     1,
+     2,
+     3
+    ]
+   ]
+  ],
+  "fit_confusions": [
+   [
+    9,
+    5,
+    [
+     0,
+     1,
+     2,
+     3
+    ]
+   ]
+  ],
+  "plateau_min": 3,
+  "plateau_min_half": 2
+ },
+ "scan_policy": "complete",
+ "rule": "each item's pins (block, song header, scan, clock, atlas) and expected output; `golden check` fails when an output moves, refuses when a pin does",
+ "items": [
+  {
+   "name": "Cleaner S13",
+   "chart": "Cleaner S13",
+   "must": "no-edit",
+   "why": "a units 9 read as 5 priced the holds either side -4 and +4 four times over (tick_repair's opposite-signed refusal)",
+   "pins": {
+    "block_sha": "cf0a36dec86b055d398ee65bb3bacd37f2d36b31137359bbc4df367eb444230c",
+    "header_sha": "75367beafb53c3eef9eac30c04bb1ac656e2ca46924075b41fb90266fef50bd9",
+    "scan_sha256": "f4106862e6d3dc0068d857ffc2c45d79d2dcb82788111a1f7f56e8a0184ea7e1",
+    "clock": [
+     12.47,
+     0.011
+    ],
+    "atlas": "41482c62ee98d35f"
+   },
+   "expected": {
+    "verdict": "EXACT",
+    "edits": [],
+    "priced": 4,
+    "unpriced": 11,
+    "deficit": 0
+   },
+   "holds": true
+  },
+  {
+   "name": "Iolite Sky D21",
+   "chart": "Iolite Sky D21",
+   "must": "no-edit",
+   "why": "9xx read as 5xx for ten seconds priced its first two holds -5 and +4",
+   "pins": {
+    "block_sha": "cfe4166609f1e307c1d6dc636e041879c18b0a7c5b548ece180f24a321deaae5",
+    "header_sha": "007f1f7654748ac0f34e2c307bcef3860202fe5e31f7465b74d20ce6ee55d7dc",
+    "scan_sha256": "830ce9b9e8138db38a24f94bd19a63018380ead0e80052739fe3d52d1239924d",
+    "clock": [
+     9.534,
+     -0.0001
+    ],
+    "atlas": "41482c62ee98d35f"
+   },
+   "expected": {
+    "verdict": "EXACT",
+    "edits": [],
+    "priced": 4,
+    "unpriced": 2,
+    "deficit": 0
+   },
+   "holds": true
+  },
+  {
+   "name": "Bluish Rose D14",
+   "chart": "Bluish Rose D14",
+   "must": "no-edit",
+   "why": "25 regions over 67 s re-rated to lose one tick: an exact total with a fabricated interior (the window rule)",
+   "pins": {
+    "block_sha": "04e665794ee51dbe204fa0808e1bd9bd5e1d9d51deded5af57fd7e84ae70dca0",
+    "header_sha": "939df3b2c980954bbf7581f60d8f74cdf7eb9b3c5e89d3fe2b1b7cdee5ed23cd",
+    "scan_sha256": "e72d6aa32346fee21d58510f2f4bb2cc0476f65ea79ff56fcc766614be2ad7e3",
+    "clock": [
+     10.576,
+     0.0086
+    ],
+    "atlas": "41482c62ee98d35f"
+   },
+   "expected": {
+    "verdict": "EXACT",
+    "edits": [],
+    "priced": 15,
+    "unpriced": 13,
+    "deficit": 0
+   },
+   "holds": true
+  },
+  {
+   "name": "Cutie Song S11",
+   "chart": "Cutie Song S11",
+   "must": "no-edit",
+   "why": "its last hold was priced from a plateau 57 s before it (the 0.6 s rule)",
+   "pins": {
+    "block_sha": "bf1d752674d4093f29bcf89d675cdc003988568190ebb4c02626258d8deb76c1",
+    "header_sha": "b48860309f0325393e770ff8096977263db19b7dfb38d435e9c3fd6c4060b4a1",
+    "scan_sha256": "239bcca4138783e4d0829b971690e3816c087bce50a8d1758dfa65db2c4621cc",
+    "clock": [
+     6.766,
+     0.0008
+    ],
+    "atlas": "41482c62ee98d35f"
+   },
+   "expected": {
+    "verdict": "EXACT",
+    "edits": [],
+    "priced": 0,
+    "unpriced": 2,
+    "deficit": 0
+   },
+   "holds": true
+  },
+  {
+   "name": "Conflict S6",
+   "chart": "Conflict S6",
+   "must": "park",
+   "why": "a first tick-loop pass shipped it by pricing the last hold from a plateau 11 s earlier and from the closure anchor",
+   "pins": {
+    "block_sha": "b8f066fbdd93b3cbfa817d1a84ac2f8308250ffdeee5a499f7b17ee8111a24b0",
+    "header_sha": "c203fe8f1417389fda167c02c75e7359db755eba1a7e2235ef7a90045209aa85",
+    "scan_sha256": "7a6074de4d55d2f4b5a82bdfdeb89238b136491ef61cd6c9d10b5a4fd0e4873c",
+    "clock": [
+     12.846,
+     -0.0017
+    ],
+    "atlas": "41482c62ee98d35f"
+   },
+   "expected": {
+    "verdict": "PARK",
+    "edits": [],
+    "priced": 7,
+    "unpriced": 16,
+    "deficit": 2
+   },
+   "holds": true
+  },
+  {
+   "name": "Jogging S18",
+   "chart": "Jogging S18",
+   "must": "park",
+   "why": "the half-rate span question (a notation fact, not a closure): must park in the ship lane",
+   "pins": {
+    "block_sha": "681a722decfc45ab5200db31505d8c8cb786c89902a68f2a63088ba2b424b344",
+    "header_sha": "9ba17941a7fb9669dfe8dd91b04df09570ea3511b41c9e31b75bf7424c13130e",
+    "scan_sha256": "88d4e1459c9975826331b954fc9b18798d83c6b2b011896e4b28c849b57e28b7",
+    "clock": [
+     11.34,
+     -0.001
+    ],
+    "atlas": "41482c62ee98d35f"
+   },
+   "expected": {
+    "verdict": "PARK",
+    "edits": [
+     [
+      [
+       23
+      ],
+      -2
+     ]
+    ],
+    "priced": 1,
+    "unpriced": 17,
+    "deficit": -446
+   },
+   "holds": true
+  },
+  {
+   "name": "Altale S12 inject region 20 +1",
+   "chart": "Altale S12",
+   "region": 20,
+   "sign": 1,
+   "must": "not-wrong",
+   "why": "the research prototype shipped this injection wrongly (strict halves), pricing another cluster by the closure anchor",
+   "pins": {
+    "block_sha": "5247a88b5ff2387310f5488d2a2515f02daf3beec37ce554b840ad704fcb9a06",
+    "header_sha": "836bab7b962260cbb417789aabb5fa20dfc07d39e6e1b2847a0b632ca689b34b",
+    "scan_sha256": "16147ea0203f41c06ed2312f7b22fe377a2f4554ad4fb6933920de8ca926176c",
+    "clock": [
+     15.045,
+     0.0056
+    ],
+    "atlas": "41482c62ee98d35f"
+   },
+   "expected": {
+    "verdict": "PARK",
+    "edits": [],
+    "priced": 11,
+    "unpriced": 13,
+    "deficit": -1,
+    "class": "park"
+   },
+   "holds": true
+  },
+  {
+   "name": "Altale S12 inject region 19 +1",
+   "chart": "Altale S12",
+   "region": 19,
+   "sign": 1,
+   "must": "not-wrong",
+   "why": "the research prototype shipped this injection wrongly (strict halves), pricing another cluster by the closure anchor",
+   "pins": {
+    "block_sha": "5247a88b5ff2387310f5488d2a2515f02daf3beec37ce554b840ad704fcb9a06",
+    "header_sha": "836bab7b962260cbb417789aabb5fa20dfc07d39e6e1b2847a0b632ca689b34b",
+    "scan_sha256": "16147ea0203f41c06ed2312f7b22fe377a2f4554ad4fb6933920de8ca926176c",
+    "clock": [
+     15.045,
+     0.0056
+    ],
+    "atlas": "41482c62ee98d35f"
+   },
+   "expected": {
+    "verdict": "PARK",
+    "edits": [],
+    "priced": 11,
+    "unpriced": 13,
+    "deficit": -1,
+    "class": "park"
+   },
+   "holds": true
+  },
+  {
+   "name": "Altale S12 inject region 23 +1",
+   "chart": "Altale S12",
+   "region": 23,
+   "sign": 1,
+   "must": "not-wrong",
+   "why": "the research prototype shipped this injection wrongly (strict halves), pricing another cluster by the closure anchor",
+   "pins": {
+    "block_sha": "5247a88b5ff2387310f5488d2a2515f02daf3beec37ce554b840ad704fcb9a06",
+    "header_sha": "836bab7b962260cbb417789aabb5fa20dfc07d39e6e1b2847a0b632ca689b34b",
+    "scan_sha256": "16147ea0203f41c06ed2312f7b22fe377a2f4554ad4fb6933920de8ca926176c",
+    "clock": [
+     15.045,
+     0.0056
+    ],
+    "atlas": "41482c62ee98d35f"
+   },
+   "expected": {
+    "verdict": "PARK",
+    "edits": [],
+    "priced": 11,
+    "unpriced": 13,
+    "deficit": -1,
+    "class": "park"
+   },
+   "holds": true
+  },
+  {
+   "name": "ESCAPE S15 inject region 36 +1",
+   "chart": "ESCAPE S15",
+   "region": 36,
+   "sign": 1,
+   "must": "not-wrong",
+   "why": "the research prototype shipped this injection wrongly (strict halves), pricing another cluster by the closure anchor",
+   "pins": {
+    "block_sha": "95481513377013d3fbdd206daf349ba48f326303fb172873997d95a1744cd3eb",
+    "header_sha": "3c4784b6e168e80d3cfae1156d10fe17ab4521e593fce8f7b4e2df5d6e63b2d5",
+    "scan_sha256": "7d98147ab7904e30dc6f7442203937ee56cf551038e92e498fe71165db460db3",
+    "clock": [
+     10.972,
+     0.0067
+    ],
+    "atlas": "41482c62ee98d35f"
+   },
+   "expected": {
+    "verdict": "PARK",
+    "edits": [],
+    "priced": 7,
+    "unpriced": 10,
+    "deficit": -1,
+    "class": "park"
+   },
+   "holds": true
+  },
+  {
+   "name": "Forgotten Vampire S13 inject region 25 +1",
+   "chart": "Forgotten Vampire S13",
+   "region": 25,
+   "sign": 1,
+   "must": "not-wrong",
+   "why": "the research prototype shipped this injection wrongly (strict halves), pricing another cluster by the closure anchor",
+   "pins": {
+    "block_sha": "a3b14aa49fe157201c3ef9b8087ca80f7de2f5d418122ccb155cd558760bf0cb",
+    "header_sha": "ad93ffb69318e8fd530bce90e0fcd033f033cebc1ab6a8c3cee3be0485ce306b",
+    "scan_sha256": "9fb5be78909702fe5f9a07f22c58f91a94bffa42a4e9d3046f122a1dc2593c05",
+    "clock": [
+     10.247,
+     -0.0029
+    ],
+    "atlas": "41482c62ee98d35f"
+   },
+   "expected": {
+    "verdict": "PARK",
+    "edits": [],
+    "priced": 5,
+    "unpriced": 6,
+    "deficit": -1,
+    "class": "park"
+   },
+   "holds": true
+  },
+  {
+   "name": "Forgotten Vampire S13 inject region 18 +1",
+   "chart": "Forgotten Vampire S13",
+   "region": 18,
+   "sign": 1,
+   "must": "not-wrong",
+   "why": "the research prototype shipped this injection wrongly (strict halves), pricing another cluster by the closure anchor",
+   "pins": {
+    "block_sha": "a3b14aa49fe157201c3ef9b8087ca80f7de2f5d418122ccb155cd558760bf0cb",
+    "header_sha": "ad93ffb69318e8fd530bce90e0fcd033f033cebc1ab6a8c3cee3be0485ce306b",
+    "scan_sha256": "9fb5be78909702fe5f9a07f22c58f91a94bffa42a4e9d3046f122a1dc2593c05",
+    "clock": [
+     10.247,
+     -0.0029
+    ],
+    "atlas": "41482c62ee98d35f"
+   },
+   "expected": {
+    "verdict": "PARK",
+    "edits": [],
+    "priced": 5,
+    "unpriced": 6,
+    "deficit": -1,
+    "class": "park"
+   },
+   "holds": true
+  },
+  {
+   "name": "Forgotten Vampire S13 inject region 38 +1",
+   "chart": "Forgotten Vampire S13",
+   "region": 38,
+   "sign": 1,
+   "must": "not-wrong",
+   "why": "the research prototype shipped this injection wrongly (strict halves), pricing another cluster by the closure anchor",
+   "pins": {
+    "block_sha": "a3b14aa49fe157201c3ef9b8087ca80f7de2f5d418122ccb155cd558760bf0cb",
+    "header_sha": "ad93ffb69318e8fd530bce90e0fcd033f033cebc1ab6a8c3cee3be0485ce306b",
+    "scan_sha256": "9fb5be78909702fe5f9a07f22c58f91a94bffa42a4e9d3046f122a1dc2593c05",
+    "clock": [
+     10.247,
+     -0.0029
+    ],
+    "atlas": "41482c62ee98d35f"
+   },
+   "expected": {
+    "verdict": "PARK",
+    "edits": [],
+    "priced": 5,
+    "unpriced": 6,
+    "deficit": -1,
+    "class": "park"
+   },
+   "holds": true
+  },
+  {
+   "name": "Forgotten Vampire S13 inject region 15 +1",
+   "chart": "Forgotten Vampire S13",
+   "region": 15,
+   "sign": 1,
+   "must": "not-wrong",
+   "why": "the research prototype shipped this injection wrongly (strict halves), pricing another cluster by the closure anchor",
+   "pins": {
+    "block_sha": "a3b14aa49fe157201c3ef9b8087ca80f7de2f5d418122ccb155cd558760bf0cb",
+    "header_sha": "ad93ffb69318e8fd530bce90e0fcd033f033cebc1ab6a8c3cee3be0485ce306b",
+    "scan_sha256": "9fb5be78909702fe5f9a07f22c58f91a94bffa42a4e9d3046f122a1dc2593c05",
+    "clock": [
+     10.247,
+     -0.0029
+    ],
+    "atlas": "41482c62ee98d35f"
+   },
+   "expected": {
+    "verdict": "PARK",
+    "edits": [],
+    "priced": 5,
+    "unpriced": 6,
+    "deficit": -1,
+    "class": "park"
+   },
+   "holds": true
+  },
+  {
+   "name": "Overblow D19 inject region 47 +1",
+   "chart": "Overblow D19",
+   "region": 47,
+   "sign": 1,
+   "must": "not-wrong",
+   "why": "the research prototype shipped this injection wrongly (strict halves), pricing another cluster by the closure anchor",
+   "pins": {
+    "block_sha": "626eee2060688d0d412b7a6de363b25d52d7c24fbd16c801558f50aef6bf70e2",
+    "header_sha": "f7a5a5c1a97c245e06060ef850441907d208b7d6820199fb2e4b1160aa864def",
+    "scan_sha256": "9f58e4551fac33a8be0f26c4a33c451b7086bd233f577ace528ca8e24c35e4b1",
+    "clock": [
+     5.596,
+     0.0313
+    ],
+    "atlas": "41482c62ee98d35f"
+   },
+   "expected": {
+    "verdict": "PARK",
+    "edits": [],
+    "priced": 1,
+    "unpriced": 7,
+    "deficit": -1,
+    "class": "park"
+   },
+   "holds": true
+  },
+  {
+   "name": "Overblow D19 inject region 40 +1",
+   "chart": "Overblow D19",
+   "region": 40,
+   "sign": 1,
+   "must": "not-wrong",
+   "why": "the research prototype shipped this injection wrongly (strict halves), pricing another cluster by the closure anchor",
+   "pins": {
+    "block_sha": "626eee2060688d0d412b7a6de363b25d52d7c24fbd16c801558f50aef6bf70e2",
+    "header_sha": "f7a5a5c1a97c245e06060ef850441907d208b7d6820199fb2e4b1160aa864def",
+    "scan_sha256": "9f58e4551fac33a8be0f26c4a33c451b7086bd233f577ace528ca8e24c35e4b1",
+    "clock": [
+     5.596,
+     0.0313
+    ],
+    "atlas": "41482c62ee98d35f"
+   },
+   "expected": {
+    "verdict": "PARK",
+    "edits": [],
+    "priced": 1,
+    "unpriced": 7,
+    "deficit": -1,
+    "class": "park"
+   },
+   "holds": true
+  },
+  {
+   "name": "Overblow D19 inject region 42 +1",
+   "chart": "Overblow D19",
+   "region": 42,
+   "sign": 1,
+   "must": "not-wrong",
+   "why": "the research prototype shipped this injection wrongly (strict halves), pricing another cluster by the closure anchor",
+   "pins": {
+    "block_sha": "626eee2060688d0d412b7a6de363b25d52d7c24fbd16c801558f50aef6bf70e2",
+    "header_sha": "f7a5a5c1a97c245e06060ef850441907d208b7d6820199fb2e4b1160aa864def",
+    "scan_sha256": "9f58e4551fac33a8be0f26c4a33c451b7086bd233f577ace528ca8e24c35e4b1",
+    "clock": [
+     5.596,
+     0.0313
+    ],
+    "atlas": "41482c62ee98d35f"
+   },
+   "expected": {
+    "verdict": "PARK",
+    "edits": [],
+    "priced": 1,
+    "unpriced": 7,
+    "deficit": -1,
+    "class": "park"
+   },
+   "holds": true
+  },
+  {
+   "name": "Stardream (feat. Romelon) D11 inject region 14 -1",
+   "chart": "Stardream (feat. Romelon) D11",
+   "region": 14,
+   "sign": -1,
+   "must": "not-wrong",
+   "why": "the research prototype shipped this injection wrongly (strict halves), pricing another cluster by the closure anchor",
+   "pins": {
+    "block_sha": "83a70f1dac6e65dbc83ab81aaec3d38f3a255193f2426b9e21c1ffc8238b3f9a",
+    "header_sha": "5b58a8178fdd8ce9d806d51865d49a74e5c92c090a2f741da8112c8ea111cb2c",
+    "scan_sha256": "7dbfeedf1dfd0a4f3fc3a893afdd1de3f9dfddd46f0cf2e1fc04404a931039ae",
+    "clock": [
+     11.002,
+     -0.0008
+    ],
+    "atlas": "41482c62ee98d35f"
+   },
+   "expected": {
+    "verdict": "PARK",
+    "edits": [],
+    "priced": 3,
+    "unpriced": 5,
+    "deficit": 1,
+    "class": "park"
+   },
+   "holds": true
+  },
+  {
+   "name": "Timing S15 inject region 54 +1",
+   "chart": "Timing S15",
+   "region": 54,
+   "sign": 1,
+   "must": "not-wrong",
+   "why": "the research prototype shipped this injection wrongly (strict halves), pricing another cluster by the closure anchor",
+   "pins": {
+    "block_sha": "c0fc89ddc8c912db42b188c95290aa31801ad412eb24bcf3aaab46819951e49e",
+    "header_sha": "934e37872985b6cb63f7fd57484c0dee8c528eddb7de7f1e5b68c3b9ce268ce3",
+    "scan_sha256": "909a8dc3a6421f25ffee5b32b28e38067127abecec41468333e11fb58b41cde1",
+    "clock": [
+     9.24,
+     0.0162
+    ],
+    "atlas": "41482c62ee98d35f"
+   },
+   "expected": {
+    "verdict": "PARK",
+    "edits": [],
+    "priced": 5,
+    "unpriced": 11,
+    "deficit": -1,
+    "class": "park"
+   },
+   "holds": true
+  }
+ ]
+}
