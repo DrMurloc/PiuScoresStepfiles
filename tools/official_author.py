@@ -13,20 +13,35 @@
 # the same way. The grader can therefore pass it only what a new song's upload would carry: the video
 # id, the band, the column count, the counter font (from the upload's title) and the title and level.
 #
+# WHAT THE HOOK DOES NOT SEE (checked 2026-09-28): an audit hook fires only where Python raises an
+# event. A C extension that opens a file by path raises none, so cv2's file readers (imread,
+# imreadmulti, imreadanimation, haveImageReader, VideoCapture, FileStorage) are wrapped at startup
+# and a path outside the allowed places aborts the same way - but any OTHER native reader would not
+# be caught, and neither would VideoCapture.open() on a capture made without a path (no tool does
+# either). os.stat, os.path.exists, getsize and the like raise no event at all: this process can
+# learn whether a path exists and its size and times, never its contents.
+#
 #   decode <vid> --out DIR [--band C] [--cols 10] [--side 1p] [--atlas atlas-combo|atlas-combo-p2]
 #       the one decode: the counter scan (if the band has none) and the sprite pass, through the
 #       production code into its own keyed caches; writes DIR/decode.json and DIR/extract.json
 #   author <vid> --out DIR --stage baseline|v1 --title T --level N [--band C] [--cols 10] [--side 1p] [--atlas ...]
+#          [--ns NS]
 #       no decoding at all (a frame read refuses the chart); DIR/author.json says what happened,
-#       DIR/authored.ssc is the chart
+#       DIR/authored.ssc is the chart. --ns is the namespace the video's decode.json recorded: when
+#       this process's own differs, nothing is authored - outcome NS_MOVED, exit 87 - because every
+#       keyed cache the stage would read is a miss under the moved namespace, and a miss would score
+#       a silent zero where the truth is "this needs a budgeted re-decode"
 import os
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOOLS = os.path.join(ROOT, "tools")
+ANN = os.environ.get("PSF_PIU_ANNOTATE", r"C:\Users\jonec\repos\piu-annotate")
 ABORT = 86          # exit code of a guard abort
+EXIT_NS = 87        # the decode namespace moved since the video was decoded: re-decode, do not score
 _REAL = os.path.realpath
 _NC = os.path.normcase
+_GUARD = {}         # install_guard's readable() test, shared with the cv2 wrappers, and what was read under tools/
 
 
 def _canon(p):
@@ -50,7 +65,7 @@ def install_guard(vid, out_dir, decode=False):
     out_dir = _canon(out_dir)
     work = _canon(os.path.join(ROOT, "work"))
     videos = _canon(os.path.join(ROOT, "videos"))
-    ann = os.environ.get("PSF_PIU_ANNOTATE", r"C:\Users\jonec\repos\piu-annotate")
+    ann = ANN
     py_roots = {sys.prefix, sys.base_prefix, sys.exec_prefix, os.path.dirname(sys.executable)}
     try:
         py_roots |= set(site.getsitepackages())
@@ -68,6 +83,14 @@ def install_guard(vid, out_dir, decode=False):
     write_roots = [out_dir]
     devnull = _NC(os.devnull)
     vid_nc = _NC(vid)
+    tools_c = _canon(TOOLS)
+    tools_reads = set()
+
+    def note(p):
+        """A file other than a module read under tools/ (the counter atlases' glyphs, say): recorded by
+        sha256 in author.json, so a run whose data moved under it is refused a record."""
+        if p.startswith(tools_c + os.sep) and not p.endswith((".py", ".pyc")) and os.sep + "__pycache__" + os.sep not in p:
+            tools_reads.add(p)
 
     def vid_file(p):
         d, b = os.path.split(p)
@@ -105,6 +128,8 @@ def install_guard(vid, out_dir, decode=False):
                 _abort("write outside the allowed places: %s" % p)
             if not writing and not readable(p):
                 _abort("read outside the allowed places: %s" % p)
+            if not writing:
+                note(p)
         elif event in ("os.listdir", "os.scandir"):
             path = args[0] if args else "."
             if isinstance(path, int):
@@ -130,7 +155,39 @@ def install_guard(vid, out_dir, decode=False):
             _abort("%s: a child process would escape this hook" % event)
         elif event in ("socket.connect", "socket.getaddrinfo", "socket.bind", "urllib.Request"):
             _abort("%s: no network" % event)
+    _GUARD.update(readable=readable, note=note, tools_reads=tools_reads)
     sys.addaudithook(hook)
+    _guard_native()
+
+
+# cv2's readers open their files in C, where no audit event fires; each is wrapped so its path passes
+# the same readable() test (and is noted, when it is under tools/). The wrapper returns the real object.
+NATIVE_READERS = (("imread", "filename"), ("imreadmulti", "filename"), ("imreadanimation", "filename"),
+                  ("haveImageReader", "filename"), ("VideoCapture", "filename"), ("FileStorage", "filename"))
+
+
+def _guard_native():
+    import cv2
+    readable, note = _GUARD["readable"], _GUARD["note"]
+
+    def wrap(name, kw):
+        real = getattr(cv2, name, None)
+        if real is None:
+            return
+
+        def guarded(*a, **k):
+            path = a[0] if a else k.get(kw)
+            if isinstance(path, (str, bytes, os.PathLike)):
+                p = _canon(path)
+                if p is None or not readable(p):
+                    _abort("cv2.%s of %s: a native read outside the allowed places" % (name, path))
+                note(p)
+            return real(*a, **k)
+        guarded.__name__ = name
+        guarded.__wrapped__ = real
+        setattr(cv2, name, guarded)
+    for name, kw in NATIVE_READERS:
+        wrap(name, kw)
 
 
 def _args(argv):
@@ -168,24 +225,102 @@ class DecodeRefused(Exception):
     pass
 
 
-# The code a stage runs, by file: what `official_bench.py register` hashes before the stage is graded,
-# and what every author.json records, so a grade can refuse outputs of code nobody registered.
-BASE_FILES = ("official_author.py", "author_new.py", "note_extract.py", "quantize.py", "author_notes.py", "receptors.py",
-              "sprites.py", "combo_check.py", "combo_reader.py", "tick_verify.py", "cachekey.py", "atomicio.py",
-              "edit_notes.py", "corpus_map.py")
-STAGE_FILES = {"baseline": BASE_FILES, "v1": BASE_FILES + ("official_stages.py", "price_ticks.py")}
+# The code a stage runs is FOUND, not listed: this file and the stage's entry module, and every tools/
+# module either reaches - by an import statement anywhere in a file (inside a function too: the tick
+# stage imports lattice_reauthor lazily) or by __import__ / import_module of a constant name - and so
+# on transitively. That closure is what `official_bench.py register` hashes before the stage is
+# graded and what every author.json records. A hand-kept list (2026-09-28, the first registrations)
+# pinned v1 without tick_repair, extract_repair, lattice_reauthor, author_ticks, guards, gitcommit and
+# tick_model - most of its pricing - so an edit there would not have moved the hash. The entry module
+# is imported by name at run time (importlib, from STAGE_ENTRY), so neither stage's closure holds the
+# other's entry. And every author.json also says what the process REALLY loaded (runtime_code):
+# closure_ok is false when a tools/ module outside the hashed closure was loaded, or one changed on
+# disk after the hash was taken - a dynamic import the walk could not see, or an edit mid-run.
+STAGE_ENTRY = {"baseline": "author_new", "v1": "official_stages"}
+
+
+def _imports(path):
+    """Top-level module names `path` imports anywhere in its source (static: a computed name is not seen)."""
+    import ast
+    tree = ast.parse(open(path, "rb").read(), path)
+    out = set()
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Import):
+            out.update(a.name.split(".")[0] for a in n.names)
+        elif isinstance(n, ast.ImportFrom):
+            if n.level == 0 and n.module:
+                out.add(n.module.split(".")[0])
+        elif isinstance(n, ast.Call):
+            f = n.func
+            name = f.id if isinstance(f, ast.Name) else f.attr if isinstance(f, ast.Attribute) else None
+            if name in ("__import__", "import_module") and n.args and isinstance(n.args[0], ast.Constant) \
+                    and isinstance(n.args[0].value, str):
+                out.add(n.args[0].value.split(".")[0])
+    return out
+
+
+def stage_files(stage):
+    """The tools/ files `stage` can run: the import closure of this file and the stage's entry module."""
+    if stage not in STAGE_ENTRY:
+        raise SystemExit("unknown stage %r (known: %s)" % (stage, ", ".join(sorted(STAGE_ENTRY))))
+    seen, todo = set(), ["official_author.py", STAGE_ENTRY[stage] + ".py"]
+    while todo:
+        f = todo.pop()
+        if f in seen:
+            continue
+        seen.add(f)
+        for m in _imports(os.path.join(TOOLS, f)):
+            if os.path.isfile(os.path.join(TOOLS, m + ".py")):
+                todo.append(m + ".py")
+    return sorted(seen)
+
+
+def _lf_sha(p):
+    return hashlib.sha256(open(p, "rb").read().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def stage_code(stage):
     """(hash, {file: sha256}) of the files `stage` runs - LF-normalised, so a checkout's line endings do
     not move it."""
-    if stage not in STAGE_FILES:
-        raise SystemExit("unknown stage %r (known: %s)" % (stage, ", ".join(sorted(STAGE_FILES))))
-    files = {}
-    for f in STAGE_FILES[stage]:
-        p = os.path.join(TOOLS, f)
-        files[f] = hashlib.sha256(open(p, "rb").read().replace(b"\r\n", b"\n")).hexdigest() if os.path.exists(p) else None
+    files = {f: _lf_sha(os.path.join(TOOLS, f)) for f in stage_files(stage)}
     return hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()[:16], files
+
+
+def _rel(p, root):
+    return os.path.relpath(p, root).replace(os.sep, "/")
+
+
+def runtime_code(start):
+    """What this process really ran, each file by sha256: every tools/ module in sys.modules (LF-normalised,
+    as stage_code hashes them), every other file it read under tools/ (the atlas glyphs), and the
+    converter's modules. closure_ok: every tools/ module loaded is in `start` (the hashed closure) at
+    the bytes it was hashed at. The grader refuses to record a run that is not closure_ok throughout,
+    or that loaded any file with two different contents across its charts."""
+    tools_r, ann_r = _REAL(TOOLS), _REAL(os.path.join(ANN, "piu_annotate"))
+    tools_c, ann_c = _NC(tools_r), _NC(ann_r)
+    start_nc = {_NC(k): v for k, v in start.items()}
+    mods, conv = {}, {}
+    for mod in list(sys.modules.values()):
+        f = getattr(mod, "__file__", None)
+        if not f:
+            continue
+        try:
+            p = _REAL(os.path.abspath(f))
+        except Exception:
+            continue
+        pc = _NC(p)
+        if pc.startswith(tools_c + os.sep):
+            mods[_rel(p, tools_r)] = _lf_sha(p) if os.path.isfile(p) else None
+        elif pc.startswith(ann_c + os.sep):
+            conv[_rel(p, ann_r)] = _lf_sha(p) if os.path.isfile(p) else None
+    data = {}
+    for pc in sorted(_GUARD.get("tools_reads", ())):
+        if os.path.isfile(pc):
+            data[_rel(pc, tools_c)] = sha256_file(pc)
+    outside = sorted(f for f in mods if _NC(f) not in start_nc)
+    moved = sorted(f for f in mods if _NC(f) in start_nc and start_nc[_NC(f)] != mods[f])
+    return dict(closure_ok=not outside and not moved and bool(_GUARD), closure_outside=outside, closure_moved=moved,
+                guarded=bool(_GUARD), tools_modules=mods, tools_data=data, converter=conv)
 
 
 def no_decode():
@@ -332,39 +467,50 @@ def cmd_decode(vid, o):
     return 0
 
 
+def _finish(rec, out, code=0):
+    """author.json, with what the process really ran (runtime_code), and the verdict line."""
+    rec.update(runtime_code(rec.get("code_files") or {}))
+    A.write_json(os.path.join(out, "author.json"), rec, indent=1)
+    print("VERDICT: %s" % rec["outcome"])
+    return code
+
+
 def cmd_author(vid, o):
+    import importlib
     out = o["out"]
     band, ncols, side, atlas = o.get("band", "C"), int(o.get("cols", "10")), o.get("side", "1p"), o.get("atlas", "atlas-combo")
     stage = o["stage"]
     rec = dict(vid=vid, stage=stage, band=band, ncols=ncols, side=side, atlas=atlas, title=o.get("title"), level=o.get("level"),
                started=time.strftime("%Y-%m-%dT%H:%M:%S"))
+    # the hash first, from disk, before any stage module loads: runtime_code compares what loads with it
+    rec["code_hash"], rec["code_files"] = stage_code(stage)
     no_decode()
     rec["ns"], rec["ns_parts"] = namespace(atlas)
-    rec["code_hash"], rec["code_files"] = stage_code(stage)
+    if o.get("ns") and o["ns"] != rec["ns"]:
+        rec.update(outcome="NS_MOVED", decode_ns=o["ns"],
+                   why="the decode namespace moved since this video was decoded (decode %s, this process %s): every keyed "
+                       "cache would miss - a budgeted re-decode, not a score" % (o["ns"], rec["ns"]))
+        return _finish(rec, out, EXIT_NS)
     t0 = time.time()
     final, finfo = final_counter(vid, band, atlas)
     rec["counter"] = finfo
     dest = os.path.join(out, "authored.ssc")
     if final is None:
         rec.update(outcome="ABSTAIN", why="no counter final: " + finfo.get("why", ""))
-        A.write_json(os.path.join(out, "author.json"), rec, indent=1)
-        print("VERDICT: ABSTAIN")
-        return 0
+        return _finish(rec, out)
     rec["target"] = final
     log = io.StringIO()
     try:
         with contextlib.redirect_stdout(log):
+            entry = importlib.import_module(STAGE_ENTRY[stage])     # by name: see stage_files
             if stage == "baseline":
-                import author_new
                 sys.argv = ["author_new.py", vid, "--title", o.get("title", vid), "--level", str(o.get("level", 1)),
                             "--cols", str(ncols), "--band", band, "--side", side, "--combo",
                             __import__("combo_reader").scan_path(vid, band, atlas_dir(atlas)), "--out", dest, "--cache"]
-                author_new.main()
+                entry.main()
                 rec["provenance"] = dict(ticks="author_new's single #TICKCOUNTS (4); no tick pricing, no tuner, no closure")
             else:
-                import official_stages
-                rec["provenance"] = official_stages.run(stage, vid, dict(o, band=band, cols=ncols, side=side, atlas=atlas),
-                                                        dest, final)
+                rec["provenance"] = entry.run(stage, vid, dict(o, band=band, cols=ncols, side=side, atlas=atlas), dest, final)
         rec["outcome"] = "AUTHORED" if os.path.exists(dest) else "FAIL"
         if rec["outcome"] == "FAIL":
             rec["why"] = "no file written"
@@ -385,9 +531,7 @@ def cmd_author(vid, o):
     A.write_text(os.path.join(out, "author.log"), log.getvalue(), encoding="utf-8")
     if os.path.exists(dest):
         rec["authored_sha256"] = sha256_file(dest)
-    A.write_json(os.path.join(out, "author.json"), rec, indent=1)
-    print("VERDICT: %s" % rec["outcome"])
-    return 0
+    return _finish(rec, out)
 
 
 if __name__ == "__main__":

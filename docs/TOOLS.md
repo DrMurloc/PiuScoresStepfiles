@@ -1275,23 +1275,61 @@ never `<vid>.anchors.json`) and its own output folder; on any listing or glob el
 write outside its folder (and, when decoding, this video's caches); and on any subprocess or socket.
 Checked 2026-09-28: a read of `simfiles/`, `sources/`, `work/corpus-video-map.json`,
 `work/official-bench/truth/`, piu-annotate's `artifacts/` or an anchors file each exits 86.
+**What the hook does not see.** An audit hook fires only where Python raises an event, and a C
+extension that opens a file by path raises none: so cv2's file readers (`imread`, `imreadmulti`,
+`imreadanimation`, `haveImageReader`, `VideoCapture`, `FileStorage`) are wrapped at startup and run
+the same test - a `cv2.imread` of `docs/STATUS.md`, a `VideoCapture` of another video or a
+`FileStorage` of the ledger each exits 86, in both modes (checked 2026-09-28; before the wrappers a
+`cv2.imread` outside the allowed places returned quietly). Still unseen: any other native reader,
+`VideoCapture.open()` on a capture made without a path (no tool does either), and `os.stat`,
+`os.path.exists`, `getsize` and the like, which raise no event at all - the process can learn that a
+path exists and its size and times, never its contents. So the hook blocks every Python-level read
+and cv2's, not "any read".
 `decode` is the one decode per video, through the production code into its own keyed caches: the
 counter scan when the band has none, then the sprite pass; `DIR/decode.json` records both files
 and their sha256 and the decode namespace (a hash of the pass, field-fit and scan code stamps and
-the atlas digest - a replay under a moved namespace needs a budgeted re-decode). `author` never
-decodes: a frame read raises and the chart FAILs. It reads the counter's final value blind - the
+the atlas digest). `author` never decodes: a frame read raises and the chart FAILs. `author-one`
+passes it the namespace its video's `decode.json` recorded (`--ns`), and an author whose own
+namespace differs authors nothing: outcome `NS_MOVED`, exit 87, and `author-one` writes the run's
+STOP - every keyed cache would miss under the moved namespace, and a miss would otherwise score a
+silent zero (ABSTAIN on the scan, or a FAIL on the frame read) where the truth is that the run needs
+a budgeted re-decode. It reads the counter's final value blind - the
 confident reads' longest non-decreasing run, believed only with 8 or more reads on its last value -
 and ABSTAINS without one (the total target is the video's own counter, and a failure, refusal or
 abstain scores zero). Stage `baseline` is `author_new.py` exactly as it stands, written to
 `--out`, so the D27 artifact in `work/authored-new/` is never touched; on the D27 it reproduces
-1102 + 344 = 1446 against the file's 1500. Every `author.json` records the stage's code hash (the
-files the stage runs, LF-normalised) and the pass it read, by sha256.
+1102 + 344 = 1446 against the file's 1500. Every `author.json` records the stage's code hash and the
+pass it read, by sha256. **The code hash is the stage's whole import closure**, found, not listed:
+`official_author.py` and the stage's entry module (`STAGE_ENTRY`: `author_new` for baseline,
+`official_stages` for v1, imported by name at run time so neither closure holds the other's
+entry), and every `tools/` module either reaches - by an import statement anywhere in a file,
+inside functions too, or by `__import__` / `import_module` of a constant name - transitively, each
+LF-normalised. The first registrations listed files by hand, and v1's list left out
+`tick_repair`, `extract_repair`, `lattice_reauthor`, `author_ticks`, `guards`, `gitcommit` and
+`tick_model` - most of its pricing - so an edit there would not have moved the hash (found by the
+2026-09-28 verification; baseline's list happened to be its whole closure). Every `author.json` also
+records what the process really ran: every `tools/` module in `sys.modules`, every other file it
+read under `tools/` (the atlas glyphs) and the converter's modules, each by sha256, with
+`closure_ok` false when a module outside the hashed closure loaded (a computed import the walk
+cannot see) or one changed on disk after the hash was taken.
 
-**`official_bench.py gate`** / **`register --stage S`** / **`grade --run R --stage S --split tune|validate|sealed [--look] [--record]`**
+**`official_bench.py gate`** / **`register --stage S`** / **`retire --stage S --code-hash H --reason T`** / **`exposure --class C --fields F --after-row N --note T [--unchanged-since REV --functions tools/x.py:f,g]`** / **`grade --run R --stage S --split tune|validate|sealed [--look] [--record]`**
 `gate` writes `sources/official-bench/gate-v1.json` (the metrics, the zero rule, the chart-pass
 floors, the acceptance and validation rules, the look caps) and refuses once a baseline or a look is
-in the ledger. `register` puts a stage's code hash in the ledger; a held-out grade refuses outputs of
-unregistered code, and `--record` refuses them on any split. `grade` scores every chart of the split's
+in the ledger. `register` puts a stage's code hash (its import closure, above, with every file's
+sha256) in the ledger; a held-out grade refuses outputs of unregistered code. `retire` marks a
+registration whose hash does not pin its code: a retired hash is never registered again and no grade
+of its outputs is recorded. `exposure` writes a held-out exposure that was not a look - a held-out
+chart's name or file-derived stats seen during development - into the chain, so a later held-out
+result is read with it: the charts are the class's validate and sealed members, resolved from the
+manifest (only their count is printed), and `--unchanged-since` compares the named functions'
+source between that revision, HEAD and the working tree and refuses if any moved. **`--record`
+records one result of one registered code on one decode, or nothing**: it refuses a run with any
+chart MISSING (no `author.json`), any `NS_MOVED`, an output made for another stage, outputs of more
+than one code hash or of an unregistered or retired one, any output that is not `closure_ok` or
+carries no record of it (an `author.json` from before the closure fix), or any file loaded with two
+contents across the run (a `tools/` module, a `tools/` data file, a converter module). A plain grade
+prints the same verdict on its last line (`record: ready` or the reasons). `grade` scores every chart of the split's
 phase against its pinned truth, with the fixed denominator (a chart with no usable authored file
 scores zero): the authored file and the truth both through the pinned converter; the authored chart
 time shifted onto the file's by the mode of same-column differences, then to the millisecond by the
@@ -1304,6 +1342,10 @@ joined by overlap into units over their union; a unit is exact when it is one fi
 authored region with equal ticks. **Absorbed regions**: units whose ticks differ while ticks plus tap
 rows over the unit agree - a tick count that absorbed a tap error. A chart **passes** when it is
 closure-free exact with kind-aware F1 >= 0.98, hold-tail F1 >= 0.90 and hold-tick exact >= 0.90.
+A last region priced from the counter's end-of-video jump (`final_jump`, below) reads the value the
+video ends on, so until the owner rules it a read it is an anchor on the final counter: the chart is
+not closure-free, and the summary reports apart how many charts it would add
+(`exact_if_final_jump_read`).
 Results go to `work/official-bench/runs/<run>/grade-<split>.json` with the summary over all, P1, P2
 and each hard class; a validate or sealed grade needs `--look` and writes a capped look row first
 (20 validate, 1 sealed). The D27 under the baseline: 1446 of 1500, kind-aware F1 0.9787 (18 taps
@@ -1332,16 +1374,22 @@ them, the opposite-sign misread refusal, `rate_cluster`'s single integer rate or
 closure anchor ever prices a region, no tuner, no finisher, no tail moves. On a chart too dense for
 `measure_lag` (the D27 has no isolated tap) the lag is the one under which the most reads agree on
 their stretch's value (the D27: 0.02 s). A last cluster the video fades out on is priced from the
-counter's end-of-video jump - read, 8 or more frames - and reported as `final_jump`, which the
-grader counts apart. A region no plateau brackets keeps the chart's median measured rate, reported. Before the grid is
+counter's end-of-video jump - read, 8 or more frames - and reported as `final_jump` and
+`final_anchor`, which the grader does not count closure-free until the owner rules (above). A region no plateau brackets keeps the chart's median measured rate, reported. Before the grid is
 written, `clip_through` releases any hold one lattice row before a later note in its own column (a
 new arrow in the lane means the old one was let go): `author_notes.grid` moves a release off the
 next note's row but never looks past it, and the converter refuses such a file outright - author_new
 failed SONIC BOOM D25 that way (7 holds clipped there).
-Capped at 15 minutes; a file ending more than 25% off the counter's final is refused. On the D27
-(tune): lag 0.02, 55 of 68 regions priced, 1461 of 1500, 44 of 68 hold units exact (baseline 37),
-kind-aware F1 unchanged. Tempo-refused charts: all 11 in the manifest sit on validate or sealed, so
-the lift has no tune chart to be developed on.
+Capped at 15 minutes - a SOFT cap, checked between clusters, so one `rate_cluster` call can run
+past it; the hard stop is the job's own timeout (3600 s for an author job), and a chart killed there
+has no `author.json` and scores zero as MISSING. A file ending more than 25% off the counter's final
+is refused. On the D27 (tune): lag 0.02, 55 of 68 regions priced, 1461 of 1500, 44 of 68 hold units
+exact (baseline 37), kind-aware F1 unchanged. Tempo-refused charts: all 11 the manifest's
+file-derived `tempo_refused` class holds sit on validate or sealed - but the class is computed from
+the FILE's note rows, and the extraction's own row times can still fail author_new's single-tempo
+rule on a tune chart, which sends it down the lifted path: Phoenix Opening - SHORT CUT - D20 (tune)
+did, and the piecewise split refused it (2 tempo segments, no boundary that puts the next segment's
+lattice on a 48th inside the gap between them).
 
 ## Verifying
 

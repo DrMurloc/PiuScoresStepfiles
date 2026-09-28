@@ -30,11 +30,17 @@
 # ever put in a class after it failed.
 #
 # THE LEDGER (sources/official-bench/runs.jsonl) is hash-chained: the freeze, every stage registered
-# by code hash before it is graded, every held-out look (capped) and every recorded baseline.
+# by code hash before it is graded (the hash of the stage's whole tools/ import closure - see
+# official_author.stage_files), a registration retired when its hash is found not to pin the code, every
+# held-out look (capped), every held-out exposure that was not a look (a held-out chart's name or file
+# stats seen during development), and every recorded baseline or result.
 #
 #   python -X utf8 -B tools/official_bench.py freeze [--version v1] [--dry-run]
 #   python -X utf8 -B tools/official_bench.py jobs --run R --kind decode|author [--stage S] [--split tune] [--phase 1]
-#   python -X utf8 -B tools/official_bench.py register --stage S
+#   python -X utf8 -B tools/official_bench.py register --stage S [--note T]
+#   python -X utf8 -B tools/official_bench.py retire --stage S --code-hash H --reason T
+#   python -X utf8 -B tools/official_bench.py exposure --class C --fields F --after-row N --note T
+#           [--unchanged-since REV --functions tools/x.py:f,g]
 #   python -X utf8 -B tools/official_bench.py grade --run R --stage S --split tune [--record]
 #   python -X utf8 -B tools/official_bench.py chain | show
 import argparse
@@ -781,6 +787,7 @@ TOL = 0.045           # s: an authored arrow this close to a file arrow in its c
 TOLS = (0.030, 0.045, 0.060)
 TAIL_TOL = 0.060      # s: a release this close to the file's is the same release (extract_repair.TAIL_TOL)
 WINDOW_PAD = 0.10     # s: the window a hold region's events are counted over, beyond its ends
+EXIT_NS = 87          # official_author.EXIT_NS: the decode namespace moved
 GATE = dict(
     version="v1",
     headline=["closure_free_exact: the authored file derives the truth count with no tuner hold, no region priced "
@@ -825,22 +832,83 @@ def cmd_gate(args):
     return 0
 
 
+def retired(stage, code_hash, rows=None):
+    return any(r.get("kind") == "retire" and r.get("stage") == stage and r.get("code_hash") == code_hash
+               for r in (ledger_rows() if rows is None else rows))
+
+
 def cmd_register(args):
     import official_author as OA
     h, files = OA.stage_code(args.stage)
-    for r in ledger_rows():
+    rows = ledger_rows()
+    if retired(args.stage, h, rows):
+        die("stage %s code %s was retired: a retired hash is never registered again" % (args.stage, h))
+    for r in rows:
         if r.get("kind") == "register" and r.get("stage") == args.stage and r.get("code_hash") == h:
             print("stage %s already registered at code %s (ledger row %d)" % (args.stage, h, r["n"]))
             return 0
-    row = append_ledger(dict(kind="register", stage=args.stage, code_hash=h, files=files,
+    row = append_ledger(dict(kind="register", stage=args.stage, code_hash=h, files=files, hashed="import closure",
                              note=args.note or "registered by code hash before it is graded"))
-    print("registered stage %s code %s (ledger row %d)" % (args.stage, h, row["n"]))
+    print("registered stage %s code %s over %d files (ledger row %d)" % (args.stage, h, len(files), row["n"]))
     return 0
 
 
 def registered(stage, code_hash):
+    rows = ledger_rows()
     return any(r.get("kind") == "register" and r.get("stage") == stage and r.get("code_hash") == code_hash
-               for r in ledger_rows())
+               for r in rows) and not retired(stage, code_hash, rows)
+
+
+def cmd_retire(args):
+    """A registration whose hash does not pin the code it names: no grade of its outputs is recorded."""
+    rows = ledger_rows()
+    if not any(r.get("kind") == "register" and r.get("stage") == args.stage and r.get("code_hash") == args.code_hash
+               for r in rows):
+        die("stage %s has no registration at code %s" % (args.stage, args.code_hash))
+    if retired(args.stage, args.code_hash, rows):
+        print("stage %s code %s is already retired" % (args.stage, args.code_hash))
+        return 0
+    row = append_ledger(dict(kind="retire", stage=args.stage, code_hash=args.code_hash, reason=args.reason))
+    print("retired stage %s code %s (ledger row %d)" % (args.stage, args.code_hash, row["n"]))
+    return 0
+
+
+def _fn_hashes(text, names):
+    import ast
+    tree = ast.parse(text)
+    out = {}
+    for n in tree.body:
+        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name in names:
+            out[n.name] = digest(ast.get_source_segment(text, n).replace("\r\n", "\n"), 16)
+    return out
+
+
+def cmd_exposure(args):
+    """A held-out exposure that was not a look - a held-out chart's name or file-derived stats seen
+    during development - written into the chain so a later held-out result is read with it. The
+    charts are resolved here from the manifest (the class's validate and sealed members) and only
+    their count is printed. With --unchanged-since, the named functions are compared (by source)
+    between that revision, HEAD and the working tree, and the row says so; it refuses if any moved."""
+    m = load_manifest()
+    if args.cls not in m["classes"]["definitions"]:
+        die("no hard class %r" % args.cls)
+    charts = [dict(id=r["id"], split=r["split"]) for r in m["charts"] if args.cls in r["classes"]
+              and r["split"] in ("validate", "sealed")]
+    row = dict(kind="exposure", cls=args.cls, fields=[f for f in args.fields.split(",") if f], charts=charts,
+               by_split=dict(Counter(c["split"] for c in charts)), after_row=args.after_row, note=args.note)
+    if args.unchanged_since:
+        path, names = args.functions.split(":", 1)
+        names = [x for x in names.split(",") if x]
+        then = _fn_hashes(git("show", "%s:%s" % (args.unchanged_since, path)), names)
+        head = _fn_hashes(git("show", "HEAD:%s" % path), names)
+        tree = _fn_hashes(open(os.path.join(ROOT, path), encoding="utf-8").read(), names)
+        if not (then == head == tree) or len(then) != len(names):
+            die("the named functions moved since %s (or are missing): %s / %s / %s" % (args.unchanged_since, then, head, tree))
+        row["unchanged"] = dict(since=git("rev-parse", args.unchanged_since), head=git("rev-parse", "HEAD"), path=path,
+                                functions=then)
+    row = append_ledger(row)
+    print("exposure row %d: class %s, %d held-out charts %s" % (row["n"], args.cls, len(charts), row["by_split"]))
+    return 0
 
 
 # ---------------------------------------------------------------- grading one chart
@@ -945,6 +1013,8 @@ def grade_chart(row, out_dir):
     rec["why"] = (aj or {}).get("why")
     rec["counter_final"] = ((aj or {}).get("counter") or {}).get("final")
     rec["code_hash"] = (aj or {}).get("code_hash")
+    rec["closure_ok"] = (aj or {}).get("closure_ok")
+    rec["ns"] = (aj or {}).get("ns")
     blk = None
     ap = os.path.join(out_dir, "authored.ssc") if out_dir else None
     if rec["outcome"] == "AUTHORED" and ap and os.path.exists(ap):
@@ -967,11 +1037,15 @@ def grade_chart(row, out_dir):
         rec["authored_taps"], rec["authored_ticks"] = blk["taps"], blk["ticks"]
         rec["count_exact"] = blk["implied"] == truth["implied"]
         prov = (aj or {}).get("provenance") or {}
-        rec["closure_free"] = not (prov.get("tuner") or prov.get("closure_regions") or prov.get("final_anchor"))
-        rec["closure_free_exact"] = rec["count_exact"] and rec["closure_free"]
-        # a last region priced from the counter's end-of-video jump is a READ bracket, not the anchor,
-        # but it is counted apart so the headline can be read without it
+        # gate-v1: "no anchor on the final counter". A last region priced from the counter's end-of-video
+        # jump reads the value the video ends on, so until the owner rules otherwise it is NOT
+        # closure-free (price_ticks also marks it final_anchor); the summary counts apart the charts
+        # it would add if he rules it a read
         rec["final_jump"] = bool(prov.get("final_jump"))
+        other = bool(prov.get("tuner") or prov.get("closure_regions") or (prov.get("final_anchor") and not rec["final_jump"]))
+        rec["closure_free"] = not (other or rec["final_jump"])
+        rec["closure_free_exact"] = rec["count_exact"] and rec["closure_free"]
+        rec["exact_if_final_jump_read"] = rec["count_exact"] and not other
         rec["priced_regions"] = prov.get("priced_regions")
         rec["unpriced_regions"] = prov.get("unpriced_regions")
         rec["windows"] = prov.get("windows")
@@ -1062,7 +1136,8 @@ def summarize(recs):
     n = len(recs)
     s = dict(charts=n, outcomes=dict(Counter(r["outcome"] for r in recs)))
     s["closure_free_exact"] = sum(1 for r in recs if r.get("closure_free_exact"))
-    s["closure_free_exact_no_final_jump"] = sum(1 for r in recs if r.get("closure_free_exact") and not r.get("final_jump"))
+    s["exact_if_final_jump_read"] = sum(1 for r in recs if r.get("exact_if_final_jump_read"))
+    s["final_jump"] = sum(1 for r in recs if r.get("final_jump"))
     s["count_exact_any"] = sum(1 for r in recs if r.get("count_exact"))
     s["regions_priced"] = sum(r.get("priced_regions") or 0 for r in recs)
     s["regions_unpriced"] = sum(r.get("unpriced_regions") or 0 for r in recs)
@@ -1094,6 +1169,54 @@ def summarize(recs):
     s["counter_final_right"] = sum(1 for r in recs if r.get("counter_final") == r["truth_implied"])
     s["counter_final_read"] = sum(1 for r in recs if r.get("counter_final") is not None)
     return s
+
+
+def run_integrity(rows, rd, stage):
+    """What would keep a run's grade from being ONE result of ONE registered code on ONE decode: a
+    chart with no author.json (MISSING), a replay refused under a moved decode namespace (NS_MOVED),
+    an output made for another stage, outputs of more than one code hash or of a hash not registered
+    for the stage (or retired), an output whose process loaded tools/ code outside its hashed closure
+    or changed under it - or that carries no record of it (an author.json from before the closure fix,
+    2026-09-28) - and any file loaded with two contents across the run's charts (a tools/ module, a
+    tools/ data file such as an atlas glyph, a converter module)."""
+    p = dict(missing=[], ns_moved=[], stage_mismatch=[], closure=[], hashes=Counter())
+    seen = defaultdict(set)
+    for r in rows:
+        aj = A.load_json(os.path.join(rd, r["id"], "author.json"))
+        if aj is None:
+            p["missing"].append(r["id"])
+            continue
+        if aj.get("outcome") == "NS_MOVED":
+            p["ns_moved"].append(r["id"])
+        if aj.get("stage") != stage:
+            p["stage_mismatch"].append(r["id"])
+        p["hashes"][aj.get("code_hash")] += 1
+        if aj.get("closure_ok") is not True:
+            p["closure"].append(r["id"])
+        for group in ("tools_modules", "tools_data", "converter"):
+            for f, h in (aj.get(group) or {}).items():
+                seen["%s:%s" % (group, f)].add(h)
+    p["conflicts"] = {k: sorted(v, key=str) for k, v in sorted(seen.items()) if len(v) > 1}
+    p["unregistered"] = sorted(str(h) for h in p["hashes"] if not (h and registered(stage, h)))
+    p["hashes"] = dict(p["hashes"])
+    refusals = []
+    if p["missing"]:
+        refusals.append("%d charts have no author.json (MISSING)" % len(p["missing"]))
+    if p["ns_moved"]:
+        refusals.append("%d charts were refused under a moved decode namespace (NS_MOVED): re-decode first" % len(p["ns_moved"]))
+    if p["stage_mismatch"]:
+        refusals.append("%d outputs were made for another stage" % len(p["stage_mismatch"]))
+    if len(p["hashes"]) > 1:
+        refusals.append("outputs of %d code hashes %s: one record is one code" % (len(p["hashes"]), p["hashes"]))
+    if p["unregistered"]:
+        refusals.append("code %s is not registered for stage %s (or was retired)" % (p["unregistered"], stage))
+    if p["closure"]:
+        refusals.append("%d outputs ran code outside their hashed closure, or carry no record of it" % len(p["closure"]))
+    if p["conflicts"]:
+        refusals.append("%d files were loaded with two contents across the run: %s" % (
+            len(p["conflicts"]), ", ".join(list(p["conflicts"])[:5])))
+    p["refusals"] = refusals
+    return p
 
 
 def cmd_grade(args):
@@ -1128,8 +1251,12 @@ def cmd_grade(args):
     if anchor and args.split == "tune":
         d = os.path.join(rd, anchor[0]["id"])
         arec = grade_chart(anchor[0], d if os.path.isdir(d) else None)
+    integ = run_integrity(rows + (anchor[:1] if args.split == "tune" else []), rd, args.stage)
     summ = dict(run=args.run, stage=args.stage, split=args.split, phase=args.phase, manifest_sha256=m["sha256"],
-                gate_sha256=digest(GATE), code_hashes=dict(hashes), unregistered=unregistered, all=summarize(recs),
+                gate_sha256=digest(GATE), code_hashes=dict(hashes), unregistered=unregistered,
+                integrity=dict(refusals=integ["refusals"], missing=len(integ["missing"]), ns_moved=len(integ["ns_moved"]),
+                               closure_not_ok=len(integ["closure"]), conflicts=integ["conflicts"], hashes=integ["hashes"]),
+                all=summarize(recs),
                 p1=summarize([r for r in recs if r["mix"] != "P2"]), p2=summarize([r for r in recs if r["mix"] == "P2"]),
                 classes={k: summarize([r for r in recs if k in r["classes"]]) for k in m["classes"]["definitions"]
                          if any(k in r["classes"] for r in recs)},
@@ -1141,9 +1268,10 @@ def cmd_grade(args):
     A.write_json(dest, dict(summary=summ, charts=recs), indent=1, ensure_ascii=False)
     a = summ["all"]
     print("%s %s %s: %d charts %s" % (args.run, args.stage, args.split, a["charts"], a["outcomes"]))
-    print("  closure-free exact %d (%d without a final-jump region), count-exact (any) %d, chart pass %d; regions priced %d, "
-          "unpriced %d" % (a["closure_free_exact"], a["closure_free_exact_no_final_jump"], a["count_exact_any"], a["chart_pass"],
-                           a["regions_priced"], a["regions_unpriced"]))
+    print("  closure-free exact %d (%d more if a final-jump region is ruled a read; %d charts carry one), count-exact (any) "
+          "%d, chart pass %d; regions priced %d, unpriced %d" % (
+              a["closure_free_exact"], a["exact_if_final_jump_read"] - a["closure_free_exact"], a["final_jump"],
+              a["count_exact_any"], a["chart_pass"], a["regions_priced"], a["regions_unpriced"]))
     print("  kind-aware F1 %.3f, kind-blind F1 %.3f (R %.3f P %.3f) @45ms; @30 %.3f @60 %.3f; median chart kind F1 %.4f" % (
         a["kind_f1"], a["blind_f1_45"], a["recall_45"], a["precision_45"], a["blind_f1_30"], a["blind_f1_60"], a["median_chart_kind_f1"]))
     print("  hold-tail F1 %.3f; per-hold-tick exact %.3f (%d of %d units); absorbed regions %d" % (
@@ -1154,13 +1282,18 @@ def cmd_grade(args):
         print("  anchor %s: %s implied %s vs %s, kind F1 %.4f, blind F1 %.4f, hold ticks %d/%d exact, absorbed %d" % (
             arec["chart"], arec["outcome"], arec.get("implied"), arec["truth_implied"], arec["kind_f1"], arec["blind_f1"],
             arec["units_exact"], arec["units"], arec["absorbed"]))
+    print("  record: %s" % ("; ".join(integ["refusals"]) if integ["refusals"] else "ready (one registered code, every chart authored "
+                                                                                 "inside its closure, nothing loaded twice)"))
     if args.record:
         if unregistered:
             die("not recorded: outputs made by unregistered code %s" % unregistered)
+        if integ["refusals"]:
+            die("not recorded: " + "; ".join(integ["refusals"]))
         row = append_ledger(dict(kind="baseline" if args.stage == "baseline" else "result", split=args.split, run=args.run,
                                  stage=args.stage, code_hashes=sorted(known), summary_sha256=digest(summ),
-                                 headline={k: a[k] for k in ("charts", "closure_free_exact", "chart_pass", "kind_f1", "blind_f1_45",
-                                                             "hold_tail_f1", "hold_tick_exact", "absorbed")}))
+                                 headline={k: a[k] for k in ("charts", "closure_free_exact", "exact_if_final_jump_read",
+                                                             "chart_pass", "kind_f1", "blind_f1_45", "hold_tail_f1",
+                                                             "hold_tick_exact", "absorbed")}))
         print("recorded as ledger row %d" % row["n"])
     print("-> %s" % os.path.relpath(dest, ROOT))
     return 0
@@ -1196,15 +1329,29 @@ def cmd_author_one(args):
     out = os.path.join(run_dir(args.run), row["id"])
     cmd = [sys.executable, "-X", "utf8", "-B", os.path.join(TOOLS, "official_author.py"), "author", row["vid"], "--out", out,
            "--stage", args.stage] + blind_args(row)
+    # the namespace the decode was made under: the author compares its own and refuses (NS_MOVED, exit 87)
+    # rather than read keyed caches that would all miss and score a silent zero
+    dj = A.load_json(dec) if os.path.exists(dec) else None
+    if dj and dj.get("ns"):
+        cmd += ["--ns", dj["ns"]]
     # bucket #6's third guard, beside the author's own audit hook: simfiles/ is clean before and after
     before = git("status", "--porcelain", "--", "simfiles")
     if before:
         print("VERDICT: REFUSED simfiles/ is not clean before authoring:\n" + before[:2000])
         return 2
     r = subprocess.run(cmd, cwd=ROOT)
+    if r.returncode == EXIT_NS:
+        stop = os.path.join(ROOT, "work", "runs", args.run, "STOP")
+        os.makedirs(os.path.dirname(stop), exist_ok=True)
+        A.write_text(stop, "official_bench author-one: the decode namespace moved since %s was decoded (%s): the run needs a "
+                           "budgeted re-decode under the new namespace, not a score - see its author.json\n" % (row["vid"], row["chart"]),
+                     encoding="utf-8")
+        print("VERDICT: HALT decode namespace moved - the run is stopped (%s)" % os.path.relpath(stop, ROOT))
+        return EXIT_NS
     after = git("status", "--porcelain", "--", "simfiles")
     if after:
         stop = os.path.join(ROOT, "work", "runs", args.run, "STOP")
+        os.makedirs(os.path.dirname(stop), exist_ok=True)
         A.write_text(stop, "official_bench author-one: simfiles/ changed while %s was authored:\n%s\n" % (row["chart"], after[:4000]),
                      encoding="utf-8")
         print("VERDICT: ABORT simfiles/ changed during authoring - the run is stopped (%s)" % os.path.relpath(stop, ROOT))
@@ -1224,6 +1371,17 @@ def main():
     rg = sub.add_parser("register")
     rg.add_argument("--stage", required=True)
     rg.add_argument("--note")
+    rt = sub.add_parser("retire")
+    rt.add_argument("--stage", required=True)
+    rt.add_argument("--code-hash", required=True)
+    rt.add_argument("--reason", required=True)
+    ex = sub.add_parser("exposure")
+    ex.add_argument("--class", dest="cls", required=True)
+    ex.add_argument("--fields", required=True)
+    ex.add_argument("--after-row", type=int, required=True)
+    ex.add_argument("--note", required=True)
+    ex.add_argument("--unchanged-since")
+    ex.add_argument("--functions")
     gr = sub.add_parser("grade")
     gr.add_argument("--run", required=True)
     gr.add_argument("--stage", required=True)
@@ -1253,6 +1411,10 @@ def main():
         return cmd_gate(args)
     if args.cmd == "register":
         return cmd_register(args)
+    if args.cmd == "retire":
+        return cmd_retire(args)
+    if args.cmd == "exposure":
+        return cmd_exposure(args)
     if args.cmd == "grade":
         return cmd_grade(args)
     if args.cmd == "freeze":

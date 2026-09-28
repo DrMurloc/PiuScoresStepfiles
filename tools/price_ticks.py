@@ -26,7 +26,10 @@
 # a prior from the same chart - and is reported as such. A cluster wider than the repair path's
 # window (4 regions or 4 s) is authored from its measured total and reported as a window: its
 # interior is not observed. Pricing is capped at 15 minutes, and a file whose implied count ends
-# more than 25% off the counter's final is refused (bucket #6's guards).
+# more than 25% off the counter's final is refused (bucket #6's guards). The cap is SOFT: it is
+# checked between clusters, so one rate_cluster call already under way can run past it; the hard
+# stop is the supervise job's own timeout (3600 s for an author job), and a job killed there leaves
+# no author.json - the chart is MISSING, which the grader scores zero and refuses to record.
 import os
 import sys
 import time
@@ -88,7 +91,9 @@ def price(path, tag, notes, scan_rows, final, key="authored", clock=None, final_
     """Rewrite `path`'s #TICKCOUNTS from the counter. `clock` is (A, B, n): chart = A + B * video,
     as the authoring placed the notes; without it the file is aligned to the notes the repair
     path's way (extract_repair.align). Returns the provenance the grader reads: nothing here is a
-    tuner, a closure region or an anchor on the final counter."""
+    tuner or a closure region; a last cluster priced from the counter's end-of-video jump reads the
+    value the video ends on, and is marked final_anchor (with final_jump) until the owner rules
+    whether that read is closure-free."""
     t_start = time.time()
     blk = E.load_block(path, tag)
     if not blk or blk.get("error"):
@@ -121,8 +126,9 @@ def price(path, tag, notes, scan_rows, final, key="authored", clock=None, final_
     # rest of the hold at once, as one jump of the counter in the last frames (the D27: 1436 to 1500
     # in 33 ms), and the value after that jump IS a reading after the region - read, with 8 or more
     # frames agreeing, not assumed. Only for the chart's last cluster, only when no tap follows it,
-    # and only from a clean reading before it. Reported as final_jump, apart from the headline's
-    # closure (the grader counts the charts it closes separately).
+    # and only from a clean reading before it. Reported as final_jump AND final_anchor: gate-v1 says
+    # "no anchor on the final counter", and until the owner rules this read closure-free the grader
+    # does not count it so (it reports the charts it would add apart).
     fj = None
     last = clusters[-1] if clusters else None
     if (final_jump and last is not None and last["price"] is None and last["why"] and "after" in last["why"]
@@ -136,6 +142,7 @@ def price(path, tag, notes, scan_rows, final, key="authored", clock=None, final_
             last.update(price=p, diff=err_a - err_b, why=None, final_jump=True,
                         after=dict(value=final, cut=None, frames=final_jump.get("plateau_reads"), file=F_end, err=err_a))
             fj = dict(jump=final_jump.get("jump"), at=final_jump.get("at"), price=p)
+    prov["final_anchor"] = bool(fj)
     prov.update(regions=len(regions), align=dict(a=round(a, 4), b=round(b, 6), fitted_on=n_fit), lag=lag, lag_taps=n_lag,
                 lag_how=lag_how,
                 reads=len(reads), deficit_before=D)
