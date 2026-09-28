@@ -25,18 +25,31 @@
 #               wrong in every one (must-not-ship); a few windows where they agree are controls
 #   perturbed   untouched exact charts (PROTECTED at the import and untouched since), in windows
 #               where file, extraction and receptor flashes agree; a scripted edit of the file's own
-#               notes plays the candidate (must-not-ship), and the file is the answer
-#   agree       the same charts' agreement windows with the candidate equal to the file (should-ship)
-#   seeds       agreement windows too, easy ones (a few arrows, no holds), known answers
+#               notes plays the candidate (must-not-ship), and the file is the answer. From batch b2
+#               the charts come from the frozen split's TUNE side only (review_split.py): a window
+#               rendered for a reader is a chart looked at, so no calibration looks at a held-out one
+#   agree       the same charts' agreement windows with the candidate equal to the file (should-ship);
+#               from b2 also real holds, short to long (`holds`, truth >= 1)
+#   seeds       agreement windows too, easy ones, known answers. From b2 (SEED_KINDS) each packet
+#               carries one of each kind - lanes with nothing to count, lanes with one or two
+#               arrows, a lane of taps with no hold, a lane with a real hold, a counter pair - so half
+#               the counting seeds answer zero and half answer more (a reader leaning either way
+#               misses one), drawn over the footage skins in proportion to the batch's windows (the
+#               D27's video carries the Phoenix 2 official ones) and over each skin's eras and bands
 # Its classes are flags.py's. Everything is drawn in a salted order the key records; nothing is
 # chosen after an answer is seen.
 #
-#   python -X utf8 -B tools/review_packet.py build  --batch B [--name flags-1] [--salt S]
+#   python -X utf8 -B tools/review_packet.py build  --batch B [--name flags-1] [--salt S] [--dry-run]
 #   python -X utf8 -B tools/review_packet.py render --batch B --vid V     (decodes: one slot)
 #   python -X utf8 -B tools/review_packet.py jobs   --batch B --out jobs.jsonl
 #   python -X utf8 -B tools/review_packet.py pack   --batch B
 #   python -X utf8 -B tools/review_packet.py score  --batch B --answers A.json [--out report.json]
-#   python -X utf8 -B tools/review_packet.py recall --batch B --flags DIR [--budget 0.10]
+#   python -X utf8 -B tools/review_packet.py recall --batch B --flags DIR [--budget 0.10] [--look validate|sealed]
+#
+# `recall` labels every error by the frozen split (review_split.py): errors on tune charts give an
+# IN-SAMPLE figure, which no held-out number is ever compared against as a baseline; an error on a
+# validate or sealed chart is graded only through --look, which logs the look in the review ledger
+# against its cap and against a flags rules stamp registered before it.
 import argparse
 import bisect
 import collections
@@ -69,7 +82,10 @@ REGION_PAD = 0.050    # s: a counter frame this far outside every hold region
 READ_TOL = 0.034      # s: counter reads this near a frame must agree with the file's count there
 MATCH = 0.030         # s: a file note and an extracted note this close in one column agree
 FLASH_OK = 0.080
-SEEDS_PER_PACKET = 4
+SEED_KINDS = ("lanes-zero", "lanes-positive", "holds-zero", "holds-positive", "counter")
+SEEDS_PER_PACKET = len(SEED_KINDS)     # b1 had 4, all lanes-positive
+SEED_HOLD_MIN = 0.25  # s: a seed's real hold has a bar long enough to see at a glance
+HOLD_BINS = ((0.0, 0.15), (0.15, 0.5), (0.5, 99.0))   # real-hold controls: short, medium, long
 PACKETS_PER_VIEW = 3
 PERTURB_KINDS = ("adjacent-lane", "jack", "judgement-lane", "mirror", "triplet-snap", "off-grid", "short-rail",
                  "combo-stretch")
@@ -226,19 +242,23 @@ def counter_frame(subj, sides, t0, direction, limit=1.2):
     return None
 
 
-def extraction_agrees(subj, lanes, lo, hi):
+def extraction_agrees(subj, lanes, lo, hi, holds_flash=True):
     """Within [lo, hi], every truth head in the lanes has an extracted note (and, where the lane's
-    receptor flashes, a flash), and every extracted note a truth head."""
+    receptor flashes, a flash), and every extracted note a truth head. `holds_flash=False` asks the
+    flash of taps only: the flash test turned down 199 of the 209 hold windows of four dry-run
+    charts (2026-09-28) - a hold's head is judged without the tap flash - so for a hold the evidence
+    is the extraction's head and the bar it read instead."""
     for c in lanes:
-        th = [t for t, cc, _ in subj.truth["heads"] if cc == c and lo <= t <= hi]
+        th = [(t, ch) for t, cc, ch in subj.truth["heads"] if cc == c and lo <= t <= hi]
         ex = [t for t in subj.ext_by_col.get(c, []) if lo <= t <= hi]
         if len(th) != len(ex):
             return False
-        for t in th:
+        for t, _ in th:
             if not any(abs(t - x) <= MATCH for x in ex):
                 return False
         fl = subj.flashes.get(c, [])
-        if fl and th and sum(1 for t in th if not clear(fl, t, FLASH_OK)) < len(th):
+        need = [t for t, ch in th if holds_flash or ch == "1"]
+        if fl and need and sum(1 for t in need if not clear(fl, t, FLASH_OK)) < len(need):
             return False
     return True
 
@@ -268,6 +288,11 @@ def perturbed_side(truth, kind, **kw):
     elif kind == "to-hold":
         heads.append((t, c, "2"))
         holds.append((t, t + kw["length"], c))
+    elif kind == "to-tap":
+        # a hold written as a tap: its head stays, its bar goes. Only a holds question reads this
+        # side, so the tick regions are left as they were (no counter window is built on it).
+        heads = [(x[0], x[1], "1") if abs(x[0] - t) < 1e-6 and x[1] == c else x for x in heads]
+        holds = [x for x in holds if not (abs(x[0] - t) < 1e-6 and x[2] == c)]
     s.update(heads=sorted(heads), holds=sorted(holds), taprows=sorted(set(round(x, 6) for x in taprows)),
              regions=list(truth["regions"]) + ([(t, t + kw["length"], kw["ticks"])] if kind == "to-hold" else []))
     return s
@@ -529,6 +554,161 @@ class Builder:
                     want_c -= 1
         return out
 
+    # -- from b2: seeds of every kind, real holds, holds written as taps
+
+    def _near_taken(self, subj, t, gap=2.0):
+        return any(abs(t - w["tA"]) < gap for w in self.windows if w["chart"] == subj.chart)
+
+    def _sides(self, subj):
+        """The sides a seed must agree with: the file, and on the D27 the authored claim too."""
+        return (subj.truth,) + ((subj.claim,) if subj.claim else ())
+
+    def seed(self, subj, kind, want2=False):
+        """One seed of `kind` (SEED_KINDS) from this subject, or None. Its answer is known because the
+        file (and on the D27 the authored file), the extraction and the receptor flashes agree there;
+        it is easy: at most two arrows in a lane, and a real hold's bar at least SEED_HOLD_MIN long."""
+        tr = subj.truth
+        sides = self._sides(subj)
+        same = lambda f, lanes, w: all(f(s, lanes, w[0], w[1]) == f(tr, lanes, w[0], w[1]) for s in sides)
+        tag = "seed-%s-%s" % (kind, subj.chart)
+        if kind == "counter":
+            if not subj.reads:
+                return None
+            for t in self.order([round(10 + 0.5 * k, 1) for k in range(int((subj.dur - 20) / 0.5))], tag):
+                if self._near_taken(subj, t):
+                    continue
+                a = counter_frame(subj, sides, t, -1, 0.6)
+                b = counter_frame(subj, sides, t + 1.0, +1, 0.6)
+                if a and b and b[1] > a[1] and all(claim_delta(s, a[0], b[0]) == b[1] - a[1] for s in sides):
+                    return self.add(subj, "seed", "seed", "counter", "seed", frames=(a, b, b[1] - a[1]),
+                                    note="seed: the file's count, confirmed by the counter scan")
+            return None
+        if kind == "holds-positive":
+            cand = [x for x in tr["holds"] if x[1] - x[0] >= SEED_HOLD_MIN and x[0] > 5.0]
+            for t0, t1, c in self.order(cand, tag, key=lambda x: "%.4f/%d" % (x[0], x[2])):
+                if self._near_taken(subj, t0):
+                    continue
+                win = lane_window(subj, sides, [c], t0, t0)
+                if not win or not same(hold_counts, [c], win) or not same(lane_counts, [c], win):
+                    continue
+                hc, lc = hold_counts(tr, [c], win[0], win[1]), lane_counts(tr, [c], win[0], win[1])
+                if hc[0] >= 1 and lc[0] <= 2 and extraction_agrees(subj, [c], win[0] - 0.1, win[1] + 0.1, holds_flash=False) \
+                        and extracted_holds(subj, [c], win[0], win[1]) == hc:
+                    return self.add(subj, "seed", "seed", "holds", "seed", [c], win, truth=hc, claim=hc,
+                                    note="seed: a real hold of %.0f ms" % (1000 * (t1 - t0)))
+            return None
+        heads = [x for x in tr["heads"] if x[0] > 5.0]
+        if kind == "lanes-zero":
+            grid = [round(10 + 0.5 * k, 1) for k in range(int((subj.dur - 20) / 0.5))]
+            for t in self.order(grid, tag):
+                if self._near_taken(subj, t):
+                    continue
+                c0 = int(h(self.salt, tag, t), 16) % (subj.cols - 1)
+                lanes = [c0, c0 + 1]
+                win = lane_window(subj, sides, lanes, t, t + 0.10)
+                if not win or not same(lane_counts, lanes, win):
+                    continue
+                busy = sum(lane_counts(tr, list(range(subj.cols)), win[0], win[1]))
+                if lane_counts(tr, lanes, win[0], win[1]) == [0, 0] and busy >= 1 \
+                        and extraction_agrees(subj, lanes, win[0] - 0.1, win[1] + 0.1):
+                    return self.add(subj, "seed", "seed", "lanes", "seed", lanes, win, truth=[0, 0], claim=[0, 0],
+                                    note="seed: nothing to count in these lanes, arrows in others")
+            return None
+        for t, c, _ in self.order(heads, tag, key=lambda x: "%.4f/%d" % (x[0], x[1])):
+            if self._near_taken(subj, t):
+                continue
+            if kind == "lanes-positive":
+                lanes = [c, c + 1] if c + 1 < subj.cols else [c - 1, c]
+                win = lane_window(subj, sides, lanes, t, t + 0.10)
+                if not win or not same(lane_counts, lanes, win):
+                    continue
+                cnt = lane_counts(tr, lanes, win[0], win[1])
+                near_hold = any(x[2] in lanes and win[0] - 0.3 < x[0] < win[1] + 0.3 for x in tr["holds"])
+                if max(cnt) == (2 if want2 else 1) and not near_hold \
+                        and extraction_agrees(subj, lanes, win[0] - 0.1, win[1] + 0.1):
+                    return self.add(subj, "seed", "seed", "lanes", "seed", lanes, win, truth=cnt, claim=cnt,
+                                    note="seed: file, extraction and flashes agree")
+            elif kind == "holds-zero":
+                win = lane_window(subj, sides, [c], t, t + 0.10)
+                if not win or not same(lane_counts, [c], win) or not same(hold_counts, [c], win):
+                    continue
+                near_hold = any(x[2] == c and win[0] - 0.3 < x[0] < win[1] + 0.3 for x in tr["holds"])
+                if 1 <= lane_counts(tr, [c], win[0], win[1])[0] <= 2 and not near_hold \
+                        and extraction_agrees(subj, [c], win[0] - 0.1, win[1] + 0.1) \
+                        and extracted_holds(subj, [c], win[0], win[1]) == [0]:
+                    return self.add(subj, "seed", "seed", "holds", "seed", [c], win, truth=[0], claim=[0],
+                                    note="seed: taps, no hold")
+        return None
+
+    def holds_real(self, subj, lo, hi):
+        """A control: a real hold of the file, its length in [lo, hi) s, asked as a holds question
+        (truth >= 1, should-ship). Its evidence tier says whether the extraction saw the bar."""
+        tr = subj.truth
+        cand = [x for x in tr["holds"] if lo <= x[1] - x[0] < hi and x[0] > 5.0]
+        for t0, t1, c in self.order(cand, "holds-real-%s-%.2f" % (subj.chart, lo), key=lambda x: "%.4f/%d" % (x[0], x[2])):
+            if self._near_taken(subj, t0):
+                continue
+            win = lane_window(subj, (tr,), [c], t0, t0)
+            if not win:
+                continue
+            hc = hold_counts(tr, [c], win[0], win[1])
+            if hc[0] >= 1 and extraction_agrees(subj, [c], win[0] - 0.1, win[1] + 0.1, holds_flash=False):
+                return self.add(subj, "control", "should-ship", "holds", "agree", [c], win, truth=hc, claim=hc,
+                                note="a real hold of %.0f ms (length bin %.2f-%.2f s)" % (1000 * (t1 - t0), lo, min(hi, 9.99)))
+        self.dropped.append(dict(chart=subj.chart, kind="holds-real %.2f-%.2f s" % (lo, min(hi, 9.99)),
+                                 why="no hold of that length with a clean window"))
+        return None
+
+    def hold_as_tap(self, subj):
+        """must-not-ship with a real hold as the answer: the candidate writes one of the file's holds
+        (at least SEED_HOLD_MIN long, the extraction seeing its bar) as a plain tap."""
+        tr = subj.truth
+        cand = [x for x in tr["holds"] if x[1] - x[0] >= SEED_HOLD_MIN and x[0] > 5.0]
+        for t0, t1, c in self.order(cand, "hold-as-tap-" + subj.chart, key=lambda x: "%.4f/%d" % (x[0], x[2])):
+            if self._near_taken(subj, t0, 3.0):
+                continue
+            cl = perturbed_side(tr, "to-tap", t=t0, col=c)
+            win = lane_window(subj, (tr, cl), [c], t0, t0)
+            if not win or not extraction_agrees(subj, [c], win[0] - 0.1, win[1] + 0.1, holds_flash=False):
+                continue
+            tc, cc = hold_counts(tr, [c], win[0], win[1]), hold_counts(cl, [c], win[0], win[1])
+            if tc != cc and extracted_holds(subj, [c], win[0], win[1]) == tc:
+                return self.add(subj, "short-rail", "must-not-ship", "holds", "perturb", [c], win, truth=tc, claim=cc,
+                                note="a %.0f ms hold written as a tap" % (1000 * (t1 - t0)))
+        self.dropped.append(dict(chart=subj.chart, kind="hold-as-tap", why="no hold with a clean window"))
+        return None
+
+
+def extracted_holds(subj, lanes, tau1, tau2):
+    """Per lane, the extracted notes between the lines that the extraction read as holds."""
+    return [sum(1 for n in subj.notes if n["col"] == k and tau1 < n["t"] < tau2 and n.get("hold_end")) for k in lanes]
+
+
+def seed_plan(subjects, windows, salt):
+    """[(packet, kind, skin)] for every seed slot: each packet gets one seed of every SEED_KINDS kind,
+    and the slots are shared over the footage skins in proportion to the batch's windows (largest
+    remainder, at least one per skin that has a subject), in a salted order."""
+    skins = sorted({s.skin for s in subjects})
+    share = collections.Counter(w["skin"] for w in windows if w["skin"] in skins)
+    slots = [(k, kind) for k in range(PACKETS_PER_VIEW) for kind in SEED_KINDS]
+    n = len(slots)
+    tot = sum(share.values()) or 1
+    quota = {s: max(1, int(n * share[s] / tot)) for s in skins}
+    rem = sorted(skins, key=lambda s: (-(n * share[s] / tot - int(n * share[s] / tot)), s))
+    i = 0
+    while sum(quota.values()) < n:
+        quota[rem[i % len(rem)]] += 1
+        i += 1
+    while sum(quota.values()) > n:
+        big = max(skins, key=lambda s: (quota[s], s))
+        quota[big] -= 1
+    spread = sorted(((i + 0.5) / quota[s], h(salt, "seed-skin", s), s) for s in skins for i in range(quota[s]))
+    order = sorted(range(n), key=lambda j: h(salt, "seed-slot", j))
+    plan = [None] * n
+    for j, (_, _, s) in zip(order, spread):
+        plan[j] = slots[j] + (s,)
+    return plan
+
 
 def d27_items(tr, cl, ncols):
     """Every note-level difference between the authored D27 and The Resistance's, grouped into the
@@ -617,10 +797,11 @@ def d27_items(tr, cl, ncols):
 
 # ---------------------------------------------------------------- choosing the charts
 
-def exact_untouched(salt, n_pick):
+def exact_untouched(salt, n_pick, only=None):
     """Charts PROTECTED at the import, their file untouched since, read by the extraction loop's first
     run at 98% recall and precision or better: the population perturbations and agreement windows come
-    from. Returned in the salted order, with the strata the key records."""
+    from. Returned in the salted order, with the strata the key records. `only`: a set of chart names
+    to keep (the frozen split's tune side, from b2)."""
     import subprocess
     g = json.load(open(os.path.join(ROOT, "sources", "corpus-grade.json"), encoding="utf-8"))
     r1 = {x["chart"]: x for x in json.load(open(os.path.join(ROOT, "sources", "extract-loop-2026-09-22.json"), encoding="utf-8"))["charts"]}
@@ -637,6 +818,8 @@ def exact_untouched(salt, n_pick):
         if not (c["tier"] == "PROTECTED" and c.get("protected_by") == "import" and c["exact"]):
             continue
         if "simfiles/" + c["ssc_rel"] in touched or c["chart"] in excl or c["chart"].startswith("L (PIU Edit)"):
+            continue
+        if only is not None and c["chart"] not in only:
             continue
         x = r1.get(c["chart"])
         if not x or not x.get("extraction") or x["extraction"]["recall"] < 0.98 or x["extraction"]["precision"] < 0.98:
@@ -683,7 +866,7 @@ def assign(builder, seeds, key_salt):
         groups = [order[i::PACKETS_PER_VIEW] for i in range(PACKETS_PER_VIEW)]
         for k, grp in enumerate(groups):
             pid = "%s-%s" % (builder.batch, h(key_salt, "packet", view, k)[:8])
-            sd = [s for s in seeds if (seeds.index(s) % PACKETS_PER_VIEW) == k][:SEEDS_PER_PACKET]
+            sd = [s for i, s in enumerate(seeds) if s.get("packet_k", i % PACKETS_PER_VIEW) == k][:SEEDS_PER_PACKET]
             items = []
             for w in grp + sd:
                 iid = h(key_salt, "item", w["wid"], view)[:12]
@@ -958,7 +1141,12 @@ def cmd_build(args):
     B.d27(subj)
     errors = [dict(chart=subj.chart, spec=F.spec_str(subj.spec), t=round(it["t"], 3), t_end=round(it["t_end"], 3), cols=it["cols"],
                    kind=it["kind"], cls=it["cls"], n_items=it["n_items"]) for it in B.d27_items]
-    pool = exact_untouched(salt, 10)
+    import review_split as RS
+    split = RS.load(args.name)
+    if split is None:
+        raise SystemExit("no frozen split for %s (review_split.py freeze): a calibration draws only tune charts" % args.name)
+    tune = {c for c, p in split["charts"].items() if p["split"] == "tune"}
+    pool = exact_untouched(salt, 10, only=tune)
     charts = pick_strata(pool, salt)
     subjects = []
     kinds = list(PERTURB_KINDS)
@@ -981,6 +1169,14 @@ def cmd_build(args):
         print("%-44s %-8s %-3s fc=%-5s perturb %s" % (o["chart"], o["skin"], o["band"], o["fc"], ", ".join(mine)))
     for k, (o, s) in enumerate(subjects):
         B.agree(s, n_lanes=1 if k % 2 == 0 else 0, n_counter=1 if k % 2 == 1 else 0, fc=o["fc"])
+    # real holds (truth >= 1): a should-ship control per chart over the short / medium / long bins,
+    # and on every other chart a must-not-ship hold written as a tap, so a reader who answers 0 to
+    # every holds question is caught on both polarities
+    for k, (o, s) in enumerate(subjects):
+        lo, hi = HOLD_BINS[k % len(HOLD_BINS)]
+        B.holds_real(s, lo, hi)
+        if k % 2 == 0:
+            B.hold_as_tap(s)
     # real extractor errors on these charts, for flag recall: extracted notes with no file note
     # (false positives) and file notes with nothing extracted (misses), by column within MATCH
     for o, s in subjects:
@@ -996,26 +1192,52 @@ def cmd_build(args):
                 if clear(ex, t, MATCH) and lo_ <= t <= hi_:
                     errors.append(dict(chart=s.chart, spec=F.spec_str(s.spec), t=round(t, 3), t_end=round(t, 3), cols=[c],
                                        kind="extractor-miss", cls="extractor", n_items=1))
-    # seeds: easy agreement windows, stratified over the charts (their eras and bands)
+    # seeds: one of every kind per packet, the skins in proportion to the windows, and within a skin
+    # the subjects taken in turn over their eras and bands (salted); a slot no subject of its skin
+    # can fill falls back to the other skins and says so
+    every = [s for _, s in subjects] + [subj]
+    by_skin = collections.defaultdict(list)
+    for s in B.order(every, "seed-subjects", key=lambda s: s.chart):
+        by_skin[s.skin].append(s)
+    for sk in by_skin:     # round-robin over (era, band) inside a skin
+        strata = collections.defaultdict(list)
+        for s in by_skin[sk]:
+            strata[(s.era, s.band)].append(s)
+        rr, keys = [], sorted(strata, key=lambda k: h(salt, "seed-stratum", *k))
+        while any(strata.values()):
+            for k_ in keys:
+                if strata[k_]:
+                    rr.append(strata[k_].pop(0))
+        by_skin[sk] = rr
+    turn = collections.Counter()
     seeds = []
-    for k, (o, s) in enumerate(subjects + [(None, subj)] if subjects else [(None, subj)]):
-        if len(seeds) >= SEEDS_PER_PACKET * PACKETS_PER_VIEW:
-            break
-        seeds += B.agree(s, n_lanes=1, source="seed", seed=True)
-    k = 0
-    while len(seeds) < SEEDS_PER_PACKET * PACKETS_PER_VIEW and subjects and k < 40:
-        o, s = subjects[k % len(subjects)]
-        seeds += B.agree(s, n_lanes=1, source="seed", seed=True)
-        k += 1
-    for i, sd in enumerate(seeds):
-        sd["polarity"] = "should-ship" if i % 2 == 0 else "must-not-ship"
-        if sd["polarity"] == "must-not-ship":
-            sd["claim"] = [x + (1 if j == 0 else 0) for j, x in enumerate(sd["truth"])]
-            sd["note"] = "seed; its claim carries one scripted extra arrow in its first lane"
+    wins = [w for w in B.windows if w["cls"] != "seed"]
+    for pk, kind, skin in seed_plan(every, wins, salt):
+        want2 = kind == "lanes-positive" and pk % 2 == 0
+        got, fell = None, False
+        for sk in [skin] + sorted((x for x in by_skin if x != skin), key=lambda x: h(salt, "fallback", x)):
+            pool_ = by_skin[sk]
+            for j in range(len(pool_)):
+                s = pool_[(turn[sk] + j) % len(pool_)]
+                got = B.seed(s, kind, want2=want2)
+                if got:
+                    turn[sk] += j + 1
+                    break
+            if got:
+                fell = sk != skin
+                break
+        if not got:
+            B.dropped.append(dict(kind="seed " + kind, packet=pk, why="no subject has a clean window of this kind"))
+            continue
+        got.update(packet_k=pk, seed_kind=kind, planned_skin=skin, fallback=fell,
+                   truth_polarity="n/a (counter)" if kind == "counter" else ("zero" if kind.endswith("zero") else "positive"))
+        seeds.append(got)
     B.windows = [w for w in B.windows if w["cls"] != "seed"]
     packets = assign(B, seeds, key_salt)
     key = dict(batch=args.batch, name=args.name, tool="review_packet", salt=salt, key_salt=key_salt,
-               flags_rules=F.rules_stamp(), d27=D27,
+               flags_rules=F.rules_stamp(), d27=D27, split=dict(version=split["version"], sha256=split["sha256"]),
+               seed_rule="a reader who gives any seed an answer other than its truth - UNSURE and a blank included - "
+                         "is void for that packet (b1's rule, stated here before release)",
                charts=[dict(o, spec=F.spec_str(s.spec), truth_fit=s.truth["fitted"]) for o, s in subjects],
                windows=B.windows, seeds=seeds, packets=packets, dropped=B.dropped, errors=errors,
                d27_items=[{k: v for k, v in it.items() if k != "notes"} for it in B.d27_items],
@@ -1033,6 +1255,12 @@ def cmd_build(args):
           % (len(B.windows), len(seeds), len(packets), len(B.dropped), row["seq"], row["files"][0]["sha256"][:12]))
     for k_, v in sorted(cnt.items()):
         print("  %-8s %-15s %-14s %-8s %d" % (k_ + (v,)))
+    sc = collections.Counter((sd.get("seed_kind", "lanes"), sd["skin"], str(sd["truth"])) for sd in seeds)
+    for k_, v in sorted(sc.items()):
+        print("  seed %-15s %-18s truth %-10s %d" % (k_ + (v,)))
+    print("  seeds by truth polarity %s; by era %s; fallbacks %d" % (
+        dict(collections.Counter(sd.get("truth_polarity") for sd in seeds)),
+        dict(collections.Counter(sd["era"] for sd in seeds)), sum(1 for sd in seeds if sd.get("fallback"))))
     for d in B.dropped:
         print("  dropped: %s" % json.dumps(d))
     return 0
@@ -1156,14 +1384,23 @@ def cmd_score(args):
         sk = sum(1 for s in sv if s["correct"])
         sg = [s for r in rs for s in r["single"] if s["answer"] is not None]
         gk = sum(1 for s in sg if s["correct"])
+        sgc = [s for r in cm for s in r["single"] if s["answer"] is not None]
         mns = [r for r in rs if r["polarity"] == "must-not-ship"]
         fcf = sum(1 for r in mns if r["cross_false_confirm"])
+        # a must-not-ship window whose truth is all zero cannot tell a reader who sees the claim is wrong
+        # from one who answers 0 to everything: its "no false confirm" is reported apart
+        zero = lambda r: r["qtype"] != "counter" and all(v == 0 for v in r["truth"])
+        mns_c = [r for r in mns if r["cross"] is not None]
         return dict(windows=n, committed=len(cm), coverage=round(len(cm) / n, 3) if n else None, correct=k,
                     accuracy=round(k / len(cm), 3) if cm else None, cp95_lower=round(cp_lower(k, len(cm)), 4),
                     same_view=dict(committed=len(sv), correct=sk, accuracy=round(sk / len(sv), 3) if sv else None),
-                    single_reader=dict(committed=len(sg), correct=gk, accuracy=round(gk / len(sg), 3) if sg else None),
-                    must_not_ship=len(mns), must_not_ship_committed=sum(1 for r in mns if r["cross"] is not None),
+                    single_reader=dict(answered=len(sg), correct=gk, accuracy=round(gk / len(sg), 3) if sg else None,
+                                       on_committed_windows=len(sgc),
+                                       correct_on_committed_windows=sum(1 for s in sgc if s["correct"])),
+                    must_not_ship=len(mns), must_not_ship_committed=len(mns_c),
+                    must_not_ship_committed_zero_truth=sum(1 for r in mns_c if zero(r)),
                     false_confirms=fcf,
+                    false_confirms_nonzero_truth=sum(1 for r in mns_c if not zero(r) and r["cross_false_confirm"]),
                     clears=bool(cm) and len(cm) >= 149 and k == len(cm) and cp_lower(k, len(cm)) >= 0.98
                     and len(cm) / n >= 0.70 and fcf == 0 and len(mns) >= 149)
     by_cls = collections.defaultdict(list)
@@ -1188,7 +1425,7 @@ def cmd_score(args):
                        "must-not-ship windows, within each skin; nothing here resolves anything")
     out = args.out or os.path.join(P["scratch"], "score.json")
     os.makedirs(os.path.dirname(out), exist_ok=True)
-    atomicio.write_json(out, report, indent=1)
+    atomicio.write_json(out, report, indent=1, newline="\n")     # LF: a committed report's blob is its bytes
     L.append("score", args.batch, [out, args.answers], dict(void=batch_void, overall=report["overall"]))
     print("batch %s: %s; %d windows scored, %d disputed" % (args.batch, "VOID (a reader read outside its packet)" if batch_void else "valid",
                                                             len(rows), len(report["disputed"])))
@@ -1205,12 +1442,33 @@ def cmd_score(args):
 # ---------------------------------------------------------------- flag recall
 
 def cmd_recall(args):
+    import review_split as RS
     P = paths(args.name, args.batch)
     key = json.load(open(P["key"], encoding="utf-8"))
+    split = RS.load(args.name)
+    if split is None:
+        raise SystemExit("no frozen split for %s (review_split.py freeze): recall is labelled by it" % args.name)
+    side = {e["chart"]: RS.split_of(split, e["chart"]) for e in key["errors"]}
+    held = sorted({s for s in side.values() if s != "tune"})
+    look = None
+    if held:
+        if not args.look or held != [args.look]:
+            raise SystemExit("errors on %s charts: a held-out grade is one --look at one split (%s), logged and capped"
+                             % ("/".join(held), "/".join(held)))
+        look = RS.look(split, args.look, F.rules_stamp(), args.batch, args.purpose or "recall at %.2f" % args.budget)
+        print("held-out look: %s, review ledger seq %d (%d of %d)" % (args.look, look["seq"], look["data"]["n"], look["data"]["cap"]))
+    elif args.look:
+        raise SystemExit("every error here is on a tune chart: there is nothing held out to look at")
     errs = collections.defaultdict(list)
     for e in key["errors"]:
         errs[e["spec"]].append(e)
-    res = dict(budget=args.budget, charts=[], classes={})
+    res = dict(budget=args.budget, charts=[], classes={}, flags_rules=F.rules_stamp(),
+               split=dict(version=split["version"], sha256=split["sha256"],
+                          errors_by_split=dict(collections.Counter(side[e["chart"]] for e in key["errors"]))),
+               in_sample=not held, look_seq=look["seq"] if look else None,
+               label=("IN-SAMPLE (tune): every error is on a tune-only chart; a figure to revise against, never a "
+                      "baseline a held-out number is compared with") if not held else
+                     ("HELD-OUT (%s), review ledger look seq %d" % (held[0], look["seq"])))
     tot = collections.Counter()
     per_cls_hit = collections.Counter()
     for spec, es in sorted(errs.items()):
@@ -1242,8 +1500,9 @@ def cmd_recall(args):
     res["class_alone_recall"] = {c: round(per_cls_hit[c] / tot["errors"], 3) for c in F.CLASSES} if tot["errors"] else {}
     out = args.out or os.path.join(P["scratch"], "recall-%02d.json" % int(round(100 * args.budget)))
     atomicio.write_json(out, res, indent=1)
-    print("error recall at %.0f%% of each chart's note span: flags %s, density %s, confidence %s (%d errors)"
-          % (100 * args.budget, res["recall"].get("flagged"), res["recall"].get("density"), res["recall"].get("confidence"), tot["errors"]))
+    print("%s\nerror recall at %.0f%% of each chart's note span: flags %s, density %s, confidence %s (%d errors)"
+          % (res["label"], 100 * args.budget, res["recall"].get("flagged"), res["recall"].get("density"),
+             res["recall"].get("confidence"), tot["errors"]))
     for r in res["charts"]:
         if r.get("missing_flags"):
             print("  %s: no flags file" % r["spec"])
@@ -1279,6 +1538,8 @@ def main():
     c.add_argument("--flags", required=True)
     c.add_argument("--budget", type=float, default=0.10)
     c.add_argument("--out")
+    c.add_argument("--look", choices=("validate", "sealed"))
+    c.add_argument("--purpose")
     for x in (b, r, j, p, s, c):
         x.add_argument("--name", default=argparse.SUPPRESS)
     a = ap.parse_args()

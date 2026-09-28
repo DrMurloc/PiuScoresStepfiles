@@ -1148,15 +1148,64 @@ question and per evidence tag it reports coverage, accuracy, the one-sided 95% C
 bound and false confirms on must-not-ship windows (a committed answer equal to the wrong claim), and
 whether the class would clear: >= 149 committed answers with zero errors (lower bound >= 0.98),
 >= 70% coverage and zero false confirms on >= 149 must-not-ship windows, within each skin. Nothing
-clears at the first checkpoint - that is the rule working. `recall` measures flags against the
-key's error list at a budget (default 10% of each chart's note span), beside the density and
-confidence baselines. Reader verdicts are never training labels: nothing fits an atlas glyph, a
+clears at the first checkpoint - that is the rule working. The score also says how many committed
+must-not-ship windows have an all-zero truth (a reader who answers 0 to everything posts no false
+confirm there either, so those are reported apart from the ones that could catch it) and how many
+single-reader answers fall on committed windows. `recall` measures flags against the key's error
+list at a budget (default 10% of each chart's note span), beside the density and confidence
+baselines, and labels every error by the frozen split (`review_split.py`, below): errors on tune
+charts give an IN-SAMPLE figure to revise against, never a baseline a held-out number is compared
+with, and an error on a validate or sealed chart is graded only with `--look validate|sealed`, which
+logs the look first. Reader verdicts are never training labels: nothing fits an atlas glyph, a
 template or a threshold to them.
 
-**`review_ledger.py append <kind> --batch <b> [--file F ...] [--data JSON]`** / **`verify`** / **`show [--batch b]`**
-The append-only record of a blind review: `register` (a key, before release), `release`, `answers`,
-`score`, `void`, `note`. Each row carries the sha256 of the row before it and of itself, and of every
-file it names; `verify` reports a broken chain and `append` refuses to write past one. One file,
+From batch b2, `build` draws its charts from the split's tune side only (a window rendered for a
+reader is a chart looked at), states the seed rule in the key before release (any seed answered
+other than its truth - UNSURE included - voids that reader for the packet), and gives every packet
+one seed of each kind: lanes with nothing to count, lanes with one or two arrows, a lane of taps
+with no hold, a lane with a real hold (its bar at least 250 ms), and a counter pair. Half the
+counting seeds answer zero and half answer more, so a reader leaning either way misses one; the
+seeds are shared over the footage skins in proportion to the batch's windows (the D27's video
+carries the Phoenix 2 official ones - no untouched exact chart has Phoenix 2 official footage) and
+over each skin's eras and bands. It also adds real holds as should-ship controls in three length
+bins (under 150 ms, 150-500 ms, longer) and, on every other chart, a must-not-ship hold written as a
+tap, so the holds question can be failed by a reader who answers 0. A hold's head is judged
+without the tap flash, so for those windows the flash test asks taps only and the extraction's
+head and read bar stand for the hold (the flash test had turned down 199 of 209 hold windows on
+four dry-run charts).
+
+**`review_split.py freeze | check | show | of <chart>... | register-rules [--name flags-1]`**
+The held-out split flag rules are judged on, frozen before any baseline is compared with it. The
+population is the one flags recall is measured on: charts PROTECTED at the import, exact, their file
+untouched since, outside oracle-conflict / quarantine / owner-revisit, with an extraction from the
+extraction loop's first run (anything else counts as tune wherever it is used, the D27 among them).
+Charts joined by title family (the first two words of the title, its cut and edit markers dropped),
+video or song file are one group, so no song and no video sits on two sides. Every chart anybody has
+already looked at is tune-only: a chart named - its title in any spelling or case followed within
+one phrase by its level token - in any `*.md` or `tools/**/*.py` at the tip of any local branch, in
+any commit message on them, or in the loop plan and the orchestrator's records at the top of work/;
+a chart whose block key names a top-level work/ file; a chart in a calibration key; a chart on a
+video that is named or that carries a named chart; and every chart grouped with one of those. The
+other groups are dealt tune / validate / sealed in thirds, skin by skin, in salted order. `freeze`
+refuses uncommitted code, writes `sources/review-split-<name>-v<N>.json` (every chart's split and
+why a tune-only one is pinned, the scan's branch tips, its own sha256) and registers it in the
+review ledger; a frozen split is never rewritten, a changed one is the next version. `check`
+re-runs the scan over today's text and exits 1 naming any validate or sealed chart it now finds -
+a leak spends that chart. `register-rules` records the flags rules' code stamp: a held-out look
+grades only a stamp registered before it, and the looks are capped per version (validate 4, a
+baseline and three revisions; sealed 1, at the stop), each one a ledger row written before the
+number is computed.
+
+**`review_ledger.py append <kind> --batch <b> [--file F ...] [--data JSON]`** / **`verify`** / **`check`** / **`show [--batch b]`**
+The append-only record of a blind review: `register` (a key, a split or a rules stamp, before
+release or grading), `release`, `answers`, `score`, `look` (a held-out split looked at), `void`,
+`note`. Each row carries the sha256 of the row before it and of itself, and of every file it names;
+`verify` reports a broken chain and `append` refuses to write past one. A file's record is its bytes
+on disk, plus `sha256_lf` for a text file holding CRLF line ends - the same text with LF, which is
+the blob git commits under core.autocrlf - so a committed file verifies from a checkout made with
+either setting. `check` re-hashes every file the ledger names (the latest row naming a path must
+match, by its bytes, its line-end twin, or an `aliases` entry a later note row carries for a row
+written before `sha256_lf` existed) and exits 1 on a changed or missing one. One file,
 `work/review-ledger.jsonl` (`PSF_REVIEW_LEDGER` for a drill), appended under a lock.
 
 ## Deciding whether a chart is fixable

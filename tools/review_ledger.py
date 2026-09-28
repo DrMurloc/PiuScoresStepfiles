@@ -15,13 +15,19 @@
 #
 #   python -X utf8 -B tools/review_ledger.py append <kind> --batch B [--file F ...] [--data JSON]
 #   python -X utf8 -B tools/review_ledger.py verify
+#   python -X utf8 -B tools/review_ledger.py check        (every file the ledger names, re-hashed)
 #   python -X utf8 -B tools/review_ledger.py show [--batch B]
 #
-# Kinds: register (a label key, before release), release (the packets handed out), answers (what
-# the readers returned), score (a scoring run's report), void (a batch or packet set aside, with
-# why), note. `--file` records each file's path relative to the repository and its sha256; the
-# ledger lives at work/review-ledger.jsonl unless PSF_REVIEW_LEDGER names another file.
+# Kinds: register (a label key, a split or a rules stamp, before release or grading), release (the
+# packets handed out), answers (what the readers returned), score (a scoring run's report), look (a
+# held-out split looked at, review_split.look), void (a batch or packet set aside, with why), note.
+# `--file` records each file's path relative to the repository, its size and its sha256 - the bytes
+# on disk - and, for a text file holding CRLF line ends, `sha256_lf`: the same bytes with every CRLF
+# read as LF, which is what git commits under core.autocrlf. A file the ledger names that is later
+# committed therefore verifies from a checkout made with either setting (`check`). The ledger lives
+# at work/review-ledger.jsonl unless PSF_REVIEW_LEDGER names another file.
 import argparse
+import collections
 import hashlib
 import json
 import os
@@ -31,7 +37,7 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-KINDS = ("register", "release", "answers", "score", "void", "note")
+KINDS = ("register", "release", "answers", "score", "look", "void", "note")
 GENESIS = "0" * 64
 
 
@@ -49,6 +55,25 @@ def sha_file(p):
         for b in iter(lambda: f.read(1 << 20), b""):
             h.update(b)
     return h.hexdigest()
+
+
+def sha_lf(p):
+    """sha256 of a text file's bytes with CRLF read as LF - the blob git stores under core.autocrlf -
+    or None when the file is binary (a NUL in its first 8000 bytes, git's own test) or holds no CRLF
+    (then sha256 already is that blob)."""
+    with open(p, "rb") as f:
+        b = f.read()
+    if b"\0" in b[:8000] or b"\r\n" not in b:
+        return None
+    return sha_bytes(b.replace(b"\r\n", b"\n"))
+
+
+def file_record(f):
+    r = dict(path=rel(f), sha256=sha_file(f), bytes=os.path.getsize(f))
+    lf = sha_lf(f)
+    if lf:
+        r["sha256_lf"] = lf
+    return r
 
 
 def rel(p):
@@ -159,7 +184,7 @@ def append(kind, batch, files=(), data=None, path=None):
     for f in files:
         if not os.path.isfile(f):
             raise SystemExit("no such file: %s" % f)
-        recs.append(dict(path=rel(f), sha256=sha_file(f), bytes=os.path.getsize(f)))
+        recs.append(file_record(f))
     with _Lock(path):
         rows, problems = read_rows(path)
         if problems:
@@ -180,6 +205,49 @@ def append(kind, batch, files=(), data=None, path=None):
     return body
 
 
+def check(path=None):
+    """Every file a row names, re-hashed: [(seq, path, state)], state one of MATCH (the bytes recorded),
+    MATCH-LF (the same text, its line ends read as LF - a checkout under the other autocrlf setting),
+    MATCH-ALIAS (a later note row's `aliases` names these bytes for that seq and path, as for a row
+    written before sha256_lf existed), SUPERSEDED (a later row names the same path; only the latest
+    must match), CHANGED or MISSING."""
+    rows, _ = read_rows(path)
+    alias = collections.defaultdict(set)
+    for r in rows:
+        for a in (r.get("data") or {}).get("aliases") or []:
+            alias[(a["seq"], a["path"])].add(a["sha256"])
+    last = {}
+    for r in rows:
+        for f in r["files"]:
+            last[f["path"]] = r["seq"]
+    out = []
+    for r in rows:
+        for f in r["files"]:
+            p = os.path.join(ROOT, *f["path"].split("/"))
+            if last[f["path"]] != r["seq"]:
+                out.append((r["seq"], f["path"], "SUPERSEDED"))
+                continue
+            if not os.path.isfile(p):
+                out.append((r["seq"], f["path"], "MISSING"))
+                continue
+            raw = sha_file(p)
+            with open(p, "rb") as fh:
+                b = fh.read()
+            lf = sha_bytes(b.replace(b"\r\n", b"\n")) if b"\0" not in b[:8000] else raw
+            crlf = sha_bytes(b.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")) if b"\0" not in b[:8000] else raw
+            rec = {f["sha256"], f.get("sha256_lf")} - {None}
+            if raw == f["sha256"]:
+                st = "MATCH"
+            elif rec & {lf, crlf}:
+                st = "MATCH-LF"
+            elif alias.get((r["seq"], f["path"]), set()) & {raw, lf}:
+                st = "MATCH-ALIAS"
+            else:
+                st = "CHANGED"
+            out.append((r["seq"], f["path"], st))
+    return out
+
+
 def find(kind=None, batch=None, path=None):
     rows, _ = read_rows(path)
     return [r for r in rows if (kind is None or r["kind"] == kind) and (batch is None or r["batch"] == batch)]
@@ -194,6 +262,7 @@ def main():
     a.add_argument("--file", action="append", default=[])
     a.add_argument("--data")
     sub.add_parser("verify")
+    sub.add_parser("check")
     s = sub.add_parser("show")
     s.add_argument("--batch")
     args = ap.parse_args()
@@ -201,6 +270,15 @@ def main():
         row = append(args.kind, args.batch, args.file, json.loads(args.data) if args.data else None)
         print("seq %d %s %s sha %s" % (row["seq"], row["kind"], row["batch"], row["sha"][:12]))
         return 0
+    if args.cmd == "check":
+        res = check()
+        bad = [x for x in res if x[2] in ("CHANGED", "MISSING")]
+        for seq, p, st in res:
+            if st != "MATCH":
+                print("  seq %-4d %-12s %s" % (seq, st, p))
+        print("%d files named: %s" % (len(res), ", ".join("%s %d" % (k, v) for k, v in
+                                                          sorted(collections.Counter(x[2] for x in res).items()))))
+        return 1 if bad else 0
     rows, problems = read_rows()
     if args.cmd == "verify":
         print("%s: %d rows, %s" % (ledger_path(), len(rows), "chain intact" if not problems else "BROKEN"))
