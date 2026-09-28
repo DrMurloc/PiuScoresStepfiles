@@ -1,0 +1,358 @@
+{
+ "version": "v1",
+ "salt": "sandbox-v1-2026-09-28",
+ "created": "2026-09-28 00:16",
+ "bench": {
+  "manifest_sha": "a887d2be48da9f1b03b32157ff88def7f6ebf14c1ebe566e34c417b2d6a9d26e",
+  "ref": "loops/bench-1",
+  "baseline_key": "21672f3b79026df3",
+  "split": "tune"
+ },
+ "population_rule": "bucket #5 manifest v1, stratum truth, split tune; out: identity pending, corrupt footage, a pinned pass missing or changed, no video, no cached field fit, no baseline record",
+ "split_rule": "by bucket #5's component (title family + video + song file): u = sha256(salt NUL 'component' NUL id)[:8]/2^32; u < 0.5 holdout, else dev. Selection: per quintile of real F1 over the population, the first 4 charts of each set in sha256(salt NUL 'chart' NUL name) order, at most one chart per component in a set",
+ "real_f1_rule": "F1 at 45 ms of the bench baseline record (key 21672f3b79026df3) under its own alignment, fakes set aside",
+ "quintile_edges": [
+  0.9245920000000001,
+  0.962536,
+  0.9794688,
+  0.9936214
+ ],
+ "population": 304,
+ "excluded": {
+  "1949 D28": [
+   "identity pending (bucket #2)"
+  ],
+  "1950 D27": [
+   "identity pending (bucket #2)"
+  ],
+  "1950 S25": [
+   "identity pending (bucket #2)"
+  ],
+  "Harmagedon S16": [
+   "identity pending (bucket #2)"
+  ],
+  "Harmagedon S19": [
+   "identity pending (bucket #2)"
+  ],
+  "Harmagedon S22": [
+   "identity pending (bucket #2)"
+  ],
+  "Kokugen Kairou Labyrinth S23": [
+   "identity pending (bucket #2)"
+  ],
+  "Love is a Danger Zone pt. 2 D24": [
+   "identity pending (bucket #2)"
+  ],
+  "Overblow S18": [
+   "identity pending (bucket #2)"
+  ]
+ },
+ "sets": {
+  "dev": 148,
+  "holdout": 156
+ },
+ "dev": [
+  {
+   "chart": "Beethoven Virus D24",
+   "real_f1": 0.893617,
+   "quintile": 0,
+   "component": "6db30e10ed73fbe0",
+   "vid": "o9F2-eGGlZ4"
+  },
+  {
+   "chart": "Phantom -Intermezzo- D19",
+   "real_f1": 0.903782,
+   "quintile": 0,
+   "component": "b32d41fee8c720e8",
+   "vid": "oiv5SKIUV0M"
+  },
+  {
+   "chart": "Bee S10",
+   "real_f1": 0.911565,
+   "quintile": 0,
+   "component": "5b0f5e9e561b4f57",
+   "vid": "QPQb6uRpJRI"
+  },
+  {
+   "chart": "PRiMA MATERiA S24",
+   "real_f1": 0.920809,
+   "quintile": 0,
+   "component": "922466a68f6e4934",
+   "vid": "YoKSBUskPKg"
+  },
+  {
+   "chart": "Galaxy Collapse D24",
+   "real_f1": 0.934376,
+   "quintile": 1,
+   "component": "437949ef1e310f24",
+   "vid": "B1bum-dZ_Q0"
+  },
+  {
+   "chart": "Broken Karma (PIU EDIT) S16",
+   "real_f1": 0.950078,
+   "quintile": 1,
+   "component": "c01c8f05537c5996",
+   "vid": "gpbdc6LEP2k"
+  },
+  {
+   "chart": "Skeptic S22",
+   "real_f1": 0.948394,
+   "quintile": 1,
+   "component": "789327d7e6e76899",
+   "vid": "eJRDXUGAmkw"
+  },
+  {
+   "chart": "VECTOR D24",
+   "real_f1": 0.954639,
+   "quintile": 1,
+   "component": "897312ba0c2d5241",
+   "vid": "KGxNL3vmsmw"
+  },
+  {
+   "chart": "Versailles D20",
+   "real_f1": 0.976978,
+   "quintile": 2,
+   "component": "0bc004a85878a98e",
+   "vid": "907xAY4ECVw"
+  },
+  {
+   "chart": "Adrenaline Blaster S21",
+   "real_f1": 0.962716,
+   "quintile": 2,
+   "component": "bb57ea360538d1f8",
+   "vid": "dnIuEA5BKEo"
+  },
+  {
+   "chart": "The Reverie D18",
+   "real_f1": 0.974319,
+   "quintile": 2,
+   "component": "c15a51a1804a944e",
+   "vid": "H6Yyrzg1BO4"
+  },
+  {
+   "chart": "District 1 S19",
+   "real_f1": 0.972274,
+   "quintile": 2,
+   "component": "e1d37a5ed707fb41",
+   "vid": "H19pr3jFz4o"
+  },
+  {
+   "chart": "Set Me Up S14",
+   "real_f1": 0.985656,
+   "quintile": 3,
+   "component": "ea76cb16c55a4ffa",
+   "vid": "Ii5LlE3aznY"
+  },
+  {
+   "chart": "Beat of The War 2 D20",
+   "real_f1": 0.980999,
+   "quintile": 3,
+   "component": "accf4bb00485959a",
+   "vid": "eZBsdtKqzto"
+  },
+  {
+   "chart": "PaPa Gonzales D24",
+   "real_f1": 0.979541,
+   "quintile": 3,
+   "component": "ec745f4dd7723fa3",
+   "vid": "dPXtJg_GwhU"
+  },
+  {
+   "chart": "Jogging D16",
+   "real_f1": 0.988391,
+   "quintile": 3,
+   "component": "92d82589b4c1a1b6",
+   "vid": "2JBm-E88anA"
+  },
+  {
+   "chart": "Turkey March -Minimal Tunes- S17",
+   "real_f1": 0.995945,
+   "quintile": 4,
+   "component": "e2e7bdebd0b68465",
+   "vid": "RH6bQKToU-M"
+  },
+  {
+   "chart": "Chicken Wing D18",
+   "real_f1": 1.0,
+   "quintile": 4,
+   "component": "62c89930d5ffa1cb",
+   "vid": "8iIewoq1550"
+  },
+  {
+   "chart": "Jonathan's Dream S18",
+   "real_f1": 0.998363,
+   "quintile": 4,
+   "component": "c2d9e143cfaf478c",
+   "vid": "GLBN4dsfAY8"
+  },
+  {
+   "chart": "Caprice of Otada S17",
+   "real_f1": 0.99683,
+   "quintile": 4,
+   "component": "dc347aecea8e5db1",
+   "vid": "ZKbVnO6Z36s"
+  }
+ ],
+ "holdout": [
+  {
+   "chart": "Good Night S23",
+   "real_f1": 0.918404,
+   "quintile": 0,
+   "component": "dbb8d36a380d195d",
+   "vid": "cs-HXcf_dzc"
+  },
+  {
+   "chart": "Xeroize S21",
+   "real_f1": 0.865689,
+   "quintile": 0,
+   "component": "ae5f44c39b1d0952",
+   "vid": "d1n3Nma1Fe8"
+  },
+  {
+   "chart": "WI-EX-DOC-VA D24",
+   "real_f1": 0.406888,
+   "quintile": 0,
+   "component": "6b97fc351422ff28",
+   "vid": "haz8taX0jEg"
+  },
+  {
+   "chart": "%X (Percent X) S18",
+   "real_f1": 0.862983,
+   "quintile": 0,
+   "component": "e4dc2feb23f27900",
+   "vid": "5AvPmtgLy-c"
+  },
+  {
+   "chart": "WHISPER S19",
+   "real_f1": 0.935252,
+   "quintile": 1,
+   "component": "bcbad8e4469061f4",
+   "vid": "spVLZd_pyQ8"
+  },
+  {
+   "chart": "BSPower Explosion S16",
+   "real_f1": 0.955133,
+   "quintile": 1,
+   "component": "c72d28484aff19ec",
+   "vid": "GPxYZADEEqU"
+  },
+  {
+   "chart": "Reminiscence S18",
+   "real_f1": 0.961566,
+   "quintile": 1,
+   "component": "da4e690ddca571f8",
+   "vid": "jl_8V5X4rEM"
+  },
+  {
+   "chart": "Wedding Crashers S16",
+   "real_f1": 0.959944,
+   "quintile": 1,
+   "component": "19ec99e60100d6e0",
+   "vid": "rIXOKDQGaH8"
+  },
+  {
+   "chart": "Phalanx \"RS2018 Edit\" D24",
+   "real_f1": 0.964139,
+   "quintile": 2,
+   "component": "c0cc6ef3e64f96fe",
+   "vid": "Mwy189nbWG0"
+  },
+  {
+   "chart": "She Likes Pizza S21",
+   "real_f1": 0.972393,
+   "quintile": 2,
+   "component": "fcac9259484ecfa8",
+   "vid": "pQzwoVIYzZI"
+  },
+  {
+   "chart": "Acquire D23",
+   "real_f1": 0.966646,
+   "quintile": 2,
+   "component": "23a754bdd2cff224",
+   "vid": "5w-7yu9dAfU"
+  },
+  {
+   "chart": "Love Is A Danger Zone (Cranky Mix) S14",
+   "real_f1": 0.973345,
+   "quintile": 2,
+   "component": "679379310c4c0959",
+   "vid": "z9KzSPaiHo4"
+  },
+  {
+   "chart": "Phantom D15",
+   "real_f1": 0.986957,
+   "quintile": 3,
+   "component": "fe82c034732cd8a0",
+   "vid": "y2jseiLkkVg"
+  },
+  {
+   "chart": "Final Audition Ep. 2-1 D12",
+   "real_f1": 0.986047,
+   "quintile": 3,
+   "component": "d2c15470e91ac65d",
+   "vid": "uTVZHaS-iFo"
+  },
+  {
+   "chart": "Headless Chicken S10",
+   "real_f1": 0.991708,
+   "quintile": 3,
+   "component": "0642683332a8f2a1",
+   "vid": "xwhNnhbCAMA"
+  },
+  {
+   "chart": "BRAIN POWER S19",
+   "real_f1": 0.981545,
+   "quintile": 3,
+   "component": "249eeb90e3f6c41b",
+   "vid": "xOdkWAqCrpA"
+  },
+  {
+   "chart": "Hey U D16",
+   "real_f1": 0.997715,
+   "quintile": 4,
+   "component": "731f8e4a36cfcd3b",
+   "vid": "liQrfh7T3HM"
+  },
+  {
+   "chart": "ASDF D10",
+   "real_f1": 0.994836,
+   "quintile": 4,
+   "component": "c73b16516dbb75ae",
+   "vid": "H9C5F_UYCqw"
+  },
+  {
+   "chart": "Teddy Bear S17",
+   "real_f1": 1.0,
+   "quintile": 4,
+   "component": "363179fd00afb67c",
+   "vid": "DqdSB8-v1NU"
+  },
+  {
+   "chart": "Reality S9",
+   "real_f1": 0.996564,
+   "quintile": 4,
+   "component": "9d9630c04f82d56d",
+   "vid": "P1ycaN8mNZM"
+  }
+ ],
+ "gate": {
+  "set": "holdout",
+  "spearman_min": 0.7,
+  "statistic": "Spearman rank correlation of per-chart render F1 against real F1",
+  "mix": {
+   "classes": [
+    "tailcap",
+    "seen_twice",
+    "timing"
+   ],
+   "basis": "share of all extras, pooled over the set",
+   "tol_abs": 0.1
+  },
+  "failure_scores_zero": true,
+  "revisions_max": 3,
+  "looks_max": 3,
+  "looks_rule": "one held-out look per registered revision, logged in sources/sandbox/runs.jsonl"
+ },
+ "synthetic_rule": "synthetic numbers are reported in their own column and never enter a ship, a certification or a credit",
+ "sha256": "ce002d15badb824240b20dc13999448b91a9ab7aabe713093b8ac5db69d685d9"
+}
