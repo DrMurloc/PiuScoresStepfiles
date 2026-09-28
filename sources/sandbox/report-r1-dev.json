@@ -1,0 +1,808 @@
+{
+ "kind": "sim-to-real report, DEV charts only",
+ "rev": "r1",
+ "stamp": "553a93d55eea7311:a6f19679",
+ "plan_sha": "ce002d15badb824240b20dc13999448b91a9ab7aabe713093b8ac5db69d685d9",
+ "written": "2026-09-28 08:13",
+ "rendered": 19,
+ "of": 20,
+ "note": "Synthetic numbers are reported in their own column and never enter a ship, a certification or a credit. The gate is judged on the HOLDOUT set at the revision's single logged look, not here.",
+ "spearman_dev": 0.7666666666666666,
+ "extras_mix": {
+  "real": {
+   "tailcap": 0.5031,
+   "seen_twice": 0.3936,
+   "timing": 0.0369,
+   "other": 0.0664
+  },
+  "synthetic": {
+   "tailcap": 0.5957,
+   "seen_twice": 0.2423,
+   "timing": 0.0633,
+   "other": 0.0988
+  },
+  "counts": {
+   "real": {
+    "other": 54,
+    "seen_twice": 320,
+    "tailcap": 409,
+    "timing": 30
+   },
+   "synthetic": {
+    "other": 64,
+    "seen_twice": 157,
+    "tailcap": 386,
+    "timing": 41
+   }
+  }
+ },
+ "charts": [
+  {
+   "chart": "Beethoven Virus D24",
+   "quintile": 0,
+   "real": {
+    "f1": 0.893617,
+    "recall": 0.914414,
+    "precision": 0.873745,
+    "floor": 0.6,
+    "onsets": 728,
+    "extras_by_class": {
+     "other:lane": 37,
+     "seen_twice": 7,
+     "tailcap": 36,
+     "timing": 8
+    },
+    "note_frames_found": 0.8892,
+    "reproduced_by_main_read": true
+   },
+   "synthetic": {
+    "f1": 0.943182,
+    "recall": 0.996997,
+    "precision": 0.894879,
+    "floor": 0.6,
+    "onsets": 718,
+    "extras_by_class": {
+     "other:lane": 38,
+     "seen_twice": 13,
+     "tailcap": 25,
+     "timing": 2
+    },
+    "note_frames_found": 0.9959
+   },
+   "status": "OK",
+   "model_fit": {
+    "clocked_pairs": 13820,
+    "clocked_res_med": 0.5312,
+    "clocked_res_p95": 1.3394,
+    "clocked_within3": 0.8892,
+    "clocked_within8": 0.8924,
+    "px_per_s": 975.3189
+   },
+   "seconds": 980.1
+  },
+  {
+   "chart": "Phantom -Intermezzo- D19",
+   "quintile": 0,
+   "real": {
+    "f1": 0.903782,
+    "recall": 0.844913,
+    "precision": 0.971469,
+    "floor": 0.6,
+    "onsets": 793,
+    "extras_by_class": {
+     "other:lane": 6,
+     "seen_twice": 5,
+     "tailcap": 7,
+     "timing": 2
+    },
+    "note_frames_found": 0.9205,
+    "reproduced_by_main_read": true
+   },
+   "synthetic": {
+    "f1": 0.90473,
+    "recall": 0.842432,
+    "precision": 0.976978,
+    "floor": 0.6,
+    "onsets": 726,
+    "extras_by_class": {
+     "other:body": 1,
+     "other:lane": 2,
+     "seen_twice": 5,
+     "tailcap": 6,
+     "timing": 2
+    },
+    "note_frames_found": 0.9945
+   },
+   "status": "OK",
+   "model_fit": {
+    "clocked_pairs": 16044,
+    "clocked_res_med": 0.5599,
+    "clocked_res_p95": 1.4939,
+    "clocked_within3": 0.9205,
+    "clocked_within8": 0.9237,
+    "px_per_s": 977.4389
+   },
+   "seconds": 929.7
+  },
+  {
+   "chart": "Bee S10",
+   "quintile": 0,
+   "real": {
+    "f1": 0.911565,
+    "recall": 1.0,
+    "precision": 0.8375,
+    "floor": 0.36,
+    "onsets": 418,
+    "extras_by_class": {
+     "other:lane": 1,
+     "other:nothing": 1,
+     "seen_twice": 63
+    },
+    "note_frames_found": 0.9637,
+    "reproduced_by_main_read": true
+   },
+   "synthetic": {
+    "f1": 0.995542,
+    "recall": 1.0,
+    "precision": 0.991124,
+    "floor": 0.6,
+    "onsets": 418,
+    "extras_by_class": {
+     "seen_twice": 3
+    },
+    "note_frames_found": 0.9836
+   },
+   "status": "OK",
+   "model_fit": {
+    "clocked_pairs": 7926,
+    "clocked_res_med": 0.5597,
+    "clocked_res_p95": 1.307,
+    "clocked_within3": 0.9637,
+    "clocked_within8": 0.9662,
+    "px_per_s": 854.3298
+   },
+   "seconds": 469.4
+  },
+  {
+   "chart": "PRiMA MATERiA S24",
+   "quintile": 0,
+   "real": {
+    "f1": 0.920809,
+    "recall": 0.897373,
+    "precision": 0.945502,
+    "floor": 0.497,
+    "onsets": 783,
+    "extras_by_class": {
+     "other:body": 1,
+     "other:lane": 2,
+     "other:nothing": 1,
+     "seen_twice": 16,
+     "tailcap": 37,
+     "timing": 6
+    },
+    "note_frames_found": 0.904,
+    "reproduced_by_main_read": true
+   },
+   "synthetic": {
+    "f1": 0.923401,
+    "recall": 0.900657,
+    "precision": 0.947323,
+    "floor": 0.497,
+    "onsets": 778,
+    "extras_by_class": {
+     "other:lane": 1,
+     "seen_twice": 9,
+     "tailcap": 39,
+     "timing": 12
+    },
+    "note_frames_found": 0.9653
+   },
+   "status": "OK",
+   "model_fit": {
+    "clocked_pairs": 25907,
+    "clocked_res_med": 0.627,
+    "clocked_res_p95": 1.5871,
+    "clocked_within3": 0.904,
+    "clocked_within8": 0.9185,
+    "px_per_s": 973.5117
+   },
+   "seconds": 959.6
+  },
+  {
+   "chart": "Galaxy Collapse D24",
+   "quintile": 1,
+   "real": {
+    "f1": 0.934376,
+    "recall": 0.971971,
+    "precision": 0.899582,
+    "floor": 0.52,
+    "onsets": 827,
+    "extras_by_class": {
+     "seen_twice": 54,
+     "tailcap": 55,
+     "timing": 11
+    },
+    "note_frames_found": 0.6827,
+    "reproduced_by_main_read": true
+   },
+   "synthetic": {
+    "f1": 0.947368,
+    "recall": 0.968354,
+    "precision": 0.927273,
+    "floor": 0.52,
+    "onsets": 990,
+    "extras_by_class": {
+     "other:nothing": 4,
+     "seen_twice": 14,
+     "tailcap": 49,
+     "timing": 17
+    },
+    "note_frames_found": 0.9948
+   },
+   "status": "OK",
+   "model_fit": {
+    "clocked_pairs": 27759,
+    "clocked_res_med": 0.6587,
+    "clocked_res_p95": 3.7354,
+    "clocked_within3": 0.6827,
+    "clocked_within8": 0.7271,
+    "px_per_s": 846.3332
+   },
+   "seconds": 1322.9
+  },
+  {
+   "chart": "Broken Karma (PIU EDIT) S16",
+   "quintile": 1,
+   "real": {
+    "f1": 0.950078,
+    "recall": 1.0,
+    "precision": 0.904903,
+    "floor": 0.52,
+    "onsets": 579,
+    "extras_by_class": {
+     "other:body": 1,
+     "seen_twice": 36,
+     "tailcap": 27
+    },
+    "note_frames_found": 0.8936,
+    "reproduced_by_main_read": true
+   },
+   "synthetic": {
+    "f1": 0.962846,
+    "recall": 1.0,
+    "precision": 0.928354,
+    "floor": 0.6,
+    "onsets": 516,
+    "extras_by_class": {
+     "seen_twice": 22,
+     "tailcap": 25
+    },
+    "note_frames_found": 0.9643
+   },
+   "status": "OK",
+   "model_fit": {
+    "clocked_pairs": 12639,
+    "clocked_res_med": 0.5574,
+    "clocked_res_p95": 1.5743,
+    "clocked_within3": 0.8936,
+    "clocked_within8": 0.9055,
+    "px_per_s": 976.3158
+   },
+   "seconds": 651.5
+  },
+  {
+   "chart": "Skeptic S22",
+   "quintile": 1,
+   "real": {
+    "f1": 0.948394,
+    "recall": 0.998792,
+    "precision": 0.902838,
+    "floor": 0.571,
+    "onsets": 638,
+    "extras_by_class": {
+     "seen_twice": 20,
+     "tailcap": 69
+    },
+    "note_frames_found": 0.9119,
+    "reproduced_by_main_read": true
+   },
+   "synthetic": {
+    "f1": 0.955517,
+    "recall": 0.998792,
+    "precision": 0.915836,
+    "floor": 0.571,
+    "onsets": 582,
+    "extras_by_class": {
+     "seen_twice": 10,
+     "tailcap": 66
+    },
+    "note_frames_found": 0.9796
+   },
+   "status": "OK",
+   "model_fit": {
+    "clocked_pairs": 17156,
+    "clocked_res_med": 0.5535,
+    "clocked_res_p95": 1.4703,
+    "clocked_within3": 0.9119,
+    "clocked_within8": 0.9212,
+    "px_per_s": 975.7451
+   },
+   "seconds": 729.8
+  },
+  {
+   "chart": "VECTOR D24",
+   "quintile": 1,
+   "real": {
+    "f1": 0.954639,
+    "recall": 0.998921,
+    "precision": 0.914116,
+    "floor": 0.6,
+    "onsets": 911,
+    "extras_by_class": {
+     "tailcap": 87
+    },
+    "note_frames_found": 0.9644,
+    "reproduced_by_main_read": true
+   },
+   "synthetic": {
+    "f1": 0.956612,
+    "recall": 0.998921,
+    "precision": 0.91774,
+    "floor": 0.6,
+    "onsets": 979,
+    "extras_by_class": {
+     "tailcap": 83
+    },
+    "note_frames_found": 0.9932
+   },
+   "status": "OK",
+   "model_fit": {
+    "clocked_pairs": 19189,
+    "clocked_res_med": 0.5561,
+    "clocked_res_p95": 1.3259,
+    "clocked_within3": 0.9644,
+    "clocked_within8": 0.9661,
+    "px_per_s": 975.4154
+   },
+   "seconds": 1112.0
+  },
+  {
+   "chart": "Versailles D20",
+   "quintile": 2,
+   "real": {
+    "f1": 0.976978,
+    "recall": 0.998529,
+    "precision": 0.956338,
+    "floor": 0.6,
+    "onsets": 692,
+    "extras_by_class": {
+     "tailcap": 31
+    },
+    "note_frames_found": 0.9621,
+    "reproduced_by_main_read": true
+   },
+   "synthetic": {
+    "f1": 0.983345,
+    "recall": 0.998529,
+    "precision": 0.968616,
+    "floor": 0.6,
+    "onsets": 719,
+    "extras_by_class": {
+     "tailcap": 22
+    },
+    "note_frames_found": 0.9925
+   },
+   "status": "OK",
+   "model_fit": {
+    "clocked_pairs": 14256,
+    "clocked_res_med": 0.5214,
+    "clocked_res_p95": 1.3486,
+    "clocked_within3": 0.9621,
+    "clocked_within8": 0.9638,
+    "px_per_s": 975.519
+   },
+   "seconds": 1076.4
+  },
+  {
+   "chart": "Adrenaline Blaster S21",
+   "quintile": 2,
+   "real": {
+    "f1": 0.962716,
+    "recall": 0.985194,
+    "precision": 0.94124,
+    "floor": 0.569,
+    "onsets": 721,
+    "extras_by_class": {
+     "other:nothing": 1,
+     "seen_twice": 43,
+     "tailcap": 10
+    },
+    "note_frames_found": 0.8591,
+    "reproduced_by_main_read": true
+   },
+   "synthetic": {
+    "f1": 0.971847,
+    "recall": 0.982916,
+    "precision": 0.961024,
+    "floor": 0.569,
+    "onsets": 599,
+    "extras_by_class": {
+     "other:body": 1,
+     "other:nothing": 1,
+     "seen_twice": 20,
+     "tailcap": 12,
+     "timing": 1
+    },
+    "note_frames_found": 0.9728
+   },
+   "status": "OK",
+   "model_fit": {
+    "clocked_pairs": 18342,
+    "clocked_res_med": 0.5884,
+    "clocked_res_p95": 1.5701,
+    "clocked_within3": 0.8591,
+    "clocked_within8": 0.8678,
+    "px_per_s": 977.8107
+   },
+   "seconds": 790.2
+  },
+  {
+   "chart": "The Reverie D18",
+   "quintile": 2,
+   "real": {
+    "f1": 0.974319,
+    "recall": 0.979656,
+    "precision": 0.96904,
+    "floor": 0.6,
+    "onsets": 614,
+    "extras_by_class": {
+     "seen_twice": 13,
+     "tailcap": 7
+    },
+    "note_frames_found": 0.914,
+    "reproduced_by_main_read": true
+   },
+   "synthetic": {
+    "f1": 0.968847,
+    "recall": 0.973396,
+    "precision": 0.964341,
+    "floor": 0.6,
+    "onsets": 600,
+    "extras_by_class": {
+     "other:body": 2,
+     "other:nothing": 1,
+     "seen_twice": 13,
+     "tailcap": 5,
+     "timing": 2
+    },
+    "note_frames_found": 0.9892
+   },
+   "status": "OK",
+   "model_fit": {
+    "clocked_pairs": 13261,
+    "clocked_res_med": 0.5612,
+    "clocked_res_p95": 1.5849,
+    "clocked_within3": 0.914,
+    "clocked_within8": 0.9228,
+    "px_per_s": 976.6908
+   },
+   "seconds": 1168.6
+  },
+  {
+   "chart": "District 1 S19",
+   "quintile": 2,
+   "real": {
+    "f1": 0.972274,
+    "recall": 0.998734,
+    "precision": 0.947179,
+    "floor": 0.557,
+    "onsets": 650,
+    "extras_by_class": {
+     "other:nothing": 3,
+     "seen_twice": 4,
+     "tailcap": 37
+    },
+    "note_frames_found": 0.8821,
+    "reproduced_by_main_read": true
+   },
+   "synthetic": {
+    "f1": 0.964242,
+    "recall": 0.989873,
+    "precision": 0.939904,
+    "floor": 0.557,
+    "onsets": 591,
+    "extras_by_class": {
+     "other:lane": 1,
+     "other:nothing": 8,
+     "seen_twice": 4,
+     "tailcap": 37
+    },
+    "note_frames_found": 0.9648
+   },
+   "status": "OK",
+   "model_fit": {
+    "clocked_pairs": 16546,
+    "clocked_res_med": 0.5298,
+    "clocked_res_p95": 1.4366,
+    "clocked_within3": 0.8821,
+    "clocked_within8": 0.8909,
+    "px_per_s": 975.8342
+   },
+   "seconds": 777.0
+  },
+  {
+   "chart": "Set Me Up S14",
+   "quintile": 3,
+   "real": {
+    "f1": 0.985656,
+    "recall": 1.0,
+    "precision": 0.971717,
+    "floor": 0.44,
+    "onsets": 599,
+    "extras_by_class": {
+     "seen_twice": 14
+    },
+    "note_frames_found": 0.9439,
+    "reproduced_by_main_read": true
+   },
+   "synthetic": {
+    "f1": 0.992776,
+    "recall": 1.0,
+    "precision": 0.985656,
+    "floor": 0.6,
+    "onsets": 597,
+    "extras_by_class": {
+     "seen_twice": 7
+    },
+    "note_frames_found": 0.9724
+   },
+   "status": "OK",
+   "model_fit": {
+    "clocked_pairs": 10796,
+    "clocked_res_med": 0.5092,
+    "clocked_res_p95": 1.4877,
+    "clocked_within3": 0.9439,
+    "clocked_within8": 0.9469,
+    "px_per_s": 900.1817
+   },
+   "seconds": 676.0
+  },
+  {
+   "chart": "Beat of The War 2 D20",
+   "quintile": 3,
+   "real": {
+    "f1": 0.980999,
+    "recall": 0.970752,
+    "precision": 0.991465,
+    "floor": 0.6,
+    "onsets": 733,
+    "extras_by_class": {
+     "seen_twice": 4,
+     "timing": 2
+    },
+    "note_frames_found": 0.9762,
+    "reproduced_by_main_read": true
+   },
+   "synthetic": {
+    "f1": 0.979734,
+    "recall": 0.976323,
+    "precision": 0.98317,
+    "floor": 0.6,
+    "onsets": 743,
+    "extras_by_class": {
+     "seen_twice": 4,
+     "tailcap": 6,
+     "timing": 2
+    },
+    "note_frames_found": 0.9972
+   },
+   "status": "OK",
+   "model_fit": {
+    "clocked_pairs": 16240,
+    "clocked_res_med": 0.5435,
+    "clocked_res_p95": 1.4324,
+    "clocked_within3": 0.9762,
+    "clocked_within8": 0.9773,
+    "px_per_s": 1007.8299
+   },
+   "seconds": 1395.9
+  },
+  {
+   "chart": "PaPa Gonzales D24",
+   "quintile": 3,
+   "real": {
+    "f1": 0.979541,
+    "recall": 0.992462,
+    "precision": 0.966952,
+    "floor": 0.6,
+    "onsets": 794,
+    "extras_by_class": {
+     "seen_twice": 26,
+     "timing": 1
+    },
+    "note_frames_found": 0.9236,
+    "reproduced_by_main_read": true
+   },
+   "synthetic": {
+    "f1": 0.985037,
+    "recall": 0.992462,
+    "precision": 0.977723,
+    "floor": 0.6,
+    "onsets": 811,
+    "extras_by_class": {
+     "seen_twice": 18
+    },
+    "note_frames_found": 0.994
+   },
+   "status": "OK",
+   "model_fit": {
+    "clocked_pairs": 16438,
+    "clocked_res_med": 0.5684,
+    "clocked_res_p95": 1.7099,
+    "clocked_within3": 0.9236,
+    "clocked_within8": 0.9389,
+    "px_per_s": 976.0956
+   },
+   "seconds": 1379.4
+  },
+  {
+   "chart": "Jogging D16",
+   "quintile": 3,
+   "real": {
+    "f1": 0.988391,
+    "recall": 1.0,
+    "precision": 0.977049,
+    "floor": 0.52,
+    "onsets": 872,
+    "extras_by_class": {
+     "seen_twice": 10,
+     "tailcap": 4
+    },
+    "note_frames_found": 0.9474,
+    "reproduced_by_main_read": true
+   },
+   "synthetic": {
+    "f1": 0.990033,
+    "recall": 1.0,
+    "precision": 0.980263,
+    "floor": 0.52,
+    "onsets": 802,
+    "extras_by_class": {
+     "seen_twice": 5,
+     "tailcap": 7
+    },
+    "note_frames_found": 0.9858
+   },
+   "status": "OK",
+   "model_fit": {
+    "clocked_pairs": 12340,
+    "clocked_res_med": 0.5475,
+    "clocked_res_p95": 1.5588,
+    "clocked_within3": 0.9474,
+    "clocked_within8": 0.9535,
+    "px_per_s": 975.9433
+   },
+   "seconds": 1151.5
+  },
+  {
+   "chart": "Turkey March -Minimal Tunes- S17",
+   "quintile": 4,
+   "real": {
+    "f1": 0.995945,
+    "recall": 1.0,
+    "precision": 0.991922,
+    "floor": 0.6,
+    "onsets": 573,
+    "extras_by_class": {
+     "seen_twice": 5
+    },
+    "note_frames_found": 0.8661,
+    "reproduced_by_main_read": true
+   },
+   "synthetic": {
+    "f1": 0.973236,
+    "recall": 0.977199,
+    "precision": 0.969305,
+    "floor": 0.52,
+    "onsets": 584,
+    "extras_by_class": {
+     "other:lane": 2,
+     "other:nothing": 2,
+     "seen_twice": 10,
+     "tailcap": 2,
+     "timing": 3
+    },
+    "note_frames_found": 0.9836
+   },
+   "status": "OK",
+   "model_fit": {
+    "clocked_pairs": 13175,
+    "clocked_res_med": 0.5508,
+    "clocked_res_p95": 1.4856,
+    "clocked_within3": 0.8661,
+    "clocked_within8": 0.8771,
+    "px_per_s": 976.3225
+   },
+   "seconds": 693.2
+  },
+  {
+   "chart": "Chicken Wing D18",
+   "quintile": 4,
+   "real": {
+    "f1": 1.0,
+    "recall": 1.0,
+    "precision": 1.0,
+    "floor": 0.6,
+    "onsets": 603,
+    "extras_by_class": {},
+    "note_frames_found": 0.9694,
+    "reproduced_by_main_read": true
+   },
+   "synthetic": {
+    "f1": 0.998302,
+    "recall": 1.0,
+    "precision": 0.99661,
+    "floor": 0.6,
+    "onsets": 591,
+    "extras_by_class": {
+     "tailcap": 2
+    },
+    "note_frames_found": 0.9901
+   },
+   "status": "OK",
+   "model_fit": {
+    "clocked_pairs": 11760,
+    "clocked_res_med": 0.5373,
+    "clocked_res_p95": 1.4627,
+    "clocked_within3": 0.9694,
+    "clocked_within8": 0.9724,
+    "px_per_s": 1005.9255
+   },
+   "seconds": 933.3
+  },
+  {
+   "chart": "Jonathan's Dream S18",
+   "quintile": 4,
+   "real": {
+    "f1": 0.998363,
+    "recall": 1.0,
+    "precision": 0.996732,
+    "floor": 0.6,
+    "onsets": 592,
+    "extras_by_class": {
+     "tailcap": 2
+    },
+    "note_frames_found": 0.9388,
+    "reproduced_by_main_read": true
+   },
+   "synthetic": {
+    "f1": 1.0,
+    "recall": 1.0,
+    "precision": 1.0,
+    "floor": 0.6,
+    "onsets": 652,
+    "extras_by_class": {},
+    "note_frames_found": 0.9928
+   },
+   "status": "OK",
+   "model_fit": {
+    "clocked_pairs": 12852,
+    "clocked_res_med": 0.4341,
+    "clocked_res_p95": 1.5028,
+    "clocked_within3": 0.9388,
+    "clocked_within8": 0.9408,
+    "px_per_s": 960.4877
+   },
+   "seconds": 911.9
+  },
+  {
+   "chart": "Caprice of Otada S17",
+   "quintile": 4,
+   "real": {
+    "f1": 0.99683
+   },
+   "synthetic": null,
+   "status": "NOT YET RENDERED"
+  }
+ ]
+}

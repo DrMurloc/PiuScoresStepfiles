@@ -610,6 +610,104 @@ AiNqD7lZjiM (Beat of The War S21, 66 decode errors and a stop at 15 s). The owne
 now enforced in every worklist that can ship: Slam D24, which sat in the extraction loop's
 worklist as a PARK, is skipped with its reason.
 
+## The synthetic render sandbox (2026-09-28)
+
+Bucket 7 of the loop plan: draw a chart the repo already has into real frames of its own video and
+read the render back through the extractor, so that what no count can certify (a tail's position,
+a jump arrow's columns, a dense stretch note for note) has a truth that is exact by construction.
+`tools/render_sim.py` (TOOLS.md, "The synthetic render sandbox"). Loop branch `loops/sandbox-1`;
+no stepfile changed, so the snapshot is exactly as far behind as main. **Synthetic numbers never
+enter a ship, a certification or a credit**; they sit in their own column below.
+
+**The plan was frozen first** (`sources/sandbox/plan-v1.json`, commit `c233b09`, before anything
+was rendered): bucket #5's manifest v1, its tune split only (304 eligible truth charts; 9 out:
+identity pending, no cached field fit, no baseline record), split by the bench's component into
+dev 148 / holdout 156, twenty of each drawn four per quintile of real F1 (edges 0.9246 / 0.9625 /
+0.9795 / 0.9936), one per component. Gate, on the holdout: Spearman of render F1 against real F1
+>= 0.7, and the tail-cap, seen-twice and >45 ms shares of extras each within 0.10 of real's. At
+most three renderer revisions, one held-out look each (`sources/sandbox/runs.jsonl`).
+
+**The real side is main's production path, checked every time.** The post-decode step is
+`note_extract._read` itself with its decode swapped for the render (bucket #5's `post_decode()`
+is not merged). Over every chart rendered, `_read` on the real cached pass returned the bench
+baseline record's notes exactly (key 21672f3b, the original extractor).
+
+**The position model.** The .ssc's own timing (`Timing` reproduces the converter's row times to
+6e-12 s on all 313 tune charts), SCROLLS and SPEEDS as StepMania draws them, one scroll speed and
+one clock fitted to the real pass's peaks, and a per-frame clock correction taken only where the
+notes on screen agree on it. On the 19 dev charts rendered, where the real matcher found a note it
+found it a median 0.43-0.66 px from the model (p95 1.3-3.7 px), and it found the note within 3 px on
+68-98% of note-frames (median 92%; 1949 D22, a tune chart, went from 38% to 92% once its
+duplicated-then-dropped frame at 49.5-57.7 s was measured as a clock). Where the footage does
+something the model does not know - Galaxy Collapse D24 after its SPEEDS 999 hide, Beethoven Virus
+D24 about six beats after each of its BPM/SCROLLS gimmicks - the real notes sit 30-100 px off it or
+are not seen at all, and the render cannot follow (Galaxy 68%, Beethoven 89%).
+
+**What was measured on the real passes and built in before r1 was registered** (dev charts only):
+the receptor's response to a hit is a ~230 ms plateau (+4..+16 frames), a second bump
+(+20..+26) and rest by +30, and the real onset lands anywhere on the plateau (IQR +83..+267 ms on
+Bee S10), so each rendered hit draws the mean response plus one real instance's deviation; notes
+read worse where the judgement word and combo cover them (median correlation 0.49-0.81 against
+0.83-0.94 near the receptor and at the bottom) and, on some charts, with the beat (Set Me Up S14
+0.67-0.92 by eighth), so notes are modelled per field band and quarter beat; tail caps correlate
+exactly at their tail's note position (median offset 0 px on four dev charts), which the tail patch
+covers.
+
+**r1 on the dev charts** (stamp 553a93d55eea7311, run `sandbox-1-r1`), real F1 against render F1:
+
+| chart | real | render | floor real/render |
+|---|---|---|---|
+| Beethoven Virus D24 | 0.8936 | 0.9432 | 0.60 / 0.60 |
+| Phantom -Intermezzo- D19 | 0.9038 | 0.9047 | 0.60 / 0.60 |
+| Bee S10 | 0.9116 | 0.9955 | 0.36 / 0.60 |
+| PRiMA MATERiA S24 | 0.9208 | 0.9234 | 0.50 / 0.50 |
+| Galaxy Collapse D24 | 0.9344 | 0.9474 | 0.52 / 0.52 |
+| Skeptic S22 | 0.9484 | 0.9555 | 0.57 / 0.57 |
+| Broken Karma (PIU EDIT) S16 | 0.9501 | 0.9628 | 0.52 / 0.60 |
+| VECTOR D24 | 0.9546 | 0.9566 | 0.60 / 0.60 |
+| Adrenaline Blaster S21 | 0.9627 | 0.9718 | 0.57 / 0.57 |
+| District 1 S19 | 0.9723 | 0.9642 | 0.56 / 0.56 |
+| The Reverie D18 | 0.9743 | 0.9688 | 0.60 / 0.60 |
+| Versailles D20 | 0.9770 | 0.9833 | 0.60 / 0.60 |
+| PaPa Gonzales D24 | 0.9795 | 0.9850 | 0.60 / 0.60 |
+| Beat of The War 2 D20 | 0.9810 | 0.9797 | 0.60 / 0.60 |
+| Set Me Up S14 | 0.9857 | 0.9928 | 0.44 / 0.60 |
+| Jogging D16 | 0.9884 | 0.9900 | 0.52 / 0.52 |
+| Turkey March -Minimal Tunes- S17 | 0.9959 | 0.9732 | 0.60 / 0.52 |
+| Jonathan's Dream S18 | 0.9984 | 1.0000 | 0.60 / 0.60 |
+| Chicken Wing D18 | 1.0000 | 0.9983 | 0.60 / 0.60 |
+| Caprice of Otada S17 | 0.9968 | not yet rendered | |
+
+On the 19 rendered: **Spearman 0.767**; the floor the receptor flashes choose agrees on 15 of 19
+(on Broken Karma S16, one of the four that differ, the flash agreement moves by under 0.01 across
+the four floors in both real and render - a near-tie; on Bee S10 the real extraction prefers 0.36 by
+0.017, below); tail-cap extras are close on most charts (real/render Skeptic S22 69/66, Galaxy
+Collapse D24 55/49, PRiMA MATERiA S24 37/39, Broken Karma 27/25; Beethoven Virus D24 36/25). The
+error-class mix does not: shares of extras real/render are tail caps 0.503 / 0.596, seen twice
+0.394 / 0.242, >45 ms 0.037 / 0.063, other 0.066 / 0.099 - the render reads too few notes twice, so
+seen twice is 0.15 short (outside the 0.10 tolerance) and tail caps read high by the same cause. Two
+charts carry most of the rank error: Bee S10 (a faint object one sprite height above each real note,
+correlating at ~0.41 in the lower field, tips the real extraction to floor 0.36 and 63 double reads;
+the render keeps only part of it) and Beethoven Virus D24 (real notes hidden in stretches the .ssc
+model does not describe). `sources/sandbox/report-r1-dev.json` has every number, synthetic in its own
+columns. The gate itself is judged on the holdout at r1's single look, which waits for its 20 renders.
+
+**Why the render reads notes too well, and the r2 candidate.** r1 cut its note instances only where
+the real matcher found the note, so no harvested instance was a hard one: the render's notes are found
+on 96-100% of note-frames against 68-96% real, streaks rarely break, and a broken streak is what a
+second read is. The r2 candidate (staged, not registered: `work/sandbox-1-scratch/r2/`) cuts every
+instance where the model puts the note, and each drawn note borrows the frame-by-frame deviation of
+one neighbouring real note in its column (the nearest in hit time, never itself) at the same number
+of frames before its hit. On Broken Karma S16 (dev) that brings the render's note-frames found to the
+real 0.894 exactly (r1 0.964) and F1 to 0.9556 against the real 0.9501 (r1 0.9628); double reads
+21 against 36 (r1 22). It also computes the background about 20% faster, with byte-identical
+frames on a synthetic check.
+
+**Throughput.** A render is 8-23 minutes of one decode slot at below-normal priority (it decodes the
+video twice: harvest, then render). Tonight the pool was held by longer queues; a run whose job ends
+relaunches in the same step, so a slot rarely returns to the pool while another run has a long queue,
+and r1 got one slot at a time and none for over an hour after its 19th dev chart.
+
 ## Beyond the census (sized 2026-09-06, listed in full 2026-09-08)
 
 The census was the *blatantly* wrong 121 — its cut was narrow on purpose: taps above the
