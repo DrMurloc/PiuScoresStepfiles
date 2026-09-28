@@ -475,6 +475,30 @@ def _finish(rec, out, code=0):
     return code
 
 
+REFUSE_OFF = 0.25       # the bucket's first guard: a file more than this far off the counter's final is refused
+
+
+def refuse_off(rec, dest, ncols, level, final):
+    """The bucket's guard, for EVERY stage (2026-09-28, round 3): "a file whose implied count is more
+    than 25% off the counter final is refused". Until round 3 only v1 applied it (price_ticks'
+    REFUSE_OFF, inside its own stage), so the baseline authored - and scored - files v1 was bound to
+    refuse, and gate-v1's lost-arrow clause counted every arrow of those as lost by v1: no v1 could
+    be accepted against a baseline the guard did not bind. Here the harness applies it after any
+    stage writes its file, so both stages answer to one guard. It reads the final only to refuse (the
+    6th use in TOOLS.md's list), never to price. A file the converter cannot load is left to the
+    grader, which scores it FAIL."""
+    import extract_repair as E
+    tag = "%s%s_ARCADE" % ("D" if int(ncols) == 10 else "S", int(level))
+    blk = E.load_block(dest, tag)
+    if not blk or blk.get("error"):
+        return
+    rec["implied"] = blk["implied"]
+    if final and abs(blk["implied"] - final) > REFUSE_OFF * final:
+        rec.update(outcome="REFUSED", why="the authored file derives %d, more than %d%% off the counter's final %d (the "
+                                          "bucket's guard, applied by the harness to every stage)" % (
+                                              blk["implied"], round(100 * REFUSE_OFF), final))
+
+
 def cmd_author(vid, o):
     import importlib
     out = o["out"]
@@ -514,6 +538,8 @@ def cmd_author(vid, o):
         rec["outcome"] = "AUTHORED" if os.path.exists(dest) else "FAIL"
         if rec["outcome"] == "FAIL":
             rec["why"] = "no file written"
+        else:
+            refuse_off(rec, dest, ncols, o.get("level", 1), final)
     except DecodeRefused as ex:
         rec.update(outcome="FAIL", why="NOT_DECODED: %s" % ex)
     except SystemExit as ex:

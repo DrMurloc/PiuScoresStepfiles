@@ -1356,7 +1356,12 @@ LF-normalised, with the converter pin, which it checks). It over-covers on purpo
 costs a re-grade, which is cheap. `compare --base R --cand R` applies gate-v1's `accept_tune` to two
 `grade-tune.json` files and refuses unless both carry the grader hash of the code running now, on
 the same manifest, gate and charts, each an integral result - so a baseline scored by one grader is
-never judged against a result scored by another; the older run is re-graded instead. It prints each
+never judged against a result scored by another; the older run is re-graded instead. Nor are the
+grade files taken on trust (verification round 3): `compare` re-runs each run's record rules on its
+folder as it stands and re-grades both runs in memory, refuses a grade file whose summary or chart
+records are not what its run grades to now (an `author.json` replaced after the grade - a relaunch
+under the same run id - or a file edited by hand in the shared `work/`), and computes the verdict
+from the re-grade (probe: `work/official-1-scratch/r3/compare_probe.py`, 9 checks). It prints each
 clause (chart passes or closure-free exact rise; kind-aware F1 down at most 0.1 pt; absorbed
 regions not up; real file arrows lost at most max(3, 0.02% of the truth arrows) in all and 1 per
 chart) and exits 0 ACCEPTED, 1 REJECTED. `grade` scores every chart of the split's
@@ -1394,7 +1399,9 @@ guard, beside the author's own audit hook), so `supervise.py` defers it (`retry_
 up to 400 times) and each chart is authored as soon as its decode lands; `grade --wait` exits 75
 until every chart of the split has an `author.json` or its author job has ended (a job that ended
 without one never writes one; the grade then runs and names it MISSING). Neither writes the ledger:
-`grade --record` is run by hand.
+`grade --record` is run by hand. `--decode-run R` names the decode run of the split's videos for the
+"finished without a decode.json" test (`author-one`'s default is the tune decode run, so a validate
+author run passes `--decode-run official-1-dec-validate`).
 
 **`official_stages.py`** (library; stage `v1`) / **`price_ticks.py`** (library: the tick stage)
 The candidates, kept out of the production tools until one is accepted (then ported, with a port
@@ -1421,7 +1428,16 @@ Capped at 15 minutes - a SOFT cap, checked between clusters, so one `rate_cluste
 past it; the hard stop is the job's own timeout (3600 s for an author job), and a chart killed there
 has no `author.json`: it is MISSING, which a plain grade scores zero and `--record` and a look refuse
 (saying it ended at the supervisor's timeout). A file ending more than 25% off the counter's final
-is refused.
+is refused - by `price_ticks` inside v1, and since round 3 (2026-09-28) by the harness for EVERY
+stage: `official_author.refuse_off` loads whatever file a stage wrote and refuses it (outcome
+REFUSED, the file kept for diagnosis) when its implied count is more than 25% off the counter's
+final. The guard is the bucket's own ("a file whose implied count is more than 25% off the counter
+final is refused"), and until round 3 only v1 obeyed it: the baseline authored - and scored - files
+v1 was bound to refuse (1948 D27, New Rose D20 and D23 in the first partial runs), so gate-v1's
+lost-arrow clause counted each such file's every matched arrow as lost by v1, and no v1 could have
+been accepted against a baseline the guard did not bind. One guard for both stages makes the
+comparison symmetric; it moved both closures, so the runs in flight then (`official-1-baseline2-tune`,
+`official-1-v1c-tune`) were stopped and relaunched.
 **Every use the stages make of the video's final counter** (listed in verification round 2,
 2026-09-28, so the owner rules on them at once; the stage code is unchanged, so no run moved):
 1. both stages: no final read (8 or more confident reads on the last plateau) - the chart ABSTAINS
@@ -1437,7 +1453,8 @@ is refused.
    decides which reads are believed, never a price;
 5. v1: the last cluster priced from the end-of-video jump (`final_jump_price`, `final_anchor`) -
    an anchor, like 2;
-6. v1: a file ending more than 25% off the final is refused (a zero, never a price).
+6. both stages (the harness's `refuse_off`, since round 3; v1's `price_ticks` too): a file ending
+   more than 25% off the final is refused (a zero, never a price).
 The grader counts 2 and 5 against closure-free and 1, 3, 4 and 6 not: those filter reads or refuse
 files, and none prices a region from the final. Making 3 and 4 independent of the final would be a
 new v1 revision (a new code hash and a relaunch), and would say how much the headline leans on them.
@@ -1448,6 +1465,23 @@ the FILE's note rows, and the extraction's own row times can still fail author_n
 rule on a tune chart, which sends it down the lifted path: Phoenix Opening - SHORT CUT - D20 (tune)
 did, and the piecewise split refused it (2 tempo segments, no boundary that puts the next segment's
 lattice on a 48th inside the gap between them).
+
+**`official_interior.py run [--split tune] [--min-level 2] [--ids ID,...] [--out F]`** / **`show --in F`**
+The benchmark's side pass: the REGIONS where a count-exact official file disagrees with its own
+video's combo counter by 2 or more - review candidates for the answer key, never an edit, a grade
+or an input to the blind author. An Andamiro upload is autoplay (every event judged, nothing resets
+the counter), so the counter is a running count of the chart's judged events and a level that holds
+at 2 or more is a stretch where the pinned file itself may be wrong, and a blind author marked down
+there may be right. All of it is `trace_audit`'s, imported and unchanged: F(t) from `load_events`
+(the pinned blob, re-hashed); the reads from the scan the benchmark's `decode.json` recorded
+(re-hashed; a moved scan is skipped); the clock from the decode's cached sprite pass
+(`note_extract.extract_video` under `no_decode`, never a frame read) aligned to the file's notes by
+`extract_repair.align`; the lag, the misread drops, the quiet rule, the level fit and the STRONG test
+from `trace`, with the play a full combo (judged = maxcombo = the file's count). A candidate is a
+strong level with |level| >= 2; the |level| 1 levels and the timing-sensitive stretches are listed
+apart. It reads the answer key against the video, so it is grader-side and refuses any split but
+tune until the sealed look. Writes `work/official-bench/interior/interior-<split>-<date>.json`; a
+checkpoint commits the candidate list under `sources/official-bench/`.
 
 ## Verifying
 

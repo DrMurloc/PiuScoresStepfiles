@@ -774,6 +774,10 @@ def cmd_jobs(args):
             # the wrapper waits for the video's decode (exit 75: supervise defers it and tries again),
             # then runs the blind author in its own guarded process
             cmd = ["{py}", "{tools}/official_bench.py", "author-one", "--run", args.run, "--id", r["id"], "--stage", args.stage]
+            if args.decode_run:
+                # the run whose ledger says a video's decode finished without a decode.json (the chart is
+                # then authored anyway and fails); author-one's default is the tune decode run
+                cmd += ["--decode-run", args.decode_run]
             jobs.append(dict(id=r["id"], cmd=cmd, slot=False, timeout=args.timeout, retry_exit=[75], retry_after=1800,
                              retry_limit=400, meta=dict(vid=r["vid"], split=r["split"])))
     if args.kind == "author" and args.with_grade:
@@ -1381,6 +1385,39 @@ def run_integrity(rows, rd, stage, run=None):
     return p
 
 
+def score_run(m, rows, anchor, rd, run, stage, split, phase, integ):
+    """Every chart of `rows` graded from the run's folder, and the summary a grade file carries:
+    (summary, chart records, registered code hashes, unregistered ones, the anchor's record).
+    `grade` writes what this returns; `compare` calls it again on both runs and refuses a grade file
+    that is not what its run grades to now."""
+    ghash, gfiles, gpin = grader_code()
+    recs = []
+    hashes = Counter()
+    for r in rows:
+        d = os.path.join(rd, r["id"])
+        rec = grade_chart(r, d if os.path.isdir(d) else None)
+        hashes[rec.get("code_hash")] += 1
+        recs.append(rec)
+    known = {h for h in hashes if h and registered(stage, h)}
+    unregistered = {h: c for h, c in hashes.items() if h and h not in known}
+    arec = None
+    if anchor:
+        d = os.path.join(rd, anchor[0]["id"])
+        arec = grade_chart(anchor[0], d if os.path.isdir(d) else None)
+    summ = dict(run=run, stage=stage, split=split, phase=phase, manifest_sha256=m["sha256"],
+                gate_sha256=digest(GATE), grader_hash=ghash, grader_files=gfiles, converter_pin=gpin,
+                code_hashes=dict(hashes), unregistered=unregistered,
+                integrity=dict(refusals=integ["refusals"], missing=len(integ["missing"]), missing_how=integ.get("missing_how"),
+                               ns_moved=len(integ["ns_moved"]), closure_not_ok=len(integ["closure"]),
+                               harness_not_ok=len(integ["harness"]), conflicts=integ["conflicts"], hashes=integ["hashes"]),
+                all=summarize(recs),
+                p1=summarize([r for r in recs if r["mix"] != "P2"]), p2=summarize([r for r in recs if r["mix"] == "P2"]),
+                classes={k: summarize([r for r in recs if k in r["classes"]]) for k in m["classes"]["definitions"]
+                         if any(k in r["classes"] for r in recs)},
+                anchor=arec and {k: v for k, v in arec.items() if k != "matched_truth"})
+    return summ, recs, known, unregistered, arec
+
+
 def cmd_grade(args):
     m = load_manifest()
     rows = scope_rows(m, args.split, args.phase, anchor=False)
@@ -1411,30 +1448,7 @@ def cmd_grade(args):
         # still running, killed at the timeout or ended without a record (a guard abort writes none)
         # needs a human, not a silent zero on the one sealed look.
         die("no look taken - nothing graded, no ledger row written: " + "; ".join(integ["refusals"]))
-    recs = []
-    hashes = Counter()
-    for r in rows:
-        d = os.path.join(rd, r["id"])
-        rec = grade_chart(r, d if os.path.isdir(d) else None)
-        hashes[rec.get("code_hash")] += 1
-        recs.append(rec)
-    known = {h for h in hashes if h and registered(args.stage, h)}
-    unregistered = {h: c for h, c in hashes.items() if h and h not in known}
-    arec = None
-    if anchor:
-        d = os.path.join(rd, anchor[0]["id"])
-        arec = grade_chart(anchor[0], d if os.path.isdir(d) else None)
-    summ = dict(run=args.run, stage=args.stage, split=args.split, phase=args.phase, manifest_sha256=m["sha256"],
-                gate_sha256=digest(GATE), grader_hash=ghash, grader_files=gfiles, converter_pin=gpin,
-                code_hashes=dict(hashes), unregistered=unregistered,
-                integrity=dict(refusals=integ["refusals"], missing=len(integ["missing"]), missing_how=integ.get("missing_how"),
-                               ns_moved=len(integ["ns_moved"]), closure_not_ok=len(integ["closure"]),
-                               harness_not_ok=len(integ["harness"]), conflicts=integ["conflicts"], hashes=integ["hashes"]),
-                all=summarize(recs),
-                p1=summarize([r for r in recs if r["mix"] != "P2"]), p2=summarize([r for r in recs if r["mix"] == "P2"]),
-                classes={k: summarize([r for r in recs if k in r["classes"]]) for k in m["classes"]["definitions"]
-                         if any(k in r["classes"] for r in recs)},
-                anchor=arec and {k: v for k, v in arec.items() if k != "matched_truth"})
+    summ, recs, known, unregistered, arec = score_run(m, rows, anchor, rd, args.run, args.stage, args.split, args.phase, integ)
     if held:
         append_ledger(dict(kind="look", split=args.split, run=args.run, stage=args.stage, code_hashes=sorted(known),
                            grader_hash=ghash, summary_sha256=digest(summ)))
@@ -1487,10 +1501,18 @@ def cmd_compare(args):
     must have been scored by THIS grader - the grader_hash each summary carries equal to each other's
     and to the code running now (the scoring code's closure and the converter pin) - on the same
     manifest and gate, over the same charts, and each must be one integral result (no record refusal).
-    Otherwise it refuses and names the run to re-grade: a comparison never crosses graders."""
+    Otherwise it refuses and names the run to re-grade: a comparison never crosses graders.
+
+    The grade files are not taken on trust (verification round 3, 2026-09-28): each run's record rules
+    are re-run on its folder as it stands, and each run is re-graded in memory; a grade file whose
+    summary is not what its run grades to now - an author.json replaced after the grade (a supervise
+    relaunch under the same run id), or a file edited by hand in the shared work/ tree - is refused
+    as stale, and the verdict is computed from the re-grade, never from the file."""
     if args.split != "tune":
         die("accept_tune is the tune rule: a held-out result is read as a look, not compared here")
     ghash = grader_code()[0]
+    m = load_manifest()
+    anchor = [r for r in m["charts"] if r["anchor"]][:1]
     g = {}
     for side, run in (("incumbent", args.base), ("candidate", args.cand)):
         d = A.load_json(os.path.join(run_dir(run), "grade-%s.json" % args.split))
@@ -1504,7 +1526,17 @@ def cmd_compare(args):
                 "graders" % (side, run, s["grader_hash"], ghash))
         if s["integrity"]["refusals"]:
             die("the %s %s is not one integral result: %s" % (side, run, "; ".join(s["integrity"]["refusals"])))
-        g[side] = d
+        rows = scope_rows(m, args.split, s["phase"], anchor=False)
+        rd = run_dir(run)
+        integ = run_integrity(rows + anchor, rd, s["stage"], run)
+        if integ["refusals"]:
+            die("the %s %s is not one integral result as its folder stands now: %s" % (side, run, "; ".join(integ["refusals"])))
+        summ, recs, _, _, _ = score_run(m, rows, anchor, rd, run, s["stage"], args.split, s["phase"], integ)
+        if digest(summ) != digest(s) or digest(recs) != digest(d.get("charts")):
+            die("the %s %s's grade-%s.json is stale: it is not what the run grades to now (summary %s, re-graded %s; "
+                "charts %s, re-graded %s) - re-grade it" % (side, run, args.split, digest(s, 12), digest(summ, 12),
+                                                            digest(d.get("charts"), 12), digest(recs, 12)))
+        g[side] = dict(summary=summ, charts=recs)
     b, c = g["incumbent"], g["candidate"]
     for k in ("manifest_sha256", "gate_sha256", "split", "phase"):
         if b["summary"][k] != c["summary"][k]:
@@ -1646,6 +1678,7 @@ def main():
     j.add_argument("--phase", type=int, default=1)
     j.add_argument("--timeout", type=int, default=10800)
     j.add_argument("--with-grade", action="store_true")
+    j.add_argument("--decode-run", help="author jobs: the decode run of this split's videos (default: author-one's, the tune decode)")
     args = p.parse_args()
     if args.cmd == "author-one":
         return cmd_author_one(args)
