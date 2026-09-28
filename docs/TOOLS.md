@@ -1060,6 +1060,74 @@ closed family, a gate changed since the freeze, a fourth reveal, a hypothesis, p
 that does not exist - waiting does not fix a typo); 75 the machine stopped it (a MemoryError or any
 other OSError).
 
+## The audio tempo cross-check (loop bucket #13; blocked on audio)
+
+**`audio_tempo.py census [--vids FILE] [--ffmpeg] [--json OUT]`** / **`freeze [--manifest REV:PATH|FILE] [--calib N] [--dry-run]`** / **`oracle [--json OUT]`**
+**`audio_tempo.py estimate <media|vid> [--from S] [--to S] [--json OUT]`** / **`drill [--dir DIR] [--json OUT]`**
+The song audio as a tempo sensor the visual path never sees, meant only as a veto or cross-check
+on `author_new`'s one fitted BPM - never a source of timing, never training data for the visual
+tempo. Two interpreters: `census`, `freeze` and `oracle` run on the piu-annotate venv (`oracle`
+reads blocks through the pinned converter); `estimate` and `drill` need an audio decoder, which the
+pinned venv has none of, and run on the separate `C:\Users\jonec\repos\audio-venv` (numpy, scipy
+and imageio-ffmpeg, whose wheel carries an ffmpeg 7.1 build; the pinned venv is untouched).
+`estimate` on the pinned venv refuses with that sentence rather than a traceback.
+
+- `census` reads every cached video's container itself (MP4 and fragmented MP4 track handlers,
+  MPEG-TS PAT/PMT stream types; no decode) and, with `--ffmpeg`, ffmpeg's own stream listing
+  beside it. **On 2026-09-28: 0 of 2,019 cached videos carry an audio track** - 2,015 MP4 with one
+  video track, 2 MPEG-TS with H.264 only (`2NrVzIx3t3Y`, `RjyUpIYDsZA`), 2 with nothing readable
+  (the two incomplete downloads on `footage-corrupt.json`); ffmpeg agrees on all 2,019 (1,830
+  h264, 181 AV1, 6 VP9, 2 none). That is by design: `download_videos.py` asks yt-dlp for
+  `bv*[height<=720]...`, a video-only stream. So the sensor has nothing to read until audio is
+  fetched, which a loop may not do (below).
+- `freeze` writes `sources/audio-tempo/split-v1.json` once (a rewrite is refused; a new freeze is
+  a new version) from bucket #6's frozen benchmark manifest, read by default from
+  `loops/official-1:sources/official-bench/manifest-v2.json` and recorded by sha256. **Only #6's
+  tune charts are read**, so a veto calibrated here can later sit inside #6's author without
+  exposing its validate or sealed halves. The unit is the song family (#6's `family`, joined through
+  any shared upload): u = sha256(`audio-tempo-v1-2026-09-28` NUL family), the 20 lowest are calib and
+  the rest held-out, and each family's primary upload is its lowest sha256(salt NUL family NUL
+  vid). v1: 333 charts on 272 uploads, 63 families; calib 20 (92 uploads), held-out 43 (180 uploads);
+  sha256 `74d26567447a0746...`. The gate stated in the file is the loop plan's: on the held-out
+  primaries, within 0.1 BPM and 10 ms of the file on at least 95%, a failure, an abstain or a
+  missing audio track scoring zero.
+- `oracle` is the file side, printed for calib only (the held-out side is computed at grade time,
+  never shown while the estimator is tuned): from a block's own timing tags (SSC split timing: a
+  block's tags win over the header's), the seconds spent at each BPM between the first and last note
+  row (warps and negative BPMs take none; stops and delays counted apart), the base BPM that holds
+  the most, its share, the block's `#OFFSET`. Checked against the converter: the model's span
+  equals the converter's first-to-last note time on all 114 calib charts (largest difference
+  0.000 s).
+- `estimate` decodes the first audio stream to mono 22,050 Hz with sample 0 at the container's
+  time 0 (`aresample=first_pts=0`), takes a log-magnitude spectral flux onset envelope (1,024-point
+  Hann, 64-sample hop, 0.5 s trend removed), and picks the tempo as the envelope's strongest
+  periodicity (its Fourier magnitude at bpm/60 plus half the second and a quarter of the fourth
+  harmonic; coarse on a zero-padded FFT, refined by direct evaluation), then the phase where the
+  folded envelope is densest (its first four circular harmonics). It reports the tempo **folded
+  into [100, 200)** - a file's BPM octave is a notation choice, and author_new searches 100-200
+  first - and a comparison is made at the file's own octave (`octave_err`: the smallest
+  |estimate x 2^k - file| over whole k; folding both and subtracting breaks at the fold's edge,
+  where a 100.0 file and a 199.98 estimate are one tempo). Any other ratio is a miss. A media with
+  no audio stream prints `VERDICT: NO_AUDIO` and exits 3. A vid resolves to `work/audio/<vid>.*`
+  first, then `videos/`.
+- `drill` renders seven drum-and-bass loops on known grids (95-240 BPM), round-trips each through
+  AAC in an m4a, and estimates them; then confirms a real cached upload decodes to NO_AUDIO. It is
+  plumbing only - no song has so clean a pulse, and synthetic numbers never grade the gate. On
+  2026-09-28: 7 of 7 within 0.001 BPM at the file's octave; the phase carries one constant of the
+  method, -11.13 ms (a flux peak leads its attack by a fixed share of the window; the same two
+  loops as uncompressed WAV read -10.80 and -11.13 ms against -11.00 and -11.13 through AAC, so the
+  decoder removes the encoder's priming and the round trip adds at most 0.2 ms), and every case
+  lies within 0.54 ms of it. On a real upload that constant joins the upload's own A/V and render
+  latency, which is why the calibration fits one constant on the calib songs.
+
+What the file side already says (calib, 114 charts on 20 families): the literal base BPM is one
+value across a family in 9 of 20, octave-folded in 19 of 20; the twentieth, Festival of Death
+Moon, holds a 4/3 pair (a D11 written at 51 BPM, the rest at 38.25 or 76.5). 21 of the 23
+primary charts carry a literal base below 100 BPM - these files are mostly written at a half or a
+quarter of the musical tempo. The base BPM's share of a chart's note span has quartiles 0.626 /
+0.831 / 0.954 (at least 0.95 on 31 of 114): the notation's BPM gimmicks are everywhere, which is
+why the estimate is taken over the music and the base, not a BPM change, is what it is graded on.
+
 ## Reading footage
 
 **`combo_reader.py --scan <vid> side=<L|R|C> [atlas=tools/atlas-combo-p2]`**
