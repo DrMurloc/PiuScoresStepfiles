@@ -852,6 +852,97 @@ holds tune-side rows only (3 of the 4). Which pad is which on the official split
 decided here and will not be taken from the map's stored sides: it needs a 2x2 column+time F1 matrix
 from extractions of both fields.
 
+## Tick-side repairs: the whole-trace pricer, first checkpoint (2026-09-28)
+
+Bucket 10 of the loop plan, on the local branch `loops/tickrepair-1` (from main `882e1ad`): price the
+tick loop's parks from the combo counter's whole trace instead of 0.6 s brackets, behind an
+injection harness and a golden set. Tool: `trace_pricer.py` (TOOLS.md, "The whole-trace tick
+pricer"). **No stepfile changed; the snapshot is 0 charts behind** (`092326` is main's simfiles
+exactly).
+
+**The baseline.** The research's injection harness (`b8_inject.py`, 2026-09-26), re-run unchanged from
+a scratch copy: 13 wrong of 375 ships with strict halves (3.5%), 51 of 512 loose (10.0%) - the
+recorded numbers. Its wrong ships are all one mechanism: a cluster with no read after it priced from
+the certified total (the closure anchor), taking the injected tick onto the chart's last hold.
+
+**The harness.** Population v2 (`work/tickrepair-1-scratch/harness/population-v2.json`, sha
+fb33a493b3270003), drawn before any held-out look: 89 certified charts exact now on a full-combo play with a
+complete scan and a census clock (135 full combos with a scan on disk; 23 not exact, 22 with no
+census clock, 1 corrupt footage; 45 charts excluded: ORACLE_CONFLICT, quarantine, owner-revisit and
+the identity overlays, merge round 1's included), split by song family 54 tune / 21 validate / 14
+sealed, 1,016 injections (616 / 232 / 168). v1 of the population (07:20) scanned only docs/ and
+tools/ for charts to pin to tune, so three charts the research had already looked at (Altale S12,
+ESCAPE S15 in validate, Stardream D11 in sealed) were held out; it was replaced before any look was
+taken on it. The research prototype on v2, every split: 10 wrong of 370 strict (2.7%), 35 of 492
+loose (7.1%) - the same charts as in the research (Altale S12, Forgotten Vampire S13, Overblow D19,
+Timing S15, plus Destr0yer S13 in sealed), so the population reproduces the baseline's failure.
+
+**The pricer, and what the harness made it.** A first cut (`0aa6dcd5`: 80 ms, every misread in the
+audit's table forgiven in the level fit) shipped 5 wrong of 108 on v1's tune split (4.6%), above the
+baseline, and the golden set's ESCAPE S15 injection shipped wrongly. Two rules came out of reading
+those: the fit forgives 9-as-5 only, never 9-as-8 (between two events the counter shows one value,
+so a whole plateau ending in 8 agrees with the level one above - the size of a tick error), and a
+read vouches for a bracket only when its whole plateau does (every quiet read between the two
+events agrees with one level, at least 3 of them; 2 in a half). ESCAPE S15's injected +1 had been
+charged to the next cluster by two frames just past the hold, inside a strong level. The pricer at
+`a4e89b1a` on v2: **tune 0 wrong of 81 ships strict (0.0%)**, 2 of 103 loose (1.9%, both Love is a
+Danger Zone S11 injections priced on region 9, both caught by strict halves); **validate
+0 of 35 strict** (0 of 53 loose); **sealed 0 of 19 strict** (3 of 23 loose, all one chart's region priced the
+same way whatever was injected, all caught by strict halves) - one look each, at `a4e89b1a`. Together
+0 wrong of 135 strict ships, a one-sided 95% upper bound of 2.2% against the 3.5% baseline. The
+price is power: of the 1,016 injections the pricer ships 135, all correctly, where the prototype on
+the same population ships 360 correctly and 10 wrongly. The committed version is `8c4b0398`: it
+differs from `a4e89b1a` only in docstrings and comments, the survey's EXACT label and the version
+hash itself (which now reads this file's syntax tree without its docstrings), and the tune split
+re-run under it gives the same 81 / 0 and 103 / 2.
+
+**The golden set** (`sources/tick-golden-2026-09-28.json`, sha fdf5b9a38281f890): 19 items - Cleaner S13,
+Iolite Sky D21, Bluish Rose D14 and Cutie Song S11 price nothing off their exact files; Conflict S6
+and Jogging S18 park; the prototype's 13 wrong ships all park - each pinned by block, song header, scan, clock and atlas.
+
+**The 75 near misses** (tick-loop-2026-09-23's worklist), pricing only, on today's files and scans:
+the prototype closes 2 files strict (Get Up! S10, Take Out S11) and 4 loose, 2 extraction candidates
+strict (Monkey Fingers 2 S17, Take Out S11) and 3 loose; the whole-trace pricer closes **no file**
+and one candidate (Love is a Danger Zone pt. 2 S11, +1), which parks because its file does not
+close (the candidate's two holds the file wrote as taps carry 15 events no cluster of the file holds). The research's
+"three new strict-halves closures" do not hold as stated: Get Up! S10 and Reality D15 closed under
+loose halves only (their even and odd reads price a region apart or leave it unread), and Take Out
+S11 closes on the prototype's 35 ms marks and its start anchor. Under the 80 ms margin none closes:
+Get Up! S10 prices 4 of 14 clusters (sum 0 against -4 on the file, +3 on the candidate), Take Out
+S11 27 of 41 (+2 against +1: its first hold's only reading after it is 0.71 s away with two taps
+between), Reality D15 1 of 4 (a play with 3 GOODs and 4 breaks, which the gate's audit could not
+pass FLAT anyway). The supervised survey (`tickrepair-1-near-8c4b0398`, pricer `8c4b0398`: authoring and both audits
+for anything that closes, `sources/tick-trace-2026-09-28.json`): 72 PARK, 2 EXACT (Love is a Danger
+Zone S11 and YOU AND I D20, the tick loop's 09-23 ships, on which the counter prices nothing off the
+file), 1 SKIP (Adrenaline Blaster D23, ORACLE_CONFLICT). Of the parks, 69 price differences that do
+not sum to the deficit, 2 close on what they price but are plays with breaks with clusters left
+unread, and 1 is Love is a Danger Zone pt. 2 S11. **No ship candidate, so nothing shipped** and no
+blind packet was built (the packet builder is drafted in the scratch dir, not committed).
+
+**Coverage.** The survey's file sides price 349 of 3,972 regions; on the 73 near misses whose region
+tables match the tick loop's, that is 341 of 3,866 where tick_repair's 0.6 s brackets at 35 ms read
+1,584. What that costs and buys, on
+the tune split only (`work/tickrepair-1-scratch/harness/variants-tune.json`, 616 injections; the
+committed pricer with its parameters patched in-process, each reproducing its own numbers):
+
+| variant | ships | wrong | file regions read on the near misses (of 4,022) | near misses closing, file / candidate |
+|---|---|---|---|---|
+| **as committed: 80 ms, plateau rule** | 81 | 0 | 350 | 0 / 1 |
+| 80 ms, no plateau rule | 113 | 1 | 799 | 0 / 1 |
+| 35 ms, plateau rule | 140 | 0 | 953 | 1 / 3 |
+| 35 ms, no plateau rule | 209 | 5 | 1,631 | 2 / 3 |
+
+On the injections alone the plateau rule looks like the whole of the safety and the 80 ms margin
+like 42% of the ships for nothing. The golden set says otherwise: at 35 ms with the plateau rule,
+ESCAPE S15's injected +1 ships wrongly again (18 of 19 items hold) - the extra reads 35-80 ms after
+a hold's release fill the plateau that the 80 ms margin leaves at two frames, and they show the
+counter one ahead of the file there. So the margin stays for a measured reason, not only because the
+bucket specifies it, and the 35 ms candidate was stopped before it finished a held-out look (no
+result was written or seen). At 35 ms Take Out S11 would close on both files - which is exactly why
+it is not a ship: the pricer that closes it fails the golden set.
+
+Snapshot `092326` is 0 charts behind.
+
 ## Beyond the census (sized 2026-09-06, listed in full 2026-09-08)
 
 The census was the *blatantly* wrong 121 — its cut was narrow on purpose: taps above the

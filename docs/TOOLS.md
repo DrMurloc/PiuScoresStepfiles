@@ -709,6 +709,90 @@ report and candidate writes and the checked commits are the extraction loop's to
 `.ssc` the converter reads while a rate is searched is now private to the process
 (`tmp-<key>.<pid>.ssc`) and removed after use, where two surveys of one chart used to share one.
 
+## The whole-trace tick pricer (loop bucket #10)
+
+**`trace_pricer.py chart "<chart>" [--file <ssc>] [--all] [--proto] [--json]`**
+**`trace_pricer.py harness freeze`** / **`harness run --split tune|validate|sealed|all [--pricer v1|proto] [--workers N]`**
+**`trace_pricer.py golden record|check`** / **`survey --only "<chart>" [--redo]`** / **`jobs --out <jobs.jsonl>`** / **`ledger [--date D]`** / **`version`**
+(run with `-X utf8 -B`; `--workers` default 3, capped at 6 by `trace_audit.pool_map`)
+The tick loop's successor for the parks whose count is ticks, not notes. Not gate code: nothing the
+corpus grade, the trace audit, loopcommit or supervise imports imports it (tick_repair.py is gate
+code - trace_audit reads its counter helpers - so the pricer lives in its own module and borrows
+from it), which is what lets it change without moving the gate.
+
+**What it prices.** On a play the counter counted, a read minus the file's running count F(cut) is
+the file's cumulative error, so the whole play is one piecewise-constant level (the research
+prototype's `trace_dp`/`trace_cover`, 2026-09-26). The level is fitted per run from the quiet reads
+(80 ms clear of every judged event and of every hold region - trace_audit's margin, where the tick
+loop used 35 ms), each hold region is priced by the level of the nearest vouched read before it and
+after it, and regions with no vouched read between them are one cluster. A read vouches only where
+its PLATEAU does - the reads between two consecutive judged events all show one value, so every
+one of them must agree with one fitted level and at least 3 must (2 in a half of the frames). The
+reader's known misreads are dropped first against the value the file and the tracked level predict
+(trace_audit's rule and table), and the fit also forgives the 9-as-5 misread in any digit, never
+9-as-8: a whole plateau ending in 8 would otherwise agree with the level one above, which is the
+size of a tick error. No closure: a read at or after the file's last judged event is dropped (the
+counter at rest is the certified total), and the end of the play is no anchor; the only anchor is
+the start of a region nothing is judged before (both counts are 0 there by definition). The tick
+loop's refusals stay: a cluster of more than 4 regions or 4 s is a window, a bracket more than 0.6 s
+from its region with taps inside is not read, the two sides must be one run, and two adjacent
+clusters priced opposite ways share a misread plateau and are both refused.
+
+**When it closes.** The priced differences sum to the whole deficit; on a play that is not a full
+combo every cluster was priced; and **strict halves**: the scan's even frames and its odd frames,
+each priced on its own, price every edited cluster with the same member regions and the same
+difference. A chart whose extraction candidate applied edits is priced and authored on the
+candidate **and** the original file: when one closes and the other does not it parks, and every
+stretch where the two files judge differently (`trace_audit.diff_edits`) must lie in a cluster both
+price at one price - the carried note edit checked against its own counter step.
+
+**What it authors.** Per edited cluster, the single integer `#TICKCOUNTS` rate over the cluster's
+span under which the converter's own post-loop count (`lattice_reauthor.Counts`) gives the price,
+the rate after the span left as it was - never `tick_repair.rate_cluster`, whose two-rate fallback
+can hit any target - and failing that one release moved by one of the block's own rows toward
+where the rail the extraction saw ends (`tick_repair.try_tail`, rails from the cached pass with
+every frame read refused). The candidate must then derive the price on every edited cluster, the
+file's own ticks on every other, and the certified count.
+
+**What a ship needs beyond that.** The trace audit exactly as the gate runs it (FLAT, every edit
+covered, the whole trace not OFF, against the import), and the same audit with its bracket widened
+to cover the pricer's own brackets, so the reads that priced an edit cannot vouch for it. A ship
+that edits while clusters stay unpriced also needs a blind spot-check of its plateaus. Every ship
+is PROVISIONAL and goes through `loopcommit.py pass`.
+
+**Guards.** It never scans (a missing or incomplete counter scan is a park: `SCAN_POLICY`
+"complete" admits a sealed scan and a legacy scan that parses and reaches within 3 s of its video's
+end, sha-pinned in the record; "sealed" admits only scans with a completion sidecar), never decodes
+(the clock comes from the census records by trace_audit's rule; the audit runs with decoding off),
+and a survey job writes nothing outside `work/tickrepair-1-scratch/` and the audit's scratch
+(`atomicio.forbid_writes`). ORACLE_CONFLICT, quarantine, owner-revisit and every identity overlay's
+charts are out of every population (the committed ones, and the scratch copies of the overlays the
+merge round accepted until they reach the branch). Every survey record carries the pricer version
+(sha over this file's syntax tree without its docstrings, the bytes of every other tools/ module it
+imports, the converter's modules and PARAMS - so a record outlives an edit to the prose and no edit
+to the code), the census, each base file, the scan and the atlas; a resume serves a record only when
+every stamp is current, and `ledger` refuses a stale one. A chart whose every base is already exact
+and priced nothing off is EXACT, not a park. The ledger is `sources/tick-trace-<date>.json`, named apart from
+`tick-loop-*.json` on purpose: trace_audit's clock index reads every `tick-loop-*.json`, and this
+ledger must not hand the gate a clock.
+
+**The injection harness.** `harness freeze` draws the population once: every certified chart exact
+now, on a full-combo play, with a complete scan and a census clock, less the excluded charts; split
+tune / validate / sealed by song family (charts the docs, the tools or the whole-trace research
+name are tune-only), with six regions a chart injected +1 and (where a tick is there to take) -1
+from a fixed seed. `harness run` prices each injected file - the counter untouched, so the true edit
+is known - and counts ship-correct (one edited cluster, holding the injected region, at the right
+difference), ship-WRONG and parks, under strict and loose halves; `--pricer proto` runs the research
+prototype on the same population, so the baseline is apples to apples. The recorded baseline
+(research, 2026-09-26, `b8_inject.py`, reproduced 2026-09-28): 13 wrong of 375 ships (3.5%) with
+strict halves, 51 of 512 (10.0%) loose. A pricer change is graded on tune; validate and sealed are
+looked at once each.
+
+**The golden set** (`sources/tick-golden-2026-09-28.json`): Cleaner S13, Iolite Sky D21, Bluish
+Rose D14 and Cutie Song S11 must price nothing off their exact files, Conflict S6 and Jogging S18
+must park, and the prototype's 13 wrong ships must not ship wrongly. Each item pins its block, song
+header, scan, clock and atlas; `golden check` fails when an output moves and refuses when a pin does.
+
 ## The corpus grade (the gate every loop commits through)
 
 **`corpus_grade.py grade [--rev <commit>] [--oracle-rev <commit>] [--out <path>|-]`**
