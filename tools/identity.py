@@ -1983,6 +1983,20 @@ def cmd_pad_packets(args):
     seeded = [v for v in vids if v[1]]
     other = [v for v in vids if not v[1]]
     sheets = []
+    if args.balanced:
+        # as few sheets as --per-packet allows, dealt round-robin (seedable videos first), so sizes differ by
+        # at most one and no video is left alone on a last sheet without seeds
+        n = max(1, -(-len(vids) // args.per_packet))
+        deal = [[] for _ in range(n)]
+        for i, v in enumerate(list(reversed(seeded)) + list(reversed(other))):
+            deal[i % n].append(v)
+        for cur in deal:
+            if sum(1 for _, s in cur if s) < args.min_seeds:
+                skipped += [dict(vid=r["vid"], side=r["side"], why="a sheet with fewer than %d seeds" % args.min_seeds)
+                            for r, _ in cur]
+            else:
+                sheets.append(cur)
+        seeded, other = [], []
     while seeded or other:
         cur = []
         while seeded and len(cur) < args.min_seeds:
@@ -2127,6 +2141,29 @@ SECOND_PAD_PURPOSE = (
     "it LAST, and only once sources/oracle-manifest.json lists this file (the owner's acceptance).")
 
 
+def _fold_pad_owner_items(path, date, owner, report):
+    """The second pads' owner items into the bucket's owner list (work/owner-list/identity.json): every
+    earlier second-pad item is replaced, every other item and the staged list kept. Besides the settle's
+    own owner items (round hundreds, other reasons, pads a reference contradicts), each screen whose
+    total no single other catalog chart carries is listed once, with the charts that do (the stop
+    condition: every single-certified two-column screen certified or listed with a reason)."""
+    doc = atomicio.load_json(path, quiet=True) or dict(bucket="#2 chart identity (loops/identity-1)", items=[], staged=[])
+    keep = [i for i in doc.get("items", []) if i.get("source") != "second pad"]
+    new = [dict(o, source="second pad") for o in owner]
+    for e in report:
+        if e.get("status") != "not-a-match":
+            continue
+        new.append(dict(chart=None, vid=e["vid"], side=e["side"], proposed=None, source="second pad",
+                        reason="second pad of %s (%s certified): total %d - %s%s" % (
+                            e["vid"], e["certified"], e["total"], e["why"],
+                            " (%s)" % ", ".join(e["matches"]) if e["matches"] else ""),
+                        evidence=dict(total=e["total"], matches=e["matches"], certified=e["certified"])))
+    doc["items"] = keep + new
+    doc["date"] = date
+    atomicio.write_json(path, doc, indent=1, sort_keys=True, ensure_ascii=False)
+    print("owner list %s: %d items (%d second-pad)" % (path, len(doc["items"]), len(new)))
+
+
 def cmd_pad_settle(args):
     """Every second pad against the three references, and the certify rows the ones that pass become."""
     t = json.load(open(args.targets, encoding="utf-8"))
@@ -2221,6 +2258,8 @@ def cmd_pad_settle(args):
                                               exact_if_accepted=sum(1 for e in report if e["status"] == "certify"
                                                                     and e["exact_if_certified"])),
                         indent=1, sort_keys=True, ensure_ascii=False)
+    if args.owner_list:
+        _fold_pad_owner_items(args.owner_list, args.date, owner, report)
     print("second pads: %s; certify rows %d (%d of them exact once accepted); owner items %d" % (
         ", ".join("%s %d" % kv for kv in sorted(summ.items())), len(rows),
         sum(1 for e in report if e["status"] == "certify" and e["exact_if_certified"]), len(owner)))
@@ -2368,6 +2407,8 @@ def main():
     pk.add_argument("--seed", type=int, default=928)
     pk.add_argument("--per-packet", type=int, default=4, help="videos a sheet: two crops each (8 crops at 4)")
     pk.add_argument("--min-seeds", type=int, default=2)
+    pk.add_argument("--balanced", action="store_true", help="deal the videos round-robin into as few sheets as "
+                                                            "--per-packet allows (sizes differ by at most one)")
     pk.add_argument("--max-packets", type=int, default=20)
     pk.add_argument("--limit", type=int, default=0)
     pk.add_argument("--only-vids", default="")
@@ -2383,6 +2424,8 @@ def main():
     ps.add_argument("--fp-dir", default=FP_DIR)
     ps.add_argument("--out", help="the certify rows (sources/second-pad-<date>.json)")
     ps.add_argument("--report-out", required=True)
+    ps.add_argument("--owner-list", help="fold the second pads' owner items into this owner list "
+                                         "(work/owner-list/identity.json; earlier second-pad items replaced)")
     ps.add_argument("--date", default="2026-09-28")
     cs = sub.add_parser("cross-song")
     cs.add_argument("--report", required=True, help="a decide report (its assessments pick the passes)")
