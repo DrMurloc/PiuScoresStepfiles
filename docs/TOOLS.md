@@ -1311,7 +1311,9 @@ written as holds, 9 taps and 1 head missed, 8 extras), kind-blind 0.9929, hold-t
 68 hold units exact, 0 absorbed. `jobs --kind author --stage S --with-grade` writes one
 `author-one` job per chart and a last `grade --wait` job: `author-one` exits 75 until its video's
 `decode.json` exists (or the decode run finished that video without one, when the chart is authored
-anyway and fails - scoring zero), so `supervise.py` defers it (`retry_exit [75]`, every 30 minutes,
+anyway and fails - scoring zero), refuses to start unless `git status --porcelain -- simfiles` is
+empty and, if it is not empty afterwards, writes the run's STOP and exits 3 (the bucket's third
+guard, beside the author's own audit hook), so `supervise.py` defers it (`retry_exit [75]`, every 30 minutes,
 up to 400 times) and each chart is authored as soon as its decode lands; `grade --wait` exits 75
 until every chart of the split has an `author.json`. Neither writes the ledger: `grade --record`
 is run by hand.

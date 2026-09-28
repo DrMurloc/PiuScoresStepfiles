@@ -1196,7 +1196,19 @@ def cmd_author_one(args):
     out = os.path.join(run_dir(args.run), row["id"])
     cmd = [sys.executable, "-X", "utf8", "-B", os.path.join(TOOLS, "official_author.py"), "author", row["vid"], "--out", out,
            "--stage", args.stage] + blind_args(row)
+    # bucket #6's third guard, beside the author's own audit hook: simfiles/ is clean before and after
+    before = git("status", "--porcelain", "--", "simfiles")
+    if before:
+        print("VERDICT: REFUSED simfiles/ is not clean before authoring:\n" + before[:2000])
+        return 2
     r = subprocess.run(cmd, cwd=ROOT)
+    after = git("status", "--porcelain", "--", "simfiles")
+    if after:
+        stop = os.path.join(ROOT, "work", "runs", args.run, "STOP")
+        A.write_text(stop, "official_bench author-one: simfiles/ changed while %s was authored:\n%s\n" % (row["chart"], after[:4000]),
+                     encoding="utf-8")
+        print("VERDICT: ABORT simfiles/ changed during authoring - the run is stopped (%s)" % os.path.relpath(stop, ROOT))
+        return 3
     return r.returncode
 
 
