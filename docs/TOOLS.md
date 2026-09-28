@@ -1254,11 +1254,14 @@ thresholds written into the manifest, before any baseline: `tempo_refused` (auth
 single-tempo rule, run on the file's note-row times, refuses it - the single-BPM limit's class),
 `visible_speed_change`, `gimmick`, `tick_heterogeneous`, `dense`, `jack_dense`, `short_hold_dense`
 (top quarter of the benchmark each), `level_24plus`, `av1`, `p2_upload`, `split_screen` and
-`truth_contested`. Phase 1 is the doubles on single-chart uploads (band C) until bucket #4's side
+`truth_contested`; from v2 also `repo_edited_notes` / `repo_edited_timing` (how the pinned block
+differs from the import `a23cee5`: note rows, or only tags and the header - bench.py reports its
+repo-edited charts apart for the same reason). Phase 1 is the doubles on single-chart uploads (band C) until bucket #4's side
 ledger exists. `jobs` writes a `supervise.py` jobs file: one slot-holding decode per video, or one
 slot-free author per chart, in a salted order with the anchor first. The blind author is told only
 what the upload itself says: the video, the band, the columns, the counter font (P2 atlas for a
-PHOENIX 2 upload), the song title and the level. First freeze (2026-09-28): 585 official slots on 480
+PHOENIX 2 upload), the song title and the level. The tools read the newest manifest; v1 and v2
+(2026-09-28, the second only adding the import strata) hold the same charts, ids and split. First freeze (2026-09-28): 585 official slots on 480
 videos; 565 in the benchmark on 466 videos (123 songs; 464 P1 and 101 P2 uploads; 528 multi-BPM,
 476 with TICKCOUNTS changes), 262 doubles; tune 333 / validate 108 / sealed 124, phase 1 154 / 53 /
 55.
@@ -1305,7 +1308,34 @@ Results go to `work/official-bench/runs/<run>/grade-<split>.json` with the summa
 and each hard class; a validate or sealed grade needs `--look` and writes a capped look row first
 (20 validate, 1 sealed). The D27 under the baseline: 1446 of 1500, kind-aware F1 0.9787 (18 taps
 written as holds, 9 taps and 1 head missed, 8 extras), kind-blind 0.9929, hold-tail F1 0.797, 37 of
-68 hold units exact, 0 absorbed.
+68 hold units exact, 0 absorbed. `jobs --kind author --stage S --with-grade` writes one
+`author-one` job per chart and a last `grade --wait` job: `author-one` exits 75 until its video's
+`decode.json` exists (or the decode run finished that video without one, when the chart is authored
+anyway and fails - scoring zero), so `supervise.py` defers it (`retry_exit [75]`, every 30 minutes,
+up to 400 times) and each chart is authored as soon as its decode lands; `grade --wait` exits 75
+until every chart of the split has an `author.json`. Neither writes the ledger: `grade --record`
+is run by hand.
+
+**`official_stages.py`** (library; stage `v1`) / **`price_ticks.py`** (library: the tick stage)
+The candidates, kept out of the production tools until one is accepted (then ported, with a port
+proof). Stage `v1` is the plan's pipeline: `author_lifted` is `author_new.main` as a function, with
+the single-BPM refusal replaced by a piecewise tempo (at most four segments, each admitted by
+author_new's own rule; each boundary placed in the gap between the segments' rows where the new
+segment's lattice lands on a 48th of a beat; `#BPMS` gets one entry per segment) - on a chart
+author_new admits it writes the same bytes (checked on the D27: identical but for `#TICKCOUNTS`).
+Then `price_ticks.price`: the repair path's own pricing (`tick_repair`: the reads' non-decreasing
+chain, `price_clusters`' plateaus either side of each region and clusters where none separates
+them, the opposite-sign misread refusal, `rate_cluster`'s single integer rate or two split on a
+16th-beat grid, counted with the converter's own lattice step), with `judged=None` so neither
+closure anchor ever prices a region, no tuner, no finisher, no tail moves. On a chart too dense for
+`measure_lag` (the D27 has no isolated tap) the lag is the one under which the most reads agree on
+their stretch's value (the D27: 0.02 s). A last cluster the video fades out on is priced from the
+counter's end-of-video jump - read, 8 or more frames - and reported as `final_jump`, which the
+grader counts apart. A region no plateau brackets keeps the chart's median measured rate, reported.
+Capped at 15 minutes; a file ending more than 25% off the counter's final is refused. On the D27
+(tune): lag 0.02, 55 of 68 regions priced, 1461 of 1500, 44 of 68 hold units exact (baseline 37),
+kind-aware F1 unchanged. Tempo-refused charts: all 11 in the manifest sit on validate or sealed, so
+the lift has no tune chart to be developed on.
 
 ## Verifying
 

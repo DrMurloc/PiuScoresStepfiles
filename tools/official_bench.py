@@ -402,6 +402,32 @@ def mix_of(title):
     return "P2" if "PHOENIX 2" in title else ("P1" if "PHOENIX" in title else ("?" if not title else "older"))
 
 
+IMPORT_REV = "a23cee5"     # simfiles/ as the public mirror had it, before any repair of ours
+
+
+def since_import(data, ssc_rel, tag):
+    """How the pinned block differs from the import's: 'untouched', 'timing' (the note rows are the
+    import's; a tag - TICKCOUNTS, BPMS, ... - or the song header changed) or 'notes' (a note row
+    changed: an extraction- or footage-derived edit, so its notes are not independent truth for an
+    extractor), or 'new' (no such file or block at the import)."""
+    import guards as G
+    try:
+        old = git("show", "%s:simfiles/%s" % (IMPORT_REV, ssc_rel), binary=True)
+    except RuntimeError:
+        return "new"
+    i_new, i_old = G.block_index(data, tag), G.block_index(old, tag)
+    if i_old is None:
+        return "new"
+    h_new, b_new = G.split_blocks(data)
+    h_old, b_old = G.split_blocks(old)
+    if b_new[i_new] == b_old[i_old] and h_new == h_old:
+        return "untouched"
+
+    def notes(b):
+        return "".join((G._kv(b).get("NOTES") or "").split())
+    return "timing" if notes(b_new[i_new]) == notes(b_old[i_old]) else "notes"
+
+
 def _branch_file(ref, path):
     try:
         data = git("show", "%s:%s" % (ref, path), binary=True)
@@ -482,6 +508,7 @@ def cmd_freeze(args):
                 if "error" in s:
                     why.append("truth: " + s["error"])
                 r["truth"] = s
+                r["since_import"] = since_import(data, r["ssc_rel"], r["tag"])
             except Exception as ex:           # a map that names a block the file lacks
                 why.append("truth: %s" % str(ex)[:120])
         if r["anchor"] and "truth" in r:
@@ -538,7 +565,11 @@ def cmd_freeze(args):
         av1="the upload is AV1 (slower decode, softer detail)",
         p2_upload="a PHOENIX 2 upload (the P2 counter font; gated on its own)",
         split_screen="two charts on one video (phase 2: needs bucket #4's side ledger)",
-        truth_contested="The Resistance's file differs from ours in notes or timing, or bucket #2 proposes an identity change")
+        truth_contested="The Resistance's file differs from ours in notes or timing, or bucket #2 proposes an identity change",
+        repo_edited_notes="a note row of the pinned block differs from the import a23cee5 (an extraction- or footage-derived "
+                          "edit: its notes are not independent truth for an extractor - reported apart, as bench.py does)",
+        repo_edited_timing="the pinned block's note rows are the import's but a tag or the song header changed (a tick "
+                           "repair priced from a player's counter: the notes stay independent truth)")
 
     def classes_of(r):
         s, out = r.get("truth") or {}, []
@@ -568,6 +599,10 @@ def cmd_freeze(args):
             out.append("split_screen")
         if r["flags"]:
             out.append("truth_contested")
+        if r.get("since_import") == "notes":
+            out.append("repo_edited_notes")
+        elif r.get("since_import") == "timing":
+            out.append("repo_edited_timing")
         return out
     for r in rows:
         r["classes"] = classes_of(r)
@@ -724,9 +759,15 @@ def cmd_jobs(args):
                              meta=dict(chart=r["chart"], vid=r["vid"], split=r["split"], codec=(r.get("video") or {}).get("codec"),
                                        dur=(r.get("video") or {}).get("dur"))))
         else:
-            out = os.path.join(run_dir(args.run), r["id"])
-            cmd = ["{py}", "{tools}/official_author.py", "author", r["vid"], "--out", out, "--stage", args.stage] + blind_args(r)
-            jobs.append(dict(id=r["id"], cmd=cmd, slot=False, timeout=args.timeout, meta=dict(vid=r["vid"], split=r["split"])))
+            # the wrapper waits for the video's decode (exit 75: supervise defers it and tries again),
+            # then runs the blind author in its own guarded process
+            cmd = ["{py}", "{tools}/official_bench.py", "author-one", "--run", args.run, "--id", r["id"], "--stage", args.stage]
+            jobs.append(dict(id=r["id"], cmd=cmd, slot=False, timeout=args.timeout, retry_exit=[75], retry_after=1800,
+                             retry_limit=400, meta=dict(vid=r["vid"], split=r["split"])))
+    if args.kind == "author" and args.with_grade:
+        jobs.append(dict(id="grade-" + args.split, cmd=["{py}", "{tools}/official_bench.py", "grade", "--run", args.run, "--stage",
+                                                        args.stage, "--split", args.split, "--wait"],
+                         slot=False, timeout=args.timeout, retry_exit=[75], retry_after=1800, retry_limit=400))
     dest = os.path.join(run_dir(args.run), "jobs.jsonl")
     os.makedirs(os.path.dirname(dest), exist_ok=True)
     A.write_text(dest, "".join(json.dumps(j, ensure_ascii=False) + "\n" for j in jobs), encoding="utf-8")
@@ -928,6 +969,12 @@ def grade_chart(row, out_dir):
         prov = (aj or {}).get("provenance") or {}
         rec["closure_free"] = not (prov.get("tuner") or prov.get("closure_regions") or prov.get("final_anchor"))
         rec["closure_free_exact"] = rec["count_exact"] and rec["closure_free"]
+        # a last region priced from the counter's end-of-video jump is a READ bracket, not the anchor,
+        # but it is counted apart so the headline can be read without it
+        rec["final_jump"] = bool(prov.get("final_jump"))
+        rec["priced_regions"] = prov.get("priced_regions")
+        rec["unpriced_regions"] = prov.get("unpriced_regions")
+        rec["windows"] = prov.get("windows")
     rec["shift"] = round(s, 4)
     rec["authored_arrows"] = len(aarrows)
     rec["authored_holds"] = len(aholds)
@@ -1015,7 +1062,10 @@ def summarize(recs):
     n = len(recs)
     s = dict(charts=n, outcomes=dict(Counter(r["outcome"] for r in recs)))
     s["closure_free_exact"] = sum(1 for r in recs if r.get("closure_free_exact"))
+    s["closure_free_exact_no_final_jump"] = sum(1 for r in recs if r.get("closure_free_exact") and not r.get("final_jump"))
     s["count_exact_any"] = sum(1 for r in recs if r.get("count_exact"))
+    s["regions_priced"] = sum(r.get("priced_regions") or 0 for r in recs)
+    s["regions_unpriced"] = sum(r.get("unpriced_regions") or 0 for r in recs)
     s["chart_pass"] = sum(1 for r in recs if r["chart_pass"])
     ta, aa = sum(r["truth_arrows"] for r in recs), sum(r["authored_arrows"] for r in recs)
     km = sum(r["kind_match"] for r in recs)
@@ -1057,6 +1107,11 @@ def cmd_grade(args):
         if not args.look:
             die("a held-out grade is a look: pass --look (it is logged, capped at %d)" % cap)
     rd = run_dir(args.run)
+    if args.wait:
+        pending = [r["id"] for r in rows if not os.path.exists(os.path.join(rd, r["id"], "author.json"))]
+        if pending:
+            print("VERDICT: WAITING for %d of %d charts" % (len(pending), len(rows)))
+            return 75
     recs = []
     hashes = Counter()
     for r in rows:
@@ -1086,7 +1141,9 @@ def cmd_grade(args):
     A.write_json(dest, dict(summary=summ, charts=recs), indent=1, ensure_ascii=False)
     a = summ["all"]
     print("%s %s %s: %d charts %s" % (args.run, args.stage, args.split, a["charts"], a["outcomes"]))
-    print("  closure-free exact %d, count-exact (any) %d, chart pass %d" % (a["closure_free_exact"], a["count_exact_any"], a["chart_pass"]))
+    print("  closure-free exact %d (%d without a final-jump region), count-exact (any) %d, chart pass %d; regions priced %d, "
+          "unpriced %d" % (a["closure_free_exact"], a["closure_free_exact_no_final_jump"], a["count_exact_any"], a["chart_pass"],
+                           a["regions_priced"], a["regions_unpriced"]))
     print("  kind-aware F1 %.3f, kind-blind F1 %.3f (R %.3f P %.3f) @45ms; @30 %.3f @60 %.3f; median chart kind F1 %.4f" % (
         a["kind_f1"], a["blind_f1_45"], a["recall_45"], a["precision_45"], a["blind_f1_30"], a["blind_f1_60"], a["median_chart_kind_f1"]))
     print("  hold-tail F1 %.3f; per-hold-tick exact %.3f (%d of %d units); absorbed regions %d" % (
@@ -1109,9 +1166,48 @@ def cmd_grade(args):
     return 0
 
 
+def decode_finished(run, vid):
+    """True when `run`'s ledger holds a finished row for this video's decode, whatever its verdict."""
+    led = os.path.join(ROOT, "work", "runs", run, "ledger.jsonl")
+    if not os.path.exists(led):
+        return False
+    for line in open(led, encoding="utf-8"):
+        try:
+            r = json.loads(line)
+        except ValueError:
+            continue
+        if r.get("job") == "dec-" + vid and r.get("outcome") in ("exit", "timeout", "launch-error"):
+            return True
+    return False
+
+
+def cmd_author_one(args):
+    """One chart's blind authoring, once its video is decoded (exit 75 until then, which supervise
+    defers). A video whose decode finished without a record is authored anyway - it fails, and the
+    failure scores zero."""
+    m = load_manifest()
+    row = next((r for r in m["charts"] if r["id"] == args.id), None)
+    if row is None:
+        die("no chart %s in the manifest" % args.id)
+    dec = os.path.join(decode_dir(row["vid"]), "decode.json")
+    if not os.path.exists(dec) and not decode_finished(args.decode_run, row["vid"]):
+        print("VERDICT: WAITING for the decode of %s" % row["vid"])
+        return 75
+    out = os.path.join(run_dir(args.run), row["id"])
+    cmd = [sys.executable, "-X", "utf8", "-B", os.path.join(TOOLS, "official_author.py"), "author", row["vid"], "--out", out,
+           "--stage", args.stage] + blind_args(row)
+    r = subprocess.run(cmd, cwd=ROOT)
+    return r.returncode
+
+
 def main():
     p = argparse.ArgumentParser(prog="official_bench.py")
     sub = p.add_subparsers(dest="cmd", required=True)
+    ao = sub.add_parser("author-one")
+    ao.add_argument("--run", required=True)
+    ao.add_argument("--id", required=True)
+    ao.add_argument("--stage", required=True)
+    ao.add_argument("--decode-run", default="official-1-dec-tune")
     sub.add_parser("gate")
     rg = sub.add_parser("register")
     rg.add_argument("--stage", required=True)
@@ -1123,6 +1219,7 @@ def main():
     gr.add_argument("--phase", type=int, default=1)
     gr.add_argument("--look", action="store_true")
     gr.add_argument("--record", action="store_true")
+    gr.add_argument("--wait", action="store_true", help="exit 75 while any chart of the split has no author.json yet")
     f = sub.add_parser("freeze")
     f.add_argument("--version", default="v1")
     f.add_argument("--dry-run", action="store_true")
@@ -1134,7 +1231,10 @@ def main():
     j.add_argument("--split", default="tune")
     j.add_argument("--phase", type=int, default=1)
     j.add_argument("--timeout", type=int, default=10800)
+    j.add_argument("--with-grade", action="store_true")
     args = p.parse_args()
+    if args.cmd == "author-one":
+        return cmd_author_one(args)
     if args.cmd == "jobs":
         return cmd_jobs(args)
     if args.cmd == "gate":

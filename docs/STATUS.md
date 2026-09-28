@@ -610,6 +610,56 @@ AiNqD7lZjiM (Beat of The War S21, 66 decode errors and a stop at 15 s). The owne
 now enforced in every worklist that can ship: Slam D24, which sat in the extraction loop's
 worklist as a PARK, is skipped with its reason.
 
+## The official-footage benchmark, phase 1 (2026-09-28)
+
+Loop bucket #6, the owner's main use case graded on charts the repo already holds: author a chart
+from an Andamiro autoplay upload alone and score it against the file (docs/TOOLS.md, "The
+official-footage benchmark").
+
+**The manifest** (`sources/official-bench/manifest-v2.json`, frozen before any result, sha256
+`6b00248f5c8c8500...`; v2 re-derives v1 and adds how each pinned block differs from the import
+`a23cee5` - the split is identical, `f9105d53cbfb9547`). Of the 585 chart slots on 480 official videos in the video map, 565 are in
+the benchmark - video cached, and the file (pinned by git blob at `f27b6ef`) derives the catalog
+count of the upload's own mix under the pinned converter - on 466 videos, 123 songs: 464 Phoenix 1
+and 101 Phoenix 2 uploads; 447 PHOENIX-pack files, 101 PHOENIX 2, 17 older; 528 with more than one
+BPM and 476 with TICKCOUNTS changes. Out: 16 not count-exact (Imperium D25 -176 the worst) and 4
+uncached. None is quarantined, ORACLE_CONFLICT or owner-revisit; 16 carry `truth_contested`
+(bucket #2's proposed identity rows, or a Resistance file that differs from ours - 1948 S26 and
+Super Akuma Emperor S22 among them, both tune through being named in the plan).
+
+**The split**, by component (title family, video, song file): tune 333 / validate 108 / sealed 124
+(68 / 32 / 24 songs). Tune holds every component with a pinned chart: the D27 dev anchor, the seven
+songs the research ran the extractor on (50 charts), bucket #5's 15 official canaries and 27
+charts named in the docs, code or plan. Phase 1 - the 262 doubles on single-chart uploads, band C,
+until bucket #4's side ledger exists - is 154 / 53 / 55.
+
+**The hard classes**, pre-registered from the files and video headers alone (phase 1 in brackets):
+`tempo_refused` 11 (6), `visible_speed_change` 235 (116), `gimmick` 322 (159),
+`tick_heterogeneous` 157 (78), `dense` 152 (79), `jack_dense` 142 (63), `short_hold_dense` 143
+(71), `level_24plus` 83 (68), `av1` 216 (94), `p2_upload` 101 (44), `split_screen` 203 (0),
+`truth_contested` 16 (7), `repo_edited_notes` 1 (1: Digitalis D24, whose note rows are The
+Resistance's v1.01 fix transplanted on 2026-09-21 - an upstream edit, not a footage one),
+`repo_edited_timing` 0. Every other benchmark file is byte-identical to the import. All 11
+tempo-refused charts fell on validate or sealed by the salted split, so author_new's single-BPM
+limit has no tune chart to be developed on.
+
+**The blind author** reads nothing but its video, its caches, the tools and its own folder, under an
+audit hook that aborts it otherwise (checked against simfiles/, sources/, the video map, the truth
+copies, piu-annotate's artifacts and an anchors file). Unchanged, on the D27 it reproduces 1102 +
+344 = 1446 against 1500; graded: kind-aware note F1 0.9787 (18 taps written as holds, 9 taps and one
+head missed, 8 extras), kind-blind 0.9929, hold-tail F1 0.797, 37 of 68 hold units exact, 0 absorbed.
+The first candidate, `v1` (the lifted tempo and the counter-priced tick stage), prices 55 of its 68
+regions and reaches 1461 with 44 units exact; its last six regions (118.9-134.8 s, the fade-out)
+share no readable plateau with anything and stay unpriced.
+
+**The baseline is not measured yet.** The first decode of the 155 tune videos (combo scan plus sprite
+pass, through the production code into the shared keyed caches) runs under `supervise.py` as
+`official-1-dec-tune`: under tonight's contention a Phoenix 1 h264 scan runs about 12 frames a
+second and a Phoenix 2 AV1 scan about 4, so each video costs roughly 20-60 slot-minutes and the
+run on three slots is a day and a half or more. The baseline and `v1` author runs
+(`official-1-baseline-tune`, `official-1-v1-tune`) wait on it chart by chart, each ending in a
+`grade --wait`; the baseline is recorded in the ledger by hand once they finish.
+
 ## Beyond the census (sized 2026-09-06, listed in full 2026-09-08)
 
 The census was the *blatantly* wrong 121 — its cut was narrow on purpose: taps above the
