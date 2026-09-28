@@ -1,0 +1,5224 @@
+{
+ "counts": {
+  "calib": 20,
+  "families": 63,
+  "heldout": 43,
+  "uploads_calib": 92,
+  "uploads_heldout": 180
+ },
+ "frozen_from": {
+  "bench_sha256": "6b00248f5c8c85009fa956aebc0159b9f103182d0e95a7a80e43ab10e4e2ab7c",
+  "bench_split_sha": "f9105d53cbfb95479e1b081cee193fef007442f9029405a79fd4105a370a9b4e",
+  "bench_version": "v2",
+  "sha256": "d105ed0914481c82a5fbc7ec447d56197c7670ed47a7ccba15cfff65af18d7c7",
+  "spec": "loops/official-1:sources/official-bench/manifest-v2.json"
+ },
+ "gate": {
+  "bpm": 0.1,
+  "octave": "folded into [100, 200), compared at the file's octave",
+  "phase_s": 0.01,
+  "share": 0.95,
+  "unit": "one primary upload per held-out family; a failure, an abstain or a missing audio track scores zero; the denominator is fixed here"
+ },
+ "population": "bucket #6's tune split (in_565, split == tune): 333 charts on 272 uploads, 63 song families",
+ "rule": "song families joined through shared uploads; u = sha256(salt NUL family); the 20 lowest u are calib, the rest heldout; each family's primary upload is its lowest sha256(salt NUL family NUL vid)",
+ "salt": "audio-tempo-v1-2026-09-28",
+ "sha256": "74d26567447a07468157be1ab065d497d52ea7c1a6d75b8fb17f69f78f24bbc6",
+ "songs": [
+  {
+   "family": "phoenix opening",
+   "primary": "7HagMPObZf4",
+   "side": "calib",
+   "u": 0.005986,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "df82fed7d0bb6a3b3642a79a51497155c9911813",
+       "block_sha": "5a7f32e11337a746c5db15b336da63055fb841d74499634feed25f2029b18bcb",
+       "chart": "Phoenix Opening - SHORT CUT - D20",
+       "id": "ob-8a5df9dcc0",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18F65 - [Short Cut] Phoenix Opening/[Short Cut] Phoenix Opening.ssc",
+       "tag": "D20_SHORTCUT"
+      }
+     ],
+     "vid": "7HagMPObZf4"
+    }
+   ]
+  },
+  {
+   "family": "dead end",
+   "primary": "McIhJofVQuk",
+   "side": "calib",
+   "u": 0.015882,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "75ab5c420751c66941ae988ad92caa38bda26534",
+       "block_sha": "e07211105c2102657ef2e1d061ab840713d04cacf2653f20ccb82ae48312920f",
+       "chart": "Dead End D26",
+       "id": "ob-b0b1a53521",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18033.2 - Dead End/Dead End.ssc",
+       "tag": "D26_ARCADE"
+      }
+     ],
+     "vid": "McIhJofVQuk"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "75ab5c420751c66941ae988ad92caa38bda26534",
+       "block_sha": "6020cfad4fe60f06fe06c3a1cc9d6aeb70f74edec73274822e0802037dff2926",
+       "chart": "Dead End D28",
+       "id": "ob-27a5de7d1e",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18033.2 - Dead End/Dead End.ssc",
+       "tag": "D28_ARCADE"
+      }
+     ],
+     "vid": "231kiOCogwk"
+    },
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "75ab5c420751c66941ae988ad92caa38bda26534",
+       "block_sha": "b5b470cd78626312a411b5117ec6cf286f5a47caa1203dc13985c23094aee2da",
+       "chart": "Dead End S18",
+       "id": "ob-dd634c6d0e",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18033.2 - Dead End/Dead End.ssc",
+       "tag": "S18_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "75ab5c420751c66941ae988ad92caa38bda26534",
+       "block_sha": "4d786ed28803707abd9d30448c498ef54bfb29b3f0be421c336cf11348a05efa",
+       "chart": "Dead End S21",
+       "id": "ob-b3a1ccbaec",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18033.2 - Dead End/Dead End.ssc",
+       "tag": "S21_ARCADE"
+      }
+     ],
+     "vid": "s9CeJNtcvS0"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "75ab5c420751c66941ae988ad92caa38bda26534",
+       "block_sha": "42a930c8fe9440c439bf28d7befacfb165e9cd81b6670c607c97f56ebfbefd5d",
+       "chart": "Dead End D22",
+       "id": "ob-f406b5e9d5",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18033.2 - Dead End/Dead End.ssc",
+       "tag": "D22_ARCADE"
+      }
+     ],
+     "vid": "8LRx-JMglgk"
+    },
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "75ab5c420751c66941ae988ad92caa38bda26534",
+       "block_sha": "395dd22a58035e325dea6b05c8f8585674cabfd71fdcfffc071d309e846e0aca",
+       "chart": "Dead End S23",
+       "id": "ob-bb109169c4",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18033.2 - Dead End/Dead End.ssc",
+       "tag": "S23_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "75ab5c420751c66941ae988ad92caa38bda26534",
+       "block_sha": "0df40223e3881c5fe85702e79cdb87ac8d8aa7278ff6df6d10daa03b71ec30f4",
+       "chart": "Dead End S25",
+       "id": "ob-4accad0006",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18033.2 - Dead End/Dead End.ssc",
+       "tag": "S25_ARCADE"
+      }
+     ],
+     "vid": "t-tuy8paTII"
+    }
+   ]
+  },
+  {
+   "family": "halloween party",
+   "primary": "V6SEZGemtH0",
+   "side": "calib",
+   "u": 0.016585,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "33be79c0d885483a7384855b7abafda2bdff9e9b",
+       "block_sha": "6261a7997e70e07b50329c198f95a7f2edb28dbb1dc5ae7b23a9414c2df511a8",
+       "chart": "Halloween Party ~Multiverse~ - SHORT CUT - S14",
+       "id": "ob-39094e5af9",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18F78 - [Short Cut] Halloween Party ~Multiverse~/[Short Cut] Halloween Party ~Multiverse~.ssc",
+       "tag": "S14_SHORTCUT"
+      }
+     ],
+     "vid": "V6SEZGemtH0"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "33be79c0d885483a7384855b7abafda2bdff9e9b",
+       "block_sha": "0bdbad9f2850cf142f4bf62bcf9b887ae35f2509fe1fbfb0453cad79f40e8d79",
+       "chart": "Halloween Party ~Multiverse~ - SHORT CUT - D21",
+       "id": "ob-31f12c4e09",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18F78 - [Short Cut] Halloween Party ~Multiverse~/[Short Cut] Halloween Party ~Multiverse~.ssc",
+       "tag": "D21_SHORTCUT"
+      }
+     ],
+     "vid": "ki9PGRVb1-4"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "33be79c0d885483a7384855b7abafda2bdff9e9b",
+       "block_sha": "8dcd3e9296a924b0565c2f9587c899d2212a9d3f1c72ea934fb89dbdaf4a7c44",
+       "chart": "Halloween Party ~Multiverse~ - SHORT CUT - S21",
+       "id": "ob-24d8ca56fb",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18F78 - [Short Cut] Halloween Party ~Multiverse~/[Short Cut] Halloween Party ~Multiverse~.ssc",
+       "tag": "S21_SHORTCUT"
+      }
+     ],
+     "vid": "ak2HJJBiGEw"
+    }
+   ]
+  },
+  {
+   "family": "e o",
+   "primary": "lLsSlvC-CZs",
+   "side": "calib",
+   "u": 0.024734,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "cbf9aca29276f9a15b133fe29c675884ed4a3e00",
+       "block_sha": "03731baa3f39e2280c69c0e94ada8aaeb5e8b44159150ac6d748ca8d6f1359b2",
+       "chart": "E.O.N S15",
+       "id": "ob-a89dc59082",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18049.7 - E.O.N/E.O.N.ssc",
+       "tag": "S15_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "cbf9aca29276f9a15b133fe29c675884ed4a3e00",
+       "block_sha": "74ade189587fe31b5ddcab96acb6375b44623ec4690f560dd386d7bd3c4600ea",
+       "chart": "E.O.N S17",
+       "id": "ob-2acfbe6cb9",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18049.7 - E.O.N/E.O.N.ssc",
+       "tag": "S17_ARCADE"
+      }
+     ],
+     "vid": "lLsSlvC-CZs"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "cbf9aca29276f9a15b133fe29c675884ed4a3e00",
+       "block_sha": "a4a75d1e6d94e899f65993c1703677a8dfa705db1383b17c04760332bede53fb",
+       "chart": "E.O.N D13",
+       "id": "ob-26c0a2c452",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18049.7 - E.O.N/E.O.N.ssc",
+       "tag": "D13_ARCADE"
+      }
+     ],
+     "vid": "F7REX71U5eE"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "cbf9aca29276f9a15b133fe29c675884ed4a3e00",
+       "block_sha": "82fa46beef4f33be7087fff257f16739372256db96ea35be3ff0657b71164bff",
+       "chart": "E.O.N D21",
+       "id": "ob-39e814cf6a",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18049.7 - E.O.N/E.O.N.ssc",
+       "tag": "D21_ARCADE"
+      }
+     ],
+     "vid": "wbD8QDHxJZw"
+    },
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "cbf9aca29276f9a15b133fe29c675884ed4a3e00",
+       "block_sha": "8f75740b282059e14a78c0aaf34172aa9b112e46f253677eefd7fb45455617c1",
+       "chart": "E.O.N S19",
+       "id": "ob-f42740d1b4",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18049.7 - E.O.N/E.O.N.ssc",
+       "tag": "S19_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "cbf9aca29276f9a15b133fe29c675884ed4a3e00",
+       "block_sha": "8a7a9790c6b9c62bf6e97831e54dbe41c173a08bddc22841bdd0e18c12d45976",
+       "chart": "E.O.N S22",
+       "id": "ob-fc3782d501",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18049.7 - E.O.N/E.O.N.ssc",
+       "tag": "S22_ARCADE"
+      }
+     ],
+     "vid": "a7omthZVdeA"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "cbf9aca29276f9a15b133fe29c675884ed4a3e00",
+       "block_sha": "835fd41fcf99eb52359ac4519c0a698e405129e5cdf3fee3324ae234994d00a3",
+       "chart": "E.O.N D24",
+       "id": "ob-a74426316b",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18049.7 - E.O.N/E.O.N.ssc",
+       "tag": "D24_ARCADE"
+      }
+     ],
+     "vid": "lfiNdYffzRU"
+    }
+   ]
+  },
+  {
+   "family": "deca dance",
+   "primary": "LAg5i3A4KPU",
+   "side": "calib",
+   "u": 0.038723,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "14fc16e1fb5e9491cfdef8668eba162bde658047",
+       "block_sha": "838dadea069d76fb058a7b21d048828927d364f90998e9fd4889d558dc502696",
+       "chart": "Deca Dance D17",
+       "id": "ob-c45a0a12ec",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18057 - Deca Dance/Deca Dance.ssc",
+       "tag": "D17_ARCADE"
+      }
+     ],
+     "vid": "LAg5i3A4KPU"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "14fc16e1fb5e9491cfdef8668eba162bde658047",
+       "block_sha": "86ba73d71018d672e65ef33b5264c78b87f7829dc7faae866efdf1ea3bbb75d1",
+       "chart": "Deca Dance S21",
+       "id": "ob-e6ebbfe3a9",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18057 - Deca Dance/Deca Dance.ssc",
+       "tag": "S21_ARCADE"
+      }
+     ],
+     "vid": "k9zigA68L-s"
+    },
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "14fc16e1fb5e9491cfdef8668eba162bde658047",
+       "block_sha": "3a04cbf1d4bec400151ac39c634faaeb6d8d5c8834cbb6107c3e2ccd9695d7aa",
+       "chart": "Deca Dance S16",
+       "id": "ob-3b31877670",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18057 - Deca Dance/Deca Dance.ssc",
+       "tag": "S16_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "14fc16e1fb5e9491cfdef8668eba162bde658047",
+       "block_sha": "abecd3d4c8adafc53e947c9bb381619bc024152af286eab408a5213a6a34e93e",
+       "chart": "Deca Dance S18",
+       "id": "ob-8873841751",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18057 - Deca Dance/Deca Dance.ssc",
+       "tag": "S18_ARCADE"
+      }
+     ],
+     "vid": "XopaWmjg5ao"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "14fc16e1fb5e9491cfdef8668eba162bde658047",
+       "block_sha": "c4080feee7d8cb04da91b0604f29c41a0a27115c5dcce991b952d1d176a650fe",
+       "chart": "Deca Dance D20",
+       "id": "ob-3ee7112fd6",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18057 - Deca Dance/Deca Dance.ssc",
+       "tag": "D20_ARCADE"
+      }
+     ],
+     "vid": "v6TVW84hmFE"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "14fc16e1fb5e9491cfdef8668eba162bde658047",
+       "block_sha": "3200f772cbc1c9d6431dbe8034e5344ce9ae1868e4ebe394dbfc82296b5e4a9e",
+       "chart": "Deca Dance D23",
+       "id": "ob-2ca61e6dfd",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18057 - Deca Dance/Deca Dance.ssc",
+       "tag": "D23_ARCADE"
+      }
+     ],
+     "vid": "yl-DbSMkbaU"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "14fc16e1fb5e9491cfdef8668eba162bde658047",
+       "block_sha": "af7ab28049d64ffffc00e8c533994321150cfcc5b5b4e0def3432a6d6a90f6e3",
+       "chart": "Deca Dance S13",
+       "id": "ob-21d2cf064c",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18057 - Deca Dance/Deca Dance.ssc",
+       "tag": "S13_ARCADE"
+      }
+     ],
+     "vid": "ycC0hVM0LmM"
+    }
+   ]
+  },
+  {
+   "family": "eternal universe",
+   "primary": "0Utlw-RmG3Q",
+   "side": "calib",
+   "u": 0.05775,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "277187b89bf1b7cbb41515da2eba53801f9e6f7a",
+       "block_sha": "269e074be0675f73f364ca0af6e20ceea899e2c2e787b1739e8c5b6520b4f924",
+       "chart": "Eternal Universe D25",
+       "id": "ob-e6712de19c",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/1730 - Eternal Universe/1730 - Eternal Universe.ssc",
+       "tag": "D25_ARCADE"
+      }
+     ],
+     "vid": "0Utlw-RmG3Q"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "277187b89bf1b7cbb41515da2eba53801f9e6f7a",
+       "block_sha": "c3f98ca61d698693caa28407bc8fe2f26d590e666a9b223238db97610fc3839a",
+       "chart": "Eternal Universe S7",
+       "id": "ob-6c49e2c7fd",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/1730 - Eternal Universe/1730 - Eternal Universe.ssc",
+       "tag": "S7_ARCADE"
+      }
+     ],
+     "vid": "tRSpTHMHSng"
+    },
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "277187b89bf1b7cbb41515da2eba53801f9e6f7a",
+       "block_sha": "b1a9d04110fd8b0e5ec3d0dd4ebba41aa82d1ac0029b7b87aee8051b8aaefbbd",
+       "chart": "Eternal Universe S12",
+       "id": "ob-937e3938d9",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/1730 - Eternal Universe/1730 - Eternal Universe.ssc",
+       "tag": "S12_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "277187b89bf1b7cbb41515da2eba53801f9e6f7a",
+       "block_sha": "0ceb999b7d69e1b93a6930de2e042510011be9e59edf2e7a7e33d2a5a5fd0f77",
+       "chart": "Eternal Universe S16",
+       "id": "ob-b7436db712",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/1730 - Eternal Universe/1730 - Eternal Universe.ssc",
+       "tag": "S16_ARCADE"
+      }
+     ],
+     "vid": "vKBzX34_lQE"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "277187b89bf1b7cbb41515da2eba53801f9e6f7a",
+       "block_sha": "c4f723c7200306431d012d6c6b5c0fd932a38102e37dc5e437ce99d241dfca39",
+       "chart": "Eternal Universe D23",
+       "id": "ob-ab783514c5",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/1730 - Eternal Universe/1730 - Eternal Universe.ssc",
+       "tag": "D23_ARCADE"
+      }
+     ],
+     "vid": "kNbyy_Ty9po"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "277187b89bf1b7cbb41515da2eba53801f9e6f7a",
+       "block_sha": "e1f68a42d9b7afb08a9a12b0aeb85b0a72e59d31093cfc047ad201d5747194c5",
+       "chart": "Eternal Universe D19",
+       "id": "ob-ce9c4eb6e7",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/1730 - Eternal Universe/1730 - Eternal Universe.ssc",
+       "tag": "D19_ARCADE"
+      }
+     ],
+     "vid": "RqbSwj1X7wM"
+    },
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "277187b89bf1b7cbb41515da2eba53801f9e6f7a",
+       "block_sha": "a078188710e1188b119eadffb0b5523ba4ffe7e61d9d1eb8d0a23893d26c695f",
+       "chart": "Eternal Universe S20",
+       "id": "ob-03ac5188f7",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/1730 - Eternal Universe/1730 - Eternal Universe.ssc",
+       "tag": "S20_ARCADE"
+      }
+     ],
+     "vid": "q9qHbubfwkE"
+    }
+   ]
+  },
+  {
+   "family": "big daddy",
+   "primary": "Y5vK_Hm5GcI",
+   "side": "calib",
+   "u": 0.073995,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "5d3634e92c75113d6da7ab5e295f08f1fe7c8b32",
+       "block_sha": "c2a57a0d073c63adbabebd3745deeb7849c95c5f84cb033b23544886e0b6566f",
+       "chart": "Big Daddy S16",
+       "id": "ob-ce4852326f",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18242.3 - Big Daddy/Big Daddy.ssc",
+       "tag": "S16_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "5d3634e92c75113d6da7ab5e295f08f1fe7c8b32",
+       "block_sha": "cfdf5f56d344cc5b6a76a57d62311889fdf0d9843e764b8733db6fa805599f67",
+       "chart": "Big Daddy S19",
+       "id": "ob-b6fd382756",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18242.3 - Big Daddy/Big Daddy.ssc",
+       "tag": "S19_ARCADE"
+      }
+     ],
+     "vid": "Y5vK_Hm5GcI"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "5d3634e92c75113d6da7ab5e295f08f1fe7c8b32",
+       "block_sha": "7d4007af31f13e28efa92214af4ef5e71ce0149eb04e3d91f16a1f12c1e65f31",
+       "chart": "Big Daddy D20",
+       "id": "ob-29939d94d0",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18242.3 - Big Daddy/Big Daddy.ssc",
+       "tag": "D20_ARCADE"
+      }
+     ],
+     "vid": "UiaDWqV2VTA"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "5d3634e92c75113d6da7ab5e295f08f1fe7c8b32",
+       "block_sha": "7afc9df6a66cbbe861c552d8ebcd24da6df06b6698dbe24efeaa0f2b8ccd16cd",
+       "chart": "Big Daddy D23",
+       "id": "ob-aa6630599b",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18242.3 - Big Daddy/Big Daddy.ssc",
+       "tag": "D23_ARCADE"
+      }
+     ],
+     "vid": "dexBj8XdemI"
+    },
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "5d3634e92c75113d6da7ab5e295f08f1fe7c8b32",
+       "block_sha": "90ca26ab7e31c797e36e5f18210560c516ca0bd01cb25d789c5b34fbea00df23",
+       "chart": "Big Daddy S11",
+       "id": "ob-0430395fc0",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18242.3 - Big Daddy/Big Daddy.ssc",
+       "tag": "S11_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "5d3634e92c75113d6da7ab5e295f08f1fe7c8b32",
+       "block_sha": "a15f8464169676862401b7e99b21d99b48f4b3838dee876d6dde17191ab49c76",
+       "chart": "Big Daddy S14",
+       "id": "ob-5957fea626",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18242.3 - Big Daddy/Big Daddy.ssc",
+       "tag": "S14_ARCADE"
+      }
+     ],
+     "vid": "oBYO1dM2__c"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "5d3634e92c75113d6da7ab5e295f08f1fe7c8b32",
+       "block_sha": "891339f64ca09e3cddb2cb2d5e69929517588a9c2fbdb395d26f0e701c746923",
+       "chart": "Big Daddy S21",
+       "id": "ob-196d3d93fc",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18242.3 - Big Daddy/Big Daddy.ssc",
+       "tag": "S21_ARCADE"
+      }
+     ],
+     "vid": "qmjCG-rhk9k"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "5d3634e92c75113d6da7ab5e295f08f1fe7c8b32",
+       "block_sha": "3651edbd9b4ac2d90c8d1f2cb990d416833a9fed8bc6ce0fdd6d5f8b16a52d58",
+       "chart": "Big Daddy D17",
+       "id": "ob-8a272ae9ee",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18242.3 - Big Daddy/Big Daddy.ssc",
+       "tag": "D17_ARCADE"
+      }
+     ],
+     "vid": "Ichd7GVnTFU"
+    }
+   ]
+  },
+  {
+   "family": "passacaglia",
+   "primary": "Lnpsava1kgk",
+   "side": "calib",
+   "u": 0.10972,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "a091ca4ae426ef0d495b269937c3c4723918cc72",
+       "block_sha": "f2a17cfb2ab1832f353990ae03535275d09fbfd5867e8370c17ead906ac41d8d",
+       "chart": "Passacaglia D25",
+       "id": "ob-a15782f78c",
+       "mix": "P1",
+       "ssc_rel": "10 - FIESTA 2/(1) 1303 - Passacaglia/1303 - Passacaglia.ssc",
+       "tag": "D25_ARCADE"
+      }
+     ],
+     "vid": "Lnpsava1kgk"
+    }
+   ]
+  },
+  {
+   "family": "stardream eurobeat",
+   "primary": "zjciQEh2Tr8",
+   "side": "calib",
+   "u": 0.128178,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "9a1464eed65d48a18b8cd6c4760ca7e2c9e410a4",
+       "block_sha": "57a238f336189508fa302426f8c92b2209a4895ae8307906e378048fb974ac3e",
+       "chart": "Stardream -Eurobeat Remix- D23",
+       "id": "ob-4e9b1538a2",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18036 - Stardream -Eurobeat Remix-/Stardream -Eurobeat Remix-.ssc",
+       "tag": "D23_ARCADE"
+      }
+     ],
+     "vid": "zjciQEh2Tr8"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "0997cbf1eb6fe9dcb2e83695d8cd2897e88cf157",
+       "block_sha": "713086f590975d7386407f8d75f86d51d18fde45048489bffcc09e5ae0faeb24",
+       "chart": "Stardream -Eurobeat Remix- - SHORT CUT - D22",
+       "id": "ob-2630c08797",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18F79 - [Short Cut] Stardream -Eurobeat Remix-/[Short Cut] Stardream -Eurobeat Remix-.ssc",
+       "tag": "D22_SHORTCUT"
+      }
+     ],
+     "vid": "2gT9MJ9C-CI"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "0997cbf1eb6fe9dcb2e83695d8cd2897e88cf157",
+       "block_sha": "d2e562528f65c70e07172b4c973e810d6b8e634b27f80a8f81c678c97b29185d",
+       "chart": "Stardream -Eurobeat Remix- - SHORT CUT - D20",
+       "id": "ob-f4c5699974",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18F79 - [Short Cut] Stardream -Eurobeat Remix-/[Short Cut] Stardream -Eurobeat Remix-.ssc",
+       "tag": "D20_SHORTCUT"
+      }
+     ],
+     "vid": "PUoIN7inGdc"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "9a1464eed65d48a18b8cd6c4760ca7e2c9e410a4",
+       "block_sha": "c13fea5c5ef37082b014fa0f8b39487d3144da6bca0240988fe75501e1c83230",
+       "chart": "Stardream -Eurobeat Remix- S12",
+       "id": "ob-dd87bb329b",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18036 - Stardream -Eurobeat Remix-/Stardream -Eurobeat Remix-.ssc",
+       "tag": "S12_ARCADE"
+      }
+     ],
+     "vid": "6ZbDywGKIuE"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "9a1464eed65d48a18b8cd6c4760ca7e2c9e410a4",
+       "block_sha": "e659d5f8fe3ca750059f18766e6cf3837701064cc86f1b9550e4ae26152a1b98",
+       "chart": "Stardream -Eurobeat Remix- D18",
+       "id": "ob-4abb22e158",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18036 - Stardream -Eurobeat Remix-/Stardream -Eurobeat Remix-.ssc",
+       "tag": "D18_ARCADE"
+      }
+     ],
+     "vid": "FrVm9-iQ0Z0"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "9a1464eed65d48a18b8cd6c4760ca7e2c9e410a4",
+       "block_sha": "4718bf7bd586ba7199d2a7638b16830dcb67e01e49b26cea3653906894b0a33f",
+       "chart": "Stardream -Eurobeat Remix- D13",
+       "id": "ob-73cda75b37",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18036 - Stardream -Eurobeat Remix-/Stardream -Eurobeat Remix-.ssc",
+       "tag": "D13_ARCADE"
+      }
+     ],
+     "vid": "Aa6se3hoJbY"
+    },
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "0997cbf1eb6fe9dcb2e83695d8cd2897e88cf157",
+       "block_sha": "5fb93d95144b928d95677c022f7c6aad4563e1cd0b88e7a7ef43d0e2c2df7a3f",
+       "chart": "Stardream -Eurobeat Remix- - SHORT CUT - S18",
+       "id": "ob-ecc6262a4b",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18F79 - [Short Cut] Stardream -Eurobeat Remix-/[Short Cut] Stardream -Eurobeat Remix-.ssc",
+       "tag": "S18_SHORTCUT"
+      },
+      {
+       "band": "R",
+       "blob": "0997cbf1eb6fe9dcb2e83695d8cd2897e88cf157",
+       "block_sha": "a61ee2527b3444a75f5105576f365667be9e54b2aad76c2b62a7b78818dfb3c5",
+       "chart": "Stardream -Eurobeat Remix- - SHORT CUT - S21",
+       "id": "ob-e6291c4e3f",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18F79 - [Short Cut] Stardream -Eurobeat Remix-/[Short Cut] Stardream -Eurobeat Remix-.ssc",
+       "tag": "S21_SHORTCUT"
+      }
+     ],
+     "vid": "m3cljypQ9uo"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "9a1464eed65d48a18b8cd6c4760ca7e2c9e410a4",
+       "block_sha": "e24e7099b204662f1b6ef5df0b74ec4cca75298006534e52b75b9a216496e4f1",
+       "chart": "Stardream -Eurobeat Remix- S21",
+       "id": "ob-622e05184b",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18036 - Stardream -Eurobeat Remix-/Stardream -Eurobeat Remix-.ssc",
+       "tag": "S21_ARCADE"
+      }
+     ],
+     "vid": "Ge3OWPCQbso"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "0997cbf1eb6fe9dcb2e83695d8cd2897e88cf157",
+       "block_sha": "b883abeef52adf4af0baf2bee81ad689d9030ad9eff99eda555a7ac8ccfc1f11",
+       "chart": "Stardream -Eurobeat Remix- - SHORT CUT - D18",
+       "id": "ob-e4d822a1d3",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18F79 - [Short Cut] Stardream -Eurobeat Remix-/[Short Cut] Stardream -Eurobeat Remix-.ssc",
+       "tag": "D18_SHORTCUT"
+      }
+     ],
+     "vid": "GRk_uH0nAkc"
+    },
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "9a1464eed65d48a18b8cd6c4760ca7e2c9e410a4",
+       "block_sha": "d4ce5ae5d8d7823d09fed599c40e3e77feba216fddcdd54a4066417d31b62bc6",
+       "chart": "Stardream -Eurobeat Remix- S17",
+       "id": "ob-f98c2587ff",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18036 - Stardream -Eurobeat Remix-/Stardream -Eurobeat Remix-.ssc",
+       "tag": "S17_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "9a1464eed65d48a18b8cd6c4760ca7e2c9e410a4",
+       "block_sha": "d6369e31749d4ad47e1b5cdbd2a9c9762f9d2df154e4ff9fa0bef5938f46cdac",
+       "chart": "Stardream -Eurobeat Remix- S19",
+       "id": "ob-d79636a85b",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18036 - Stardream -Eurobeat Remix-/Stardream -Eurobeat Remix-.ssc",
+       "tag": "S19_ARCADE"
+      }
+     ],
+     "vid": "EuqdIGnH-2w"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "0997cbf1eb6fe9dcb2e83695d8cd2897e88cf157",
+       "block_sha": "a8b6de6c4fcafe504c9da7bc371b309adb7f2e4aa3ad282b52a5f9daaa982055",
+       "chart": "Stardream -Eurobeat Remix- - SHORT CUT - D14",
+       "id": "ob-2a6946ead6",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18F79 - [Short Cut] Stardream -Eurobeat Remix-/[Short Cut] Stardream -Eurobeat Remix-.ssc",
+       "tag": "D14_SHORTCUT"
+      }
+     ],
+     "vid": "GhDQHnHbs5g"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "9a1464eed65d48a18b8cd6c4760ca7e2c9e410a4",
+       "block_sha": "e1d87cbc470de727919e5a8102aa4a0271e410aaccdc359884ea8b943e6fab9f",
+       "chart": "Stardream -Eurobeat Remix- D20",
+       "id": "ob-047669ea9c",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18036 - Stardream -Eurobeat Remix-/Stardream -Eurobeat Remix-.ssc",
+       "tag": "D20_ARCADE"
+      }
+     ],
+     "vid": "mVVnJEx-MWc"
+    }
+   ]
+  },
+  {
+   "family": "pandora",
+   "primary": "tlxGCsLF-a8",
+   "side": "calib",
+   "u": 0.147703,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "6e2ae5340bad2dbe04e2a3aa980d8ced27f4301a",
+       "block_sha": "b42cb7eb8b193e08a3b4ec9e4f8db53ff2dc89d18590eb2daa02730e986288bb",
+       "chart": "PANDORA D20",
+       "id": "ob-f6aca5db45",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18133 - PANDORA/PANDORA.ssc",
+       "tag": "D20_ARCADE"
+      }
+     ],
+     "vid": "tlxGCsLF-a8"
+    }
+   ]
+  },
+  {
+   "family": "4nt",
+   "primary": "cl-mAe3nCWQ",
+   "side": "calib",
+   "u": 0.148298,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "36fb65085fc2da2a73e8c7dffb9a6d6b40e2b584",
+       "block_sha": "7a2d92be74f039fe17bc78981b72ccf4a550c6a63c110809626805a86ad17af6",
+       "chart": "4NT D24",
+       "id": "ob-19e3feaf5e",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/1734 - 4NT/1734 - 4NT.ssc",
+       "tag": "D24_ARCADE"
+      }
+     ],
+     "vid": "cl-mAe3nCWQ"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "36fb65085fc2da2a73e8c7dffb9a6d6b40e2b584",
+       "block_sha": "c7cd0afa85c4a1d48d044d1061bc1de3be94c4d27a4c2ec5fd7c9bd2ae2e2787",
+       "chart": "4NT D14",
+       "id": "ob-8dfd8cee0c",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/1734 - 4NT/1734 - 4NT.ssc",
+       "tag": "D14_ARCADE"
+      }
+     ],
+     "vid": "zvGHvpcowk0"
+    }
+   ]
+  },
+  {
+   "family": "crush",
+   "primary": "yYOuIkH-HLs",
+   "side": "calib",
+   "u": 0.148818,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "4bfa418d0f6052cfbfad282fc37a81c1b6dd2fcf",
+       "block_sha": "d3291b5387a5034b4d1037369e6695f9738a0ce7749f243170f97162e0ab36b4",
+       "chart": "CRUSH D19",
+       "id": "ob-5997adc848",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18070 - CRUSH/CRUSH.ssc",
+       "tag": "D19_ARCADE"
+      }
+     ],
+     "vid": "yYOuIkH-HLs"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "4bfa418d0f6052cfbfad282fc37a81c1b6dd2fcf",
+       "block_sha": "abd78c22eedc9f59521da0fb3e20a4f95dde6b7b729c4e530011a11d7b4972df",
+       "chart": "CRUSH D22",
+       "id": "ob-db9913849d",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18070 - CRUSH/CRUSH.ssc",
+       "tag": "D22_ARCADE"
+      }
+     ],
+     "vid": "bS9cd34MeMM"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "4bfa418d0f6052cfbfad282fc37a81c1b6dd2fcf",
+       "block_sha": "1496146ebda8c0bed7797639ea532b6b42bd55280804173ba0f27c46e07027ea",
+       "chart": "CRUSH D12",
+       "id": "ob-8fbd8dea67",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18070 - CRUSH/CRUSH.ssc",
+       "tag": "D12_ARCADE"
+      }
+     ],
+     "vid": "81gNGcqajM8"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "4bfa418d0f6052cfbfad282fc37a81c1b6dd2fcf",
+       "block_sha": "6699d58e720224348cdb15051aeda95cd31c7842994bd34f8670d4694686bf79",
+       "chart": "CRUSH S17",
+       "id": "ob-5af336deb6",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18070 - CRUSH/CRUSH.ssc",
+       "tag": "S17_ARCADE"
+      }
+     ],
+     "vid": "6o-aTDvFx2M"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "4bfa418d0f6052cfbfad282fc37a81c1b6dd2fcf",
+       "block_sha": "4ffc5c829ad8661b648fdc1b6711e537792b546e181659541871fe6788193a60",
+       "chart": "CRUSH S20",
+       "id": "ob-830b5692ba",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18070 - CRUSH/CRUSH.ssc",
+       "tag": "S20_ARCADE"
+      }
+     ],
+     "vid": "1YpUVzw9YA0"
+    }
+   ]
+  },
+  {
+   "family": "new rose",
+   "primary": "k8WCu7fIlpg",
+   "side": "calib",
+   "u": 0.179397,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "82c0b8810cbbcdfbf1a64d11e0d9539292ae7456",
+       "block_sha": "465f2a2a43f8c7753a611565df7916d98b1c82ad11be0d9b514ee87e1809e450",
+       "chart": "New Rose D20",
+       "id": "ob-90c5be294e",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18060 - New Rose/New Rose.ssc",
+       "tag": "D20_ARCADE"
+      }
+     ],
+     "vid": "k8WCu7fIlpg"
+    },
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "82c0b8810cbbcdfbf1a64d11e0d9539292ae7456",
+       "block_sha": "7c92f52b73e08868999dda9145c1813894d89e2fda43255f5b3fbd9c465863de",
+       "chart": "New Rose S11",
+       "id": "ob-d18dcbe8f4",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18060 - New Rose/New Rose.ssc",
+       "tag": "S11_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "82c0b8810cbbcdfbf1a64d11e0d9539292ae7456",
+       "block_sha": "d634fdeee89262adb874a6e552c0c121034abf68b2fc60249087453a7dae7a33",
+       "chart": "New Rose S16",
+       "id": "ob-d871bd0ec1",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18060 - New Rose/New Rose.ssc",
+       "tag": "S16_ARCADE"
+      }
+     ],
+     "vid": "2L8fUMfS_rk"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "82c0b8810cbbcdfbf1a64d11e0d9539292ae7456",
+       "block_sha": "283bfc7c9e282d324aa190e05a11303a946462edff07db541006d0f4ac71427e",
+       "chart": "New Rose D23",
+       "id": "ob-e891b0b861",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18060 - New Rose/New Rose.ssc",
+       "tag": "D23_ARCADE"
+      }
+     ],
+     "vid": "AOvdg-Vpc8U"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "82c0b8810cbbcdfbf1a64d11e0d9539292ae7456",
+       "block_sha": "1ca62113177afdc46f65b1fd659a6368888973e58f8959f2819cd49e5ec5f9f7",
+       "chart": "New Rose D17",
+       "id": "ob-01956530bc",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18060 - New Rose/New Rose.ssc",
+       "tag": "D17_ARCADE"
+      }
+     ],
+     "vid": "RWKKESbgNsY"
+    },
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "82c0b8810cbbcdfbf1a64d11e0d9539292ae7456",
+       "block_sha": "4b7d3cc7cc4f64e60ad8ca24f8e8ee3627eaa9b0d37ad461b83dc51118609acf",
+       "chart": "New Rose S19",
+       "id": "ob-dbfaa619a1",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18060 - New Rose/New Rose.ssc",
+       "tag": "S19_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "82c0b8810cbbcdfbf1a64d11e0d9539292ae7456",
+       "block_sha": "895c4ed0135dff2ce9e0e7b63cc872857e2c9f8d41c95ba3522f96951143cc1c",
+       "chart": "New Rose S21",
+       "id": "ob-87d54e75ae",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18060 - New Rose/New Rose.ssc",
+       "tag": "S21_ARCADE"
+      }
+     ],
+     "vid": "E1vbZKpuuCk"
+    }
+   ]
+  },
+  {
+   "family": "extreme music",
+   "primary": "TzQ0WH4nn90",
+   "side": "calib",
+   "u": 0.201752,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "1aa0fa9ccab8cbba0ee15a075d3d7b9bcc7c4f58",
+       "block_sha": "64794a3e060dec492f84fa46efaa92968826c34e013d6a9edc0b7e21127ff5c9",
+       "chart": "Extreme Music School 2nd period feat. Nanahira D19",
+       "id": "ob-27c44df429",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18244.5 - Extreme Music School 2nd period feat. Nanahira/Extreme Music School 2nd period feat. Nanahira.ssc",
+       "tag": "D19_ARCADE"
+      }
+     ],
+     "vid": "TzQ0WH4nn90"
+    },
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "c17ff70c105c2b3d5e6942164c7d725909d0604b",
+       "block_sha": "1c3832b00f41c0d4f9977d3c91502e88662ebb83d4b64018bbc25354d7e9312b",
+       "chart": "Extreme Music School 1st period feat. Nanahira S15",
+       "id": "ob-ad6934413c",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18244.4 - Extreme Music School 1st period feat. Nanahira/Extreme Music School 1st period feat. Nanahira.ssc",
+       "tag": "S15_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "c17ff70c105c2b3d5e6942164c7d725909d0604b",
+       "block_sha": "471b1712ffc215d6ac6ae8257bb2d00a7238a205eee483b8c8252ce9e541f592",
+       "chart": "Extreme Music School 1st period feat. Nanahira S18",
+       "id": "ob-ce5f74087c",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18244.4 - Extreme Music School 1st period feat. Nanahira/Extreme Music School 1st period feat. Nanahira.ssc",
+       "tag": "S18_ARCADE"
+      }
+     ],
+     "vid": "_RHQwbnGUBs"
+    },
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "1aa0fa9ccab8cbba0ee15a075d3d7b9bcc7c4f58",
+       "block_sha": "7992c73b3856d2719af58948cf4d64b405aba6c674b75d4e567802dc7b987a71",
+       "chart": "Extreme Music School 2nd period feat. Nanahira S22",
+       "id": "ob-58d9ad4eab",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18244.5 - Extreme Music School 2nd period feat. Nanahira/Extreme Music School 2nd period feat. Nanahira.ssc",
+       "tag": "S22_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "1aa0fa9ccab8cbba0ee15a075d3d7b9bcc7c4f58",
+       "block_sha": "8fe4bbdfe3f7e68e9f18ee3a37c4879d4ea3c8cdf037383e50d0f8a3039c5fb5",
+       "chart": "Extreme Music School 2nd period feat. Nanahira S24",
+       "id": "ob-6e6c152d92",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18244.5 - Extreme Music School 2nd period feat. Nanahira/Extreme Music School 2nd period feat. Nanahira.ssc",
+       "tag": "S24_ARCADE"
+      }
+     ],
+     "vid": "c3bDJTkXbvk"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "c17ff70c105c2b3d5e6942164c7d725909d0604b",
+       "block_sha": "87d232851f8dd5f9cca5ff000f402b172e740dd85651bd9af52a79cc84aff5ad",
+       "chart": "Extreme Music School 1st period feat. Nanahira D23",
+       "id": "ob-b7438b0e8b",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18244.4 - Extreme Music School 1st period feat. Nanahira/Extreme Music School 1st period feat. Nanahira.ssc",
+       "tag": "D23_ARCADE"
+      }
+     ],
+     "vid": "zf0Y2pvantk"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "1aa0fa9ccab8cbba0ee15a075d3d7b9bcc7c4f58",
+       "block_sha": "d1b3f360505d3339e99cf46757f78015ed652d74c891c52ba146899d36540462",
+       "chart": "Extreme Music School 2nd period feat. Nanahira D24",
+       "id": "ob-9d7f16861c",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18244.5 - Extreme Music School 2nd period feat. Nanahira/Extreme Music School 2nd period feat. Nanahira.ssc",
+       "tag": "D24_ARCADE"
+      }
+     ],
+     "vid": "F_pCyj1uQkA"
+    },
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "c17ff70c105c2b3d5e6942164c7d725909d0604b",
+       "block_sha": "efb900ebda5833884dcc29f072bdaa475fa15d4e55c828ac64ab15119aa037ae",
+       "chart": "Extreme Music School 1st period feat. Nanahira S20",
+       "id": "ob-557f32dc6f",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18244.4 - Extreme Music School 1st period feat. Nanahira/Extreme Music School 1st period feat. Nanahira.ssc",
+       "tag": "S20_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "c17ff70c105c2b3d5e6942164c7d725909d0604b",
+       "block_sha": "1fd456884a0f58bfcf773ed02542c0ebfebfe69862b3846eee4e2584db34b579",
+       "chart": "Extreme Music School 1st period feat. Nanahira S23",
+       "id": "ob-a10c91e7fe",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18244.4 - Extreme Music School 1st period feat. Nanahira/Extreme Music School 1st period feat. Nanahira.ssc",
+       "tag": "S23_ARCADE"
+      }
+     ],
+     "vid": "vieey67b6TU"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "c17ff70c105c2b3d5e6942164c7d725909d0604b",
+       "block_sha": "8ad352f579d654abeb06ac7cb43844fb8a63b6daca2c480ee52d29753e3878dc",
+       "chart": "Extreme Music School 1st period feat. Nanahira D20",
+       "id": "ob-4e6dc40850",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18244.4 - Extreme Music School 1st period feat. Nanahira/Extreme Music School 1st period feat. Nanahira.ssc",
+       "tag": "D20_ARCADE"
+      }
+     ],
+     "vid": "pU3Y6jXH2DA"
+    },
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "1aa0fa9ccab8cbba0ee15a075d3d7b9bcc7c4f58",
+       "block_sha": "fb972235388077bc146972abe46ce826689dd605aca2ae6dc4ea023b706f80e2",
+       "chart": "Extreme Music School 2nd period feat. Nanahira S16",
+       "id": "ob-626b6647b2",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18244.5 - Extreme Music School 2nd period feat. Nanahira/Extreme Music School 2nd period feat. Nanahira.ssc",
+       "tag": "S16_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "1aa0fa9ccab8cbba0ee15a075d3d7b9bcc7c4f58",
+       "block_sha": "05433d93763175734169af9500c6bf373a6c25cdd4d82c8991aed3d390be2e1f",
+       "chart": "Extreme Music School 2nd period feat. Nanahira S18",
+       "id": "ob-bb032b0e8a",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18244.5 - Extreme Music School 2nd period feat. Nanahira/Extreme Music School 2nd period feat. Nanahira.ssc",
+       "tag": "S18_ARCADE"
+      }
+     ],
+     "vid": "1MeRWRnPIiU"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "1aa0fa9ccab8cbba0ee15a075d3d7b9bcc7c4f58",
+       "block_sha": "43aa5cba38ed74ba58c1d40037b0880b9231e1bbb36d13271c744e24963e32f4",
+       "chart": "Extreme Music School 2nd period feat. Nanahira D26",
+       "id": "ob-666b428080",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18244.5 - Extreme Music School 2nd period feat. Nanahira/Extreme Music School 2nd period feat. Nanahira.ssc",
+       "tag": "D26_ARCADE"
+      }
+     ],
+     "vid": "fugqt7xpEiU"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "c17ff70c105c2b3d5e6942164c7d725909d0604b",
+       "block_sha": "f36fd52a5d02b56fb9e39f70f3428d5890ad8fd7e9c9f48c52f25006e1ba19a1",
+       "chart": "Extreme Music School 1st period feat. Nanahira D25",
+       "id": "ob-3fb4f891ef",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18244.4 - Extreme Music School 1st period feat. Nanahira/Extreme Music School 1st period feat. Nanahira.ssc",
+       "tag": "D25_ARCADE"
+      }
+     ],
+     "vid": "Cwzjym2d4ZQ"
+    }
+   ]
+  },
+  {
+   "family": "district v",
+   "primary": "bw24IC4zdRI",
+   "side": "calib",
+   "u": 0.207497,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "8d9b2ff7efc306ca71c09fd6cbe28c61ae544e3f",
+       "block_sha": "5c661e603b20d38ba0077475cd5f8549c45b0a37afd4865d3fc3c27c95c1eca2",
+       "chart": "DISTRICT V D24",
+       "id": "ob-99d9e2335e",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18D10 - [Remix] DISTRICT V/[Remix] DISTRICT V.ssc",
+       "tag": "D24_REMIX"
+      }
+     ],
+     "vid": "bw24IC4zdRI"
+    },
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "8d9b2ff7efc306ca71c09fd6cbe28c61ae544e3f",
+       "block_sha": "8093eaa1f7df98afdc6ba5c31e94b5bca7d8a82df0a4dcdc5663d36c1eac12a0",
+       "chart": "DISTRICT V S13",
+       "id": "ob-f201441bd4",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18D10 - [Remix] DISTRICT V/[Remix] DISTRICT V.ssc",
+       "tag": "S13_REMIX"
+      },
+      {
+       "band": "R",
+       "blob": "8d9b2ff7efc306ca71c09fd6cbe28c61ae544e3f",
+       "block_sha": "6bd49f4b6623e3ff70ee3fc56a3d215961e5624b14866dc85880716037da5769",
+       "chart": "DISTRICT V S18",
+       "id": "ob-c4b237f2ee",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18D10 - [Remix] DISTRICT V/[Remix] DISTRICT V.ssc",
+       "tag": "S18_REMIX"
+      }
+     ],
+     "vid": "h43comtqH3Y"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "8d9b2ff7efc306ca71c09fd6cbe28c61ae544e3f",
+       "block_sha": "a3d07805df1f8cbe04b9d5c2b97dad246fcc51c7dc285bd555463672e168f28a",
+       "chart": "DISTRICT V S22",
+       "id": "ob-360db926c4",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18D10 - [Remix] DISTRICT V/[Remix] DISTRICT V.ssc",
+       "tag": "S22_REMIX"
+      }
+     ],
+     "vid": "bbX4kIYE5p4"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "8d9b2ff7efc306ca71c09fd6cbe28c61ae544e3f",
+       "block_sha": "84c364e0a5891e43977b4e9863491d94f80bb0432268761133ef796531bbdd5c",
+       "chart": "DISTRICT V D20",
+       "id": "ob-83ac338f44",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18D10 - [Remix] DISTRICT V/[Remix] DISTRICT V.ssc",
+       "tag": "D20_REMIX"
+      }
+     ],
+     "vid": "BHGf3bnt7WE"
+    }
+   ]
+  },
+  {
+   "family": "duel",
+   "primary": "9xoJ4M4ii2M",
+   "side": "calib",
+   "u": 0.23163,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "11df8f2f54874536f2b8366d18c7fe8528f6731c",
+       "block_sha": "f2e1fda90498cc9067fae90c14fc58521b620bf025b5e4d466e28cfbfce63d6b",
+       "chart": "DUEL S10",
+       "id": "ob-adc11c903a",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18036.5 - DUEL/DUEL.ssc",
+       "tag": "S10_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "11df8f2f54874536f2b8366d18c7fe8528f6731c",
+       "block_sha": "3149609157c8b4252a04acbe5fd2bb3cdc7663c2e18f4aafbca0ec322fccdf1f",
+       "chart": "DUEL S13",
+       "id": "ob-66ddc7db2f",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18036.5 - DUEL/DUEL.ssc",
+       "tag": "S13_ARCADE"
+      }
+     ],
+     "vid": "9xoJ4M4ii2M"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "e930e08a51a747b1abcc7b5765682f4240497c30",
+       "block_sha": "66e21037fac29be5088dc8d1187a69512252aac23d75d60d2a656ed9a807ca76",
+       "chart": "DUEL - SHORT CUT - D18",
+       "id": "ob-2907d677f9",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18F81 - [Short Cut] DUEL/[Short Cut] DUEL.ssc",
+       "tag": "D18_SHORTCUT"
+      }
+     ],
+     "vid": "2ddTWCxvIrY"
+    },
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "11df8f2f54874536f2b8366d18c7fe8528f6731c",
+       "block_sha": "fabdd84a21adf5d9b0650fb0c8effb9ae989017eb261c7d77eb6bf7034c94bc1",
+       "chart": "DUEL S21",
+       "id": "ob-5ab33d6fb8",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18036.5 - DUEL/DUEL.ssc",
+       "tag": "S21_ARCADE"
+      }
+     ],
+     "vid": "-dBK_zeBkbY"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "11df8f2f54874536f2b8366d18c7fe8528f6731c",
+       "block_sha": "ea1fef5e5e40c4872a25e01ed2041010a1cd33997added8327e7745648ec67c2",
+       "chart": "DUEL D14",
+       "id": "ob-6a06bf84de",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18036.5 - DUEL/DUEL.ssc",
+       "tag": "D14_ARCADE"
+      }
+     ],
+     "vid": "vUqfMCLWXgc"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "e930e08a51a747b1abcc7b5765682f4240497c30",
+       "block_sha": "d7576b3707e2a7e572f43172105d6fe736a6880867c04d7d0af7a470c89a1f62",
+       "chart": "DUEL - SHORT CUT - D21",
+       "id": "ob-37acfe8c7d",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18F81 - [Short Cut] DUEL/[Short Cut] DUEL.ssc",
+       "tag": "D21_SHORTCUT"
+      }
+     ],
+     "vid": "5HCKFh9iCXE"
+    },
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "11df8f2f54874536f2b8366d18c7fe8528f6731c",
+       "block_sha": "32c9154e5e28cb10f3ac886f79610d907386777ee635b8ad5b24fad158905fab",
+       "chart": "DUEL S16",
+       "id": "ob-3e9ce43798",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18036.5 - DUEL/DUEL.ssc",
+       "tag": "S16_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "11df8f2f54874536f2b8366d18c7fe8528f6731c",
+       "block_sha": "5b2b6b22d9640f333ab724acd43600507a87862591be165c7b40b2c26893cea8",
+       "chart": "DUEL S18",
+       "id": "ob-dffabab52f",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18036.5 - DUEL/DUEL.ssc",
+       "tag": "S18_ARCADE"
+      }
+     ],
+     "vid": "Dvqixyh0y-k"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "11df8f2f54874536f2b8366d18c7fe8528f6731c",
+       "block_sha": "e9b56c49f37c0f846e33fa522adc763b48cc453cfef8e22ad9ccec84f50f7ab5",
+       "chart": "DUEL D18",
+       "id": "ob-4faa0045ad",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18036.5 - DUEL/DUEL.ssc",
+       "tag": "D18_ARCADE"
+      }
+     ],
+     "vid": "SFSMoYJ_2l8"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "e930e08a51a747b1abcc7b5765682f4240497c30",
+       "block_sha": "6b3a1cd669bdf992413e301748f3ec897fa04e340259651e231d0a2e55922feb",
+       "chart": "DUEL - SHORT CUT - S21",
+       "id": "ob-2a1e0c6a20",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18F81 - [Short Cut] DUEL/[Short Cut] DUEL.ssc",
+       "tag": "S21_SHORTCUT"
+      }
+     ],
+     "vid": "GPNZB1zuJX4"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "e930e08a51a747b1abcc7b5765682f4240497c30",
+       "block_sha": "a396b5b59bfdce5438ea84f6384fec2f4ab52da4ddf6ff5bd0e4cb5e9aea2ddb",
+       "chart": "DUEL - SHORT CUT - D23",
+       "id": "ob-bc4bb20830",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18F81 - [Short Cut] DUEL/[Short Cut] DUEL.ssc",
+       "tag": "D23_SHORTCUT"
+      }
+     ],
+     "vid": "C4CISWek2KE"
+    },
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "e930e08a51a747b1abcc7b5765682f4240497c30",
+       "block_sha": "d477fc5dc9983309b1514c30db3d0bd4c8bd56cff22fc9d256343f3863306cd3",
+       "chart": "DUEL - SHORT CUT - S16",
+       "id": "ob-d8f882657e",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18F81 - [Short Cut] DUEL/[Short Cut] DUEL.ssc",
+       "tag": "S16_SHORTCUT"
+      },
+      {
+       "band": "R",
+       "blob": "e930e08a51a747b1abcc7b5765682f4240497c30",
+       "block_sha": "670688aee56eacabffa7af244c03cdf8ec0b90ffc02bb76697371f287559983e",
+       "chart": "DUEL - SHORT CUT - S19",
+       "id": "ob-b0af386214",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18F81 - [Short Cut] DUEL/[Short Cut] DUEL.ssc",
+       "tag": "S19_SHORTCUT"
+      }
+     ],
+     "vid": "V40Rdfg1f14"
+    }
+   ]
+  },
+  {
+   "family": "fracture temporelle",
+   "primary": "MgVslBPE4bg",
+   "side": "calib",
+   "u": 0.237265,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "1d292372be8dca8b81541eac062b68384f9bcd4f",
+       "block_sha": "3a8b6f5e590d060927497063167fa5c436664808beb64dbe7a4da9c1d2b8e971",
+       "chart": "Fracture Temporelle S15",
+       "id": "ob-a69b96286b",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/1722 - Fracture Temporelle/1722 - Fracture Temporelle.ssc",
+       "tag": "S15_ARCADE"
+      }
+     ],
+     "vid": "MgVslBPE4bg"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "1d292372be8dca8b81541eac062b68384f9bcd4f",
+       "block_sha": "32ef2c9d4eacad250605c68495502f1abcaf9f0da4dca04a582ff1e5f8430c93",
+       "chart": "Fracture Temporelle S21",
+       "id": "ob-7bb5b38b4d",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/1722 - Fracture Temporelle/1722 - Fracture Temporelle.ssc",
+       "tag": "S21_ARCADE"
+      }
+     ],
+     "vid": "2LkQ7J3NgnE"
+    }
+   ]
+  },
+  {
+   "family": "silver beat",
+   "primary": "gsmEhBadfOY",
+   "side": "calib",
+   "u": 0.265209,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "f829fbce4baebc63e064a40388fcd341b3523c38",
+       "block_sha": "af1c0ebda89bb8117abda6c4d6bc62d9fd2af863cffe12a57c5478f4cb103ca7",
+       "chart": "Silver Beat feat. ChisaUezono D22",
+       "id": "ob-a77500145c",
+       "mix": "P1",
+       "ssc_rel": "13 - PRIME 2/1511 - Silver Beat feat. ChisaUezono/1511 - Silver Beat feat. ChisaUezono.ssc",
+       "tag": "D22_ARCADE"
+      }
+     ],
+     "vid": "gsmEhBadfOY"
+    }
+   ]
+  },
+  {
+   "family": "megaheartz",
+   "primary": "TDBVx4vCkyo",
+   "side": "calib",
+   "u": 0.283427,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "288ca828b5487c25a1eb39070c22ebb696e7db31",
+       "block_sha": "685ae0b10dedd9520247520d4dcae58a8fe0daf12b724222741c97f831fd8499",
+       "chart": "MEGAHEARTZ S21",
+       "id": "ob-eba5d2b647",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18049.5 - MEGAHEARTZ/MEGAHEARTZ.ssc",
+       "tag": "S21_ARCADE"
+      }
+     ],
+     "vid": "TDBVx4vCkyo"
+    }
+   ]
+  },
+  {
+   "family": "festival of",
+   "primary": "_-jMwm5m7Ik",
+   "side": "calib",
+   "u": 0.295723,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "987fa6bc37a3b7f6f6fadf62c1b9534d52e771f4",
+       "block_sha": "c369f611d4144af274df431bdcbca15b42ea6837f188b24c16609e29ac11e369",
+       "chart": "Festival of Death Moon D23",
+       "id": "ob-2ae094f1fb",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/1701 - Festival of Death Moon/1701 - Festival of Death Moon.ssc",
+       "tag": "D23_ARCADE"
+      }
+     ],
+     "vid": "_-jMwm5m7Ik"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "987fa6bc37a3b7f6f6fadf62c1b9534d52e771f4",
+       "block_sha": "d09df9eae3d75956efd1ccfb4d77821309710bdaf54f06f928cdf1abc4e894e2",
+       "chart": "Festival of Death Moon D11",
+       "id": "ob-f5bc54d26c",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/1701 - Festival of Death Moon/1701 - Festival of Death Moon.ssc",
+       "tag": "D11_ARCADE"
+      }
+     ],
+     "vid": "A5TlaIpbjMQ"
+    },
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "987fa6bc37a3b7f6f6fadf62c1b9534d52e771f4",
+       "block_sha": "4770d852693fa40bd686041cd3516c134450bc413ac03e28e3853c5ee55f0fea",
+       "chart": "Festival of Death Moon S18",
+       "id": "ob-59c62dae70",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/1701 - Festival of Death Moon/1701 - Festival of Death Moon.ssc",
+       "tag": "S18_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "987fa6bc37a3b7f6f6fadf62c1b9534d52e771f4",
+       "block_sha": "8e841f12d2ec6a55ad6c7a89d40717ade5b25662d91f9c936226b06cbf65235c",
+       "chart": "Festival of Death Moon S21",
+       "id": "ob-da6287c07a",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/1701 - Festival of Death Moon/1701 - Festival of Death Moon.ssc",
+       "tag": "S21_ARCADE"
+      }
+     ],
+     "vid": "rqlHMFihnqw"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "987fa6bc37a3b7f6f6fadf62c1b9534d52e771f4",
+       "block_sha": "127b8fab845f6041ea04b4206cdc3045338ff083400aba6ea09c3b038d373086",
+       "chart": "Festival of Death Moon D19",
+       "id": "ob-1df09d0664",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/1701 - Festival of Death Moon/1701 - Festival of Death Moon.ssc",
+       "tag": "D19_ARCADE"
+      }
+     ],
+     "vid": "LNOec0cHsJQ"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "987fa6bc37a3b7f6f6fadf62c1b9534d52e771f4",
+       "block_sha": "73e6c2705f0bd3fbe40ada462249cb008a88c6c716c54de17e140c60bdcac4fa",
+       "chart": "Festival of Death Moon D15",
+       "id": "ob-7f4c9e197f",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/1701 - Festival of Death Moon/1701 - Festival of Death Moon.ssc",
+       "tag": "D15_ARCADE"
+      }
+     ],
+     "vid": "WoUOp4F94r4"
+    },
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "987fa6bc37a3b7f6f6fadf62c1b9534d52e771f4",
+       "block_sha": "4efb7075bdae581a7c1a497fb1b1c1cdb90120f672d5525dbd84165e63c45c99",
+       "chart": "Festival of Death Moon S11",
+       "id": "ob-44be4440ae",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/1701 - Festival of Death Moon/1701 - Festival of Death Moon.ssc",
+       "tag": "S11_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "987fa6bc37a3b7f6f6fadf62c1b9534d52e771f4",
+       "block_sha": "a5fd5f8e048e01fe7545cfd7ae52ee1b2a9d9ca98bffd58b0884c8054f828d15",
+       "chart": "Festival of Death Moon S14",
+       "id": "ob-5d12467504",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/1701 - Festival of Death Moon/1701 - Festival of Death Moon.ssc",
+       "tag": "S14_ARCADE"
+      }
+     ],
+     "vid": "QIeWnhRnBPc"
+    }
+   ]
+  },
+  {
+   "family": "punishment restaurant",
+   "primary": "Mn_Sfeai670",
+   "side": "heldout",
+   "u": 0.303287,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "39ccc12c687479687f903726d53b24b90ad1b51f",
+       "block_sha": "198f4079a9cdd15970d4ff4e7b9c8ea31a9e989bac34568882e0862ae5273288",
+       "chart": "Punishment Restaurant D14",
+       "id": "ob-ec75a9c72f",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19010 - Punishment Restaurant/19010 - Punishment Restaurant.ssc",
+       "tag": "D14_ARCADE"
+      }
+     ],
+     "vid": "Mn_Sfeai670"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "39ccc12c687479687f903726d53b24b90ad1b51f",
+       "block_sha": "781342e22a1339a9aba7e4ad0a185ea6fcb2a1393a1f1afa853ad67163a76e80",
+       "chart": "Punishment Restaurant S21",
+       "id": "ob-91dadc9b9e",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19010 - Punishment Restaurant/19010 - Punishment Restaurant.ssc",
+       "tag": "S21_ARCADE"
+      }
+     ],
+     "vid": "zq-HqILd7ic"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "39ccc12c687479687f903726d53b24b90ad1b51f",
+       "block_sha": "f5c306fa5ea0b5a0134252f6bee3f84ede49d843aa1407f2c50e1023fba321a8",
+       "chart": "Punishment Restaurant D18",
+       "id": "ob-588cf3efab",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19010 - Punishment Restaurant/19010 - Punishment Restaurant.ssc",
+       "tag": "D18_ARCADE"
+      }
+     ],
+     "vid": "fTf971JH6gU"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "39ccc12c687479687f903726d53b24b90ad1b51f",
+       "block_sha": "395a7d4c1976f1505a966dff2c60be7b3eb22a16c8b875b4d3c9fc88dfbe94c8",
+       "chart": "Punishment Restaurant S8",
+       "id": "ob-03eb7248df",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19010 - Punishment Restaurant/19010 - Punishment Restaurant.ssc",
+       "tag": "S8_ARCADE"
+      }
+     ],
+     "vid": "mJmKZmOl6pE"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "39ccc12c687479687f903726d53b24b90ad1b51f",
+       "block_sha": "5047c9eac070bbf3ace9dd92bcf00a5bc01ef4e1cb5e2258107fb774b7fc7926",
+       "chart": "Punishment Restaurant D22",
+       "id": "ob-674b6237da",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19010 - Punishment Restaurant/19010 - Punishment Restaurant.ssc",
+       "tag": "D22_ARCADE"
+      }
+     ],
+     "vid": "aVV0GY8X71c"
+    },
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "39ccc12c687479687f903726d53b24b90ad1b51f",
+       "block_sha": "179e8ef4a1a5281b6163b362be21291b8643adee6cf898f642453fc3f650cd22",
+       "chart": "Punishment Restaurant S11",
+       "id": "ob-d38c6f4f4e",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19010 - Punishment Restaurant/19010 - Punishment Restaurant.ssc",
+       "tag": "S11_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "39ccc12c687479687f903726d53b24b90ad1b51f",
+       "block_sha": "61477fb7be2664fe6937514f81d25373547d98d08ecfa6509f39855d6d5f99c6",
+       "chart": "Punishment Restaurant S17",
+       "id": "ob-78c5112793",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19010 - Punishment Restaurant/19010 - Punishment Restaurant.ssc",
+       "tag": "S17_ARCADE"
+      }
+     ],
+     "vid": "FZ902iMQs3w"
+    }
+   ]
+  },
+  {
+   "family": "doofsenc",
+   "primary": "mbaS5VDogpI",
+   "side": "heldout",
+   "u": 0.307601,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "e0c2208109455c26ecec7d711fa6301904d56489",
+       "block_sha": "5c3845c749b20c7fcab3e0bdfe03cfac67d17003e1a52211c15d03d5d5be4a5a",
+       "chart": "†DOOF†SENC† D23",
+       "id": "ob-6314408a28",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18242.6 - DOOFSENC/DOOFSENC.ssc",
+       "tag": "D23_ARCADE"
+      }
+     ],
+     "vid": "mbaS5VDogpI"
+    },
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "e0c2208109455c26ecec7d711fa6301904d56489",
+       "block_sha": "b5aacf86215919cbe1c17021af24523a8a283442bcb15b7d3e4fce544980a7d2",
+       "chart": "†DOOF†SENC† S15",
+       "id": "ob-ef7a74dc55",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18242.6 - DOOFSENC/DOOFSENC.ssc",
+       "tag": "S15_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "e0c2208109455c26ecec7d711fa6301904d56489",
+       "block_sha": "eb2b5e766683027dde70d73e028e7b85884b448e8ced03b14b34afbc68649b9e",
+       "chart": "†DOOF†SENC† S18",
+       "id": "ob-2eacd6aa6f",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18242.6 - DOOFSENC/DOOFSENC.ssc",
+       "tag": "S18_ARCADE"
+      }
+     ],
+     "vid": "9gYZbUEPzpc"
+    },
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "e0c2208109455c26ecec7d711fa6301904d56489",
+       "block_sha": "a4a75215eb64b2c482a83ac24e1a65be9ff649238d13f45a3e2a3f3327b93db6",
+       "chart": "†DOOF†SENC† S21",
+       "id": "ob-c20c964064",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18242.6 - DOOFSENC/DOOFSENC.ssc",
+       "tag": "S21_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "e0c2208109455c26ecec7d711fa6301904d56489",
+       "block_sha": "2fbddb2134285e8555fdd5a79cc1831651c0bb4b83ecf924af1d5299a7046881",
+       "chart": "†DOOF†SENC† S23",
+       "id": "ob-000839c1d0",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18242.6 - DOOFSENC/DOOFSENC.ssc",
+       "tag": "S23_ARCADE"
+      }
+     ],
+     "vid": "xdwLeJBNxP8"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "e0c2208109455c26ecec7d711fa6301904d56489",
+       "block_sha": "595435389985442c823431ef3679cbc11f50681f5d22732ed4d6db03be65a368",
+       "chart": "†DOOF†SENC† D16",
+       "id": "ob-20783c2e9d",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18242.6 - DOOFSENC/DOOFSENC.ssc",
+       "tag": "D16_ARCADE"
+      }
+     ],
+     "vid": "bvs85ERH9G8"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "e0c2208109455c26ecec7d711fa6301904d56489",
+       "block_sha": "a60591f187e1bb19dbfaec3897d2fca6ba57d611e29777e0cc8afd9570acdd9c",
+       "chart": "†DOOF†SENC† D25",
+       "id": "ob-ca74b7d339",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18242.6 - DOOFSENC/DOOFSENC.ssc",
+       "tag": "D25_ARCADE"
+      }
+     ],
+     "vid": "dSyrAmz3XUk"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "e0c2208109455c26ecec7d711fa6301904d56489",
+       "block_sha": "f8c041bceef5fee494b941153759ff27437187758427e6f0b694fe2915f7f645",
+       "chart": "†DOOF†SENC† D19",
+       "id": "ob-a88b7c512c",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18242.6 - DOOFSENC/DOOFSENC.ssc",
+       "tag": "D19_ARCADE"
+      }
+     ],
+     "vid": "EvmUOdyBbVI"
+    }
+   ]
+  },
+  {
+   "family": "sweet wonderland",
+   "primary": "xwL_2jPzirA",
+   "side": "heldout",
+   "u": 0.31287,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "3027ab1b2d30504ca78726bc8496a5e09e8fad30",
+       "block_sha": "fb5bf1283ee1c543d3d71077c9ef1d6d283d818a6c8eac4f1eae2e07cfd2365e",
+       "chart": "SWEET WONDERLAND S20",
+       "id": "ob-bca17c2fa7",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18252 - SWEET WONDERLAND/SWEET WONDERLAND.ssc",
+       "tag": "S20_ARCADE"
+      }
+     ],
+     "vid": "xwL_2jPzirA"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "3027ab1b2d30504ca78726bc8496a5e09e8fad30",
+       "block_sha": "385624149731cc1f5248ba64575759720a884218e7b88c944174243de9219134",
+       "chart": "SWEET WONDERLAND D18",
+       "id": "ob-5225cdc4f7",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18252 - SWEET WONDERLAND/SWEET WONDERLAND.ssc",
+       "tag": "D18_ARCADE"
+      }
+     ],
+     "vid": "HjhhCMPtlbk"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "3027ab1b2d30504ca78726bc8496a5e09e8fad30",
+       "block_sha": "c3564fb7dca9ebb3e17fba8761f40701910c9220b498490bf5dc11953590d8fd",
+       "chart": "SWEET WONDERLAND S17",
+       "id": "ob-790ad83018",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18252 - SWEET WONDERLAND/SWEET WONDERLAND.ssc",
+       "tag": "S17_ARCADE"
+      }
+     ],
+     "vid": "fOvl9VnwUgY"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "3027ab1b2d30504ca78726bc8496a5e09e8fad30",
+       "block_sha": "841161f4b9010029663bda82b25d9a4c1ef8ca0d202cc8a8a743caebbfcaf4e5",
+       "chart": "SWEET WONDERLAND D22",
+       "id": "ob-82cccca372",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18252 - SWEET WONDERLAND/SWEET WONDERLAND.ssc",
+       "tag": "D22_ARCADE"
+      }
+     ],
+     "vid": "DDklEXMiR_U"
+    }
+   ]
+  },
+  {
+   "family": "alive",
+   "primary": "XdyT7NrLnxc",
+   "side": "heldout",
+   "u": 0.331051,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "6f02ea4eccccc140cd24d7818f1a6bfe5bd922a4",
+       "block_sha": "78d827805ea686ec118727792281180b2042d5032387e1a33d80eca4e574321d",
+       "chart": "ALiVE D24",
+       "id": "ob-baa2db032e",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18243.7 - ALiVE/ALiVE.ssc",
+       "tag": "D24_ARCADE"
+      }
+     ],
+     "vid": "XdyT7NrLnxc"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "6f02ea4eccccc140cd24d7818f1a6bfe5bd922a4",
+       "block_sha": "271b37af8a97bbfdd6420fb287a3c3bb52fc499a5e9345fc51612d1731c04847",
+       "chart": "ALiVE S22",
+       "id": "ob-059f15faac",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18243.7 - ALiVE/ALiVE.ssc",
+       "tag": "S22_ARCADE"
+      }
+     ],
+     "vid": "n4QPnAGMUsk"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "6f02ea4eccccc140cd24d7818f1a6bfe5bd922a4",
+       "block_sha": "4ea829d6537aa5b32d561d97f3ea914ce764e6d995b79a21031617266583f6e3",
+       "chart": "ALiVE S18",
+       "id": "ob-65b3c1b3f7",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18243.7 - ALiVE/ALiVE.ssc",
+       "tag": "S18_ARCADE"
+      }
+     ],
+     "vid": "JIjuYIu39qY"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "6f02ea4eccccc140cd24d7818f1a6bfe5bd922a4",
+       "block_sha": "31c86d66f656bd69a98a64e797b3a861b3796b51faa9bf77ec6770a636678b47",
+       "chart": "ALiVE D21",
+       "id": "ob-b32aa9c849",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18243.7 - ALiVE/ALiVE.ssc",
+       "tag": "D21_ARCADE"
+      }
+     ],
+     "vid": "achi8bUsx3A"
+    }
+   ]
+  },
+  {
+   "family": "darkside of",
+   "primary": "vxyGaWwN4J4",
+   "side": "heldout",
+   "u": 0.341644,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "e6bbafdb9a002fde49d204bf07aa0a50497e2b68",
+       "block_sha": "d71078720d79d795bb2fc384d8a639ed756dd9a45c2a09284808c22f06cfa630",
+       "chart": "Darkside Of The Mind S17",
+       "id": "ob-3d3876d9f1",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18049.6 - Darkside Of The Mind/Darkside Of The Mind.ssc",
+       "tag": "S17_ARCADE"
+      }
+     ],
+     "vid": "vxyGaWwN4J4"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "e6bbafdb9a002fde49d204bf07aa0a50497e2b68",
+       "block_sha": "0f8fb01108aee1b5c7cb9d020235445a36d92c4c2f34dab8811eb363f6603ed9",
+       "chart": "Darkside Of The Mind D18",
+       "id": "ob-3ddb3d1ac8",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18049.6 - Darkside Of The Mind/Darkside Of The Mind.ssc",
+       "tag": "D18_ARCADE"
+      }
+     ],
+     "vid": "qBYgRDGfrE4"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "e6bbafdb9a002fde49d204bf07aa0a50497e2b68",
+       "block_sha": "6f84ebbe06d3ca3716f320d85fb4808f5009419e5dacc94f1f795d183f734468",
+       "chart": "Darkside Of The Mind D25",
+       "id": "ob-a2b007ebec",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18049.6 - Darkside Of The Mind/Darkside Of The Mind.ssc",
+       "tag": "D25_ARCADE"
+      }
+     ],
+     "vid": "uMPKdORhJZ4"
+    },
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "e6bbafdb9a002fde49d204bf07aa0a50497e2b68",
+       "block_sha": "05c9de02975d8065978256655ad1aefdba813a8de541250884e3df61cc89c7ba",
+       "chart": "Darkside Of The Mind S19",
+       "id": "ob-1582cd8d25",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18049.6 - Darkside Of The Mind/Darkside Of The Mind.ssc",
+       "tag": "S19_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "e6bbafdb9a002fde49d204bf07aa0a50497e2b68",
+       "block_sha": "edd86488ea9ed24127af4280d4a57597904c0a1c8fbbd42c8c6bf5ab5284c1ad",
+       "chart": "Darkside Of The Mind S23",
+       "id": "ob-185d44f2ac",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18049.6 - Darkside Of The Mind/Darkside Of The Mind.ssc",
+       "tag": "S23_ARCADE"
+      }
+     ],
+     "vid": "1B2ELJsqkyU"
+    }
+   ]
+  },
+  {
+   "family": "super akuma",
+   "primary": "DkOGcy3JUtQ",
+   "side": "heldout",
+   "u": 0.36122,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "c3c06016bb340955184d88dccd46169bb02103a4",
+       "block_sha": "da8e6bafbbff3b0aa918b8624cbc71d5d655077352f9e844a6581de1639200b7",
+       "chart": "Super Akuma Emperor D26",
+       "id": "ob-a39c108619",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18048.5 - Super Akuma Emperor/Super Akuma Emperor.ssc",
+       "tag": "D26_ARCADE"
+      }
+     ],
+     "vid": "DkOGcy3JUtQ"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "c3c06016bb340955184d88dccd46169bb02103a4",
+       "block_sha": "64aeec29157e10ed185fd203cdfc5c85850f5758009dd9e5384c62f8e5f4d73d",
+       "chart": "Super Akuma Emperor S15",
+       "id": "ob-8276eda61b",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18048.5 - Super Akuma Emperor/Super Akuma Emperor.ssc",
+       "tag": "S15_ARCADE"
+      }
+     ],
+     "vid": "IdIImgIABFg"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "c3c06016bb340955184d88dccd46169bb02103a4",
+       "block_sha": "08352db80ddd923b9e777406088fd03578eaac51c6639f2a3e4f0f369bbb4a10",
+       "chart": "Super Akuma Emperor S24",
+       "id": "ob-dc85b2a18c",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18048.5 - Super Akuma Emperor/Super Akuma Emperor.ssc",
+       "tag": "S24_ARCADE"
+      }
+     ],
+     "vid": "xt6vIX2P-wk"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "c3c06016bb340955184d88dccd46169bb02103a4",
+       "block_sha": "51300b1b194282b223f0598c48c107c5a4ae3da390918fbaa68d4be6bdf81fea",
+       "chart": "Super Akuma Emperor D24",
+       "id": "ob-bb29530170",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18048.5 - Super Akuma Emperor/Super Akuma Emperor.ssc",
+       "tag": "D24_ARCADE"
+      }
+     ],
+     "vid": "aR5p_URt9PE"
+    },
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "c3c06016bb340955184d88dccd46169bb02103a4",
+       "block_sha": "ab34a2ee4a567def34d7bef3208d8f52f49e996db80e8f5a64a8e1729cee7fd0",
+       "chart": "Super Akuma Emperor S20",
+       "id": "ob-a13e60936d",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18048.5 - Super Akuma Emperor/Super Akuma Emperor.ssc",
+       "tag": "S20_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "c3c06016bb340955184d88dccd46169bb02103a4",
+       "block_sha": "ca74f417b139f525722b2d14a01a9969d76c56eba1879f0770a998c218929e26",
+       "chart": "Super Akuma Emperor S22",
+       "id": "ob-e6c19d4287",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18048.5 - Super Akuma Emperor/Super Akuma Emperor.ssc",
+       "tag": "S22_ARCADE"
+      }
+     ],
+     "vid": "OnIBlDE0XZI"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "c3c06016bb340955184d88dccd46169bb02103a4",
+       "block_sha": "956adb15cff68036a5da6441bf79f8f6ffa469b8cc70c3d81fbedebc7f32971c",
+       "chart": "Super Akuma Emperor D18",
+       "id": "ob-31badcd2a2",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18048.5 - Super Akuma Emperor/Super Akuma Emperor.ssc",
+       "tag": "D18_ARCADE"
+      }
+     ],
+     "vid": "1qOVsVhRh9k"
+    }
+   ]
+  },
+  {
+   "family": "hymn of",
+   "primary": "PAESvYmlWkE",
+   "side": "heldout",
+   "u": 0.390888,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "53b9f5eb260d07f9bdab49261d5427e9aca88b1e",
+       "block_sha": "e3ac5a4ea9f50a16d8367a8a4b4e6d4bb279abc4f6beb8dbde544887a301e556",
+       "chart": "Hymn of Golden Glory - SHORT CUT - D24",
+       "id": "ob-0180a61131",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18F77 - [Short Cut] Hymn of Golden Glory/[Short Cut] Hymn of Golden Glory.ssc",
+       "tag": "D24_SHORTCUT"
+      }
+     ],
+     "vid": "PAESvYmlWkE"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "d38e627fa9d21e1c7e42ec58a569494cc8a27755",
+       "block_sha": "c482a3d691f5c3246af621fc6a30d1820c7ffbbdf220f199d3ae9190e3b75f93",
+       "chart": "Hymn of Golden Glory S19",
+       "id": "ob-c0801e83cb",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18A40 - Hymn of Golden Glory/Hymn of Golden Glory.ssc",
+       "tag": "S19_ARCADE"
+      }
+     ],
+     "vid": "Jwj4x07fZM4"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "d38e627fa9d21e1c7e42ec58a569494cc8a27755",
+       "block_sha": "04be79430d9d0354b58f525fd5e0ed137f2a22c2c255bfcf608216272ef3d361",
+       "chart": "Hymn of Golden Glory D25",
+       "id": "ob-d5fa46d4f8",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18A40 - Hymn of Golden Glory/Hymn of Golden Glory.ssc",
+       "tag": "D25_ARCADE"
+      }
+     ],
+     "vid": "Y-PAKysIoqI"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "53b9f5eb260d07f9bdab49261d5427e9aca88b1e",
+       "block_sha": "635747fecea1dca8f696fe0fbfccd007f0e09224e5f76bb4e853e40ae65e58b9",
+       "chart": "Hymn of Golden Glory - SHORT CUT - S18",
+       "id": "ob-ad52b4ebbe",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18F77 - [Short Cut] Hymn of Golden Glory/[Short Cut] Hymn of Golden Glory.ssc",
+       "tag": "S18_SHORTCUT"
+      }
+     ],
+     "vid": "W4Zgx4j7dy0"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "d38e627fa9d21e1c7e42ec58a569494cc8a27755",
+       "block_sha": "6cd5d366f95f12696e1c0c1dcf549a3526f613a0c5b3d2785ff2f74f24126506",
+       "chart": "Hymn of Golden Glory D21",
+       "id": "ob-2d0db1cf7f",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18A40 - Hymn of Golden Glory/Hymn of Golden Glory.ssc",
+       "tag": "D21_ARCADE"
+      }
+     ],
+     "vid": "mlFmQ3y_zCg"
+    },
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "d38e627fa9d21e1c7e42ec58a569494cc8a27755",
+       "block_sha": "9a2c68f44dca4eb2324ca8c9bf097634ab9eab73772a36eecb6b1734e8beb31a",
+       "chart": "Hymn of Golden Glory S22",
+       "id": "ob-56876d0a1b",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18A40 - Hymn of Golden Glory/Hymn of Golden Glory.ssc",
+       "tag": "S22_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "d38e627fa9d21e1c7e42ec58a569494cc8a27755",
+       "block_sha": "8b52626e65e138fa67841411fcf72e971b70794bf698729dcdc96f1a762559fa",
+       "chart": "Hymn of Golden Glory S25",
+       "id": "ob-942276e187",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18A40 - Hymn of Golden Glory/Hymn of Golden Glory.ssc",
+       "tag": "S25_ARCADE"
+      }
+     ],
+     "vid": "RHxOAwZDlmY"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "53b9f5eb260d07f9bdab49261d5427e9aca88b1e",
+       "block_sha": "90059f8d292a41840e2860bd6aeb872ce4c3906ba49ad3ddcc8bcf954122f772",
+       "chart": "Hymn of Golden Glory - SHORT CUT - S23",
+       "id": "ob-9490ad6e4e",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18F77 - [Short Cut] Hymn of Golden Glory/[Short Cut] Hymn of Golden Glory.ssc",
+       "tag": "S23_SHORTCUT"
+      }
+     ],
+     "vid": "KE7roVetB2g"
+    }
+   ]
+  },
+  {
+   "family": "the apocalypse",
+   "primary": "MnhK6FbqmGw",
+   "side": "heldout",
+   "u": 0.423426,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "c9fe386a68700236d231dfd533844ddc7ae06a99",
+       "block_sha": "0c65fcddfc250125dda8f403acc28920028e5c82a8054cbd2b1651d3c74f5081",
+       "chart": "The Apocalypse D16",
+       "id": "ob-141a4aaadd",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18006 - The Apocalypse/The Apocalypse.ssc",
+       "tag": "D16_ARCADE"
+      }
+     ],
+     "vid": "MnhK6FbqmGw"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "c9fe386a68700236d231dfd533844ddc7ae06a99",
+       "block_sha": "bf96fcbbfe834402f478e37aafc570c31440a744ac95b3b17757e1dce16e5f72",
+       "chart": "The Apocalypse D20",
+       "id": "ob-fad7824bd7",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18006 - The Apocalypse/The Apocalypse.ssc",
+       "tag": "D20_ARCADE"
+      }
+     ],
+     "vid": "h3t6F-suA9s"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "c9fe386a68700236d231dfd533844ddc7ae06a99",
+       "block_sha": "5ffcbcfae569ba43a8574c35a9cd18dddc0d23801a19cb89beaa790348ce2658",
+       "chart": "The Apocalypse D23",
+       "id": "ob-916e6825a3",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18006 - The Apocalypse/The Apocalypse.ssc",
+       "tag": "D23_ARCADE"
+      }
+     ],
+     "vid": "OooVQlQIxhs"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "c9fe386a68700236d231dfd533844ddc7ae06a99",
+       "block_sha": "65947b13922470a82b0e8222e5578569b592e5d76397fbbfac95d5ca34fb3b8f",
+       "chart": "The Apocalypse S14",
+       "id": "ob-cd806e9e00",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18006 - The Apocalypse/The Apocalypse.ssc",
+       "tag": "S14_ARCADE"
+      }
+     ],
+     "vid": "ur9_1yCl7kI"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "c9fe386a68700236d231dfd533844ddc7ae06a99",
+       "block_sha": "89f392abd9914d1a7c012171a9cd72704f877b69e580d5ca9cf5eddda6a91d96",
+       "chart": "The Apocalypse D18",
+       "id": "ob-822ea7d691",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18006 - The Apocalypse/The Apocalypse.ssc",
+       "tag": "D18_ARCADE"
+      }
+     ],
+     "vid": "fX7-uZrkCFQ"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "c9fe386a68700236d231dfd533844ddc7ae06a99",
+       "block_sha": "96d3d2298a9d641a484222a195af294ef71e95726eb3eb3823f481956e202865",
+       "chart": "The Apocalypse S20",
+       "id": "ob-5d5f8f0e06",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18006 - The Apocalypse/The Apocalypse.ssc",
+       "tag": "S20_ARCADE"
+      }
+     ],
+     "vid": "49YkpOL4XFI"
+    },
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "c9fe386a68700236d231dfd533844ddc7ae06a99",
+       "block_sha": "b478a779f32d7eeb3452d0f9be22465adc42bb5f50345ed2b63041e70a3dac52",
+       "chart": "The Apocalypse S16",
+       "id": "ob-96dfd5f117",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18006 - The Apocalypse/The Apocalypse.ssc",
+       "tag": "S16_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "c9fe386a68700236d231dfd533844ddc7ae06a99",
+       "block_sha": "725a6db3d3afc1824e7aa3ca0036af790770ad76a8e61627b66e9bcc42f3edd4",
+       "chart": "The Apocalypse S18",
+       "id": "ob-0180c903f1",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18006 - The Apocalypse/The Apocalypse.ssc",
+       "tag": "S18_ARCADE"
+      }
+     ],
+     "vid": "HsFpfqJSJFs"
+    }
+   ]
+  },
+  {
+   "family": "legendary dominion",
+   "primary": "vjsmb7Q_LnI",
+   "side": "heldout",
+   "u": 0.439112,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "c3d1fa00d828bbe11ada6e4804f6cae3003844df",
+       "block_sha": "8c72d8711bf6f5411eda42714461a443c5a2f5f42d35e4c2244b96f44b5ee4d2",
+       "chart": "Legendary Dominion S22",
+       "id": "ob-1ff46c7e4c",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19070 - Legendary Dominion/19070 - Legendary Dominion.ssc",
+       "tag": "S22_ARCADE"
+      }
+     ],
+     "vid": "vjsmb7Q_LnI"
+    },
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "c3d1fa00d828bbe11ada6e4804f6cae3003844df",
+       "block_sha": "284cc5e3b00b9feb10441668cf596bb9a4254eb2d5c6cc0017ce1f598dfebff8",
+       "chart": "Legendary Dominion S16",
+       "id": "ob-8299e561e3",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19070 - Legendary Dominion/19070 - Legendary Dominion.ssc",
+       "tag": "S16_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "c3d1fa00d828bbe11ada6e4804f6cae3003844df",
+       "block_sha": "b4791ad178d3325efdc349048907f141bbea6af90d4613c19028188c1c8e66a5",
+       "chart": "Legendary Dominion S20",
+       "id": "ob-800cb46c44",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19070 - Legendary Dominion/19070 - Legendary Dominion.ssc",
+       "tag": "S20_ARCADE"
+      }
+     ],
+     "vid": "V5gJ5gKqTi0"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "c3d1fa00d828bbe11ada6e4804f6cae3003844df",
+       "block_sha": "ca3729763599fe5efe36168b2a5369bce5a32dd9a3a77fef58a13e17e3b40740",
+       "chart": "Legendary Dominion D21",
+       "id": "ob-1510299870",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19070 - Legendary Dominion/19070 - Legendary Dominion.ssc",
+       "tag": "D21_ARCADE"
+      }
+     ],
+     "vid": "OemHJ-CBA1M"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "c3d1fa00d828bbe11ada6e4804f6cae3003844df",
+       "block_sha": "328eb8b7d8e125c2afc4d986325868547992eeeec804a7a40cb2bf7efe193bf1",
+       "chart": "Legendary Dominion D25",
+       "id": "ob-0a35ce6ee9",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19070 - Legendary Dominion/19070 - Legendary Dominion.ssc",
+       "tag": "D25_ARCADE"
+      }
+     ],
+     "vid": "UIiF_hqVY_0"
+    }
+   ]
+  },
+  {
+   "family": "highway chaser",
+   "primary": "8whv8IBLQdc",
+   "side": "heldout",
+   "u": 0.454863,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "c670314a5798f9323f55157f81bdd8ff53deaa95",
+       "block_sha": "439513b309872213cf3e991d39dc73fc55975bbb7ae071b3c700c89e00030b61",
+       "chart": "Highway Chaser D22",
+       "id": "ob-03c1b5a54c",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/1706 - Highway Chaser/1706 - Highway Chaser.ssc",
+       "tag": "D22_ARCADE"
+      }
+     ],
+     "vid": "8whv8IBLQdc"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "c670314a5798f9323f55157f81bdd8ff53deaa95",
+       "block_sha": "41ba54758e26598198f993ea7ca00974fe65faa2abf3b300846bb68eea39a4a8",
+       "chart": "Highway Chaser S21",
+       "id": "ob-a80366b4cd",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/1706 - Highway Chaser/1706 - Highway Chaser.ssc",
+       "tag": "S21_ARCADE"
+      }
+     ],
+     "vid": "OM50QDs7OTs"
+    }
+   ]
+  },
+  {
+   "family": "invasion",
+   "primary": "lNAyOuhyGGY",
+   "side": "heldout",
+   "u": 0.476877,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "e79b0a0dafe5fe9f7f63ace601cefb5ab7d91686",
+       "block_sha": "8ed039a36ec3b3dc694f511d3e2a16c506b158d6b998521f73e598138fa73b51",
+       "chart": "INVASION D25",
+       "id": "ob-7687bd3dbb",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18A20 - INVASION/INVASION.ssc",
+       "tag": "D25_ARCADE"
+      }
+     ],
+     "vid": "lNAyOuhyGGY"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "e79b0a0dafe5fe9f7f63ace601cefb5ab7d91686",
+       "block_sha": "2259925093d4222756dcf0eee8a872b63bc1e20da52a2338d3158131d44efdca",
+       "chart": "INVASION D23",
+       "id": "ob-ae54f1d787",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18A20 - INVASION/INVASION.ssc",
+       "tag": "D23_ARCADE"
+      }
+     ],
+     "vid": "KJ_hCIX3a_k"
+    },
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "e79b0a0dafe5fe9f7f63ace601cefb5ab7d91686",
+       "block_sha": "1cd0e9bcfaf9a203f84a02133a2e4968ad27ff7a52aa75750bc500bf3ec7a1c8",
+       "chart": "INVASION S21",
+       "id": "ob-6020112184",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18A20 - INVASION/INVASION.ssc",
+       "tag": "S21_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "e79b0a0dafe5fe9f7f63ace601cefb5ab7d91686",
+       "block_sha": "4db4a5af5a3577e855cdad94f9769eec014821325a9c464df5118906ca365a51",
+       "chart": "INVASION S23",
+       "id": "ob-03eafe3c60",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18A20 - INVASION/INVASION.ssc",
+       "tag": "S23_ARCADE"
+      }
+     ],
+     "vid": "NlDLAc6WIuU"
+    }
+   ]
+  },
+  {
+   "family": "alice in",
+   "primary": "jUEXKe2PQxc",
+   "side": "heldout",
+   "u": 0.496439,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "6a5ff6e23a89dfdf1eb2481f246f1858644745f8",
+       "block_sha": "dd5d0b0a9dd927dc9dff90a811770e8c3cb1d559b95b9d2ef8989ad379af89b6",
+       "chart": "Alice in Misanthrope S20",
+       "id": "ob-d7315bb615",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18236 - Alice in Misanthrope/Alice in Misanthrope.ssc",
+       "tag": "S20_ARCADE"
+      }
+     ],
+     "vid": "jUEXKe2PQxc"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "6a5ff6e23a89dfdf1eb2481f246f1858644745f8",
+       "block_sha": "262ce87b4de2912c8e4192584893ee36c4b7eebe056a666529e55248db06c772",
+       "chart": "Alice in Misanthrope D18",
+       "id": "ob-4c798b0e26",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18236 - Alice in Misanthrope/Alice in Misanthrope.ssc",
+       "tag": "D18_ARCADE"
+      }
+     ],
+     "vid": "L4ifHTsbveI"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "6a5ff6e23a89dfdf1eb2481f246f1858644745f8",
+       "block_sha": "ce24e3f69bbf24214eebe0e743b349272292975ad1a28b23c4931a317912288c",
+       "chart": "Alice in Misanthrope D24",
+       "id": "ob-6639607739",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18236 - Alice in Misanthrope/Alice in Misanthrope.ssc",
+       "tag": "D24_ARCADE"
+      }
+     ],
+     "vid": "-5NBR2TjE0E"
+    },
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "6a5ff6e23a89dfdf1eb2481f246f1858644745f8",
+       "block_sha": "c07d8bc88646928d64bde55c5c8ff2613f423ee6272df82fcdfc122c68ffc043",
+       "chart": "Alice in Misanthrope S12",
+       "id": "ob-ab696dff55",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18236 - Alice in Misanthrope/Alice in Misanthrope.ssc",
+       "tag": "S12_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "6a5ff6e23a89dfdf1eb2481f246f1858644745f8",
+       "block_sha": "33f51a81e2b8e909e1c4b2442b7e73d39c730eafe106f1a64a4ae9f8470f860b",
+       "chart": "Alice in Misanthrope S15",
+       "id": "ob-f6b145d179",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18236 - Alice in Misanthrope/Alice in Misanthrope.ssc",
+       "tag": "S15_ARCADE"
+      }
+     ],
+     "vid": "V8C70r2VCbc"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "6a5ff6e23a89dfdf1eb2481f246f1858644745f8",
+       "block_sha": "b1d7b81a8ae302178465a836c67e71f201405bfb76889ed3e16edc2a9860cc7c",
+       "chart": "Alice in Misanthrope D21",
+       "id": "ob-ca4a20f401",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18236 - Alice in Misanthrope/Alice in Misanthrope.ssc",
+       "tag": "D21_ARCADE"
+      }
+     ],
+     "vid": "93MIJ8xRFh4"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "6a5ff6e23a89dfdf1eb2481f246f1858644745f8",
+       "block_sha": "f0bfd4d55f58c64c85ca6d7f340ba5c575e1ff9d97375ee77270f74b3edd8c26",
+       "chart": "Alice in Misanthrope S22",
+       "id": "ob-d1937ee5e0",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18236 - Alice in Misanthrope/Alice in Misanthrope.ssc",
+       "tag": "S22_ARCADE"
+      }
+     ],
+     "vid": "nRFLPtyr5Rw"
+    }
+   ]
+  },
+  {
+   "family": "sonic boom",
+   "primary": "O9YqlBG21_M",
+   "side": "heldout",
+   "u": 0.519241,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "4cf13b5d23b52ad821fa91daa9c5cfa797ef9f47",
+       "block_sha": "35e7790a0661aaa64e0c0c19eedd29ee750bc843cdb4182a7aad25275c87733e",
+       "chart": "SONIC BOOM D18",
+       "id": "ob-107dd954a7",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18049.3 - SONIC BOOM/SONIC BOOM.ssc",
+       "tag": "D18_ARCADE"
+      }
+     ],
+     "vid": "O9YqlBG21_M"
+    },
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "4cf13b5d23b52ad821fa91daa9c5cfa797ef9f47",
+       "block_sha": "650187316e215b50a3773239b0a89d5c0faa94943ce653db94cede847e235349",
+       "chart": "SONIC BOOM S10",
+       "id": "ob-60f666bad8",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18049.3 - SONIC BOOM/SONIC BOOM.ssc",
+       "tag": "S10_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "4cf13b5d23b52ad821fa91daa9c5cfa797ef9f47",
+       "block_sha": "8a866084854e0e03c301f75cc72b2af6974695d52a78f4aa8820254cdd69dd3a",
+       "chart": "SONIC BOOM S16",
+       "id": "ob-8c6b30cd40",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18049.3 - SONIC BOOM/SONIC BOOM.ssc",
+       "tag": "S16_ARCADE"
+      }
+     ],
+     "vid": "kzWuxIvNN-8"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "4cf13b5d23b52ad821fa91daa9c5cfa797ef9f47",
+       "block_sha": "1132d2f694fa6016490cd6dde4a3da13d53d659e388fc83e193ac1f49cf2dd15",
+       "chart": "SONIC BOOM D14",
+       "id": "ob-1a4b44334a",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18049.3 - SONIC BOOM/SONIC BOOM.ssc",
+       "tag": "D14_ARCADE"
+      }
+     ],
+     "vid": "xKbpR6-oSZI"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "4cf13b5d23b52ad821fa91daa9c5cfa797ef9f47",
+       "block_sha": "5b88c047e99cebdb1668e7ed3d2204da2cbee123660579f69937e877e0f8dbb6",
+       "chart": "SONIC BOOM S23",
+       "id": "ob-4376ed88d5",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18049.3 - SONIC BOOM/SONIC BOOM.ssc",
+       "tag": "S23_ARCADE"
+      }
+     ],
+     "vid": "9kTnnsRQMvc"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "4cf13b5d23b52ad821fa91daa9c5cfa797ef9f47",
+       "block_sha": "f294b3e74a6c3f294992180976024827fd6dfd0f988a2863740efa9650423215",
+       "chart": "SONIC BOOM D23",
+       "id": "ob-fd34c5554a",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18049.3 - SONIC BOOM/SONIC BOOM.ssc",
+       "tag": "D23_ARCADE"
+      }
+     ],
+     "vid": "vUVqEtRcvig"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "4cf13b5d23b52ad821fa91daa9c5cfa797ef9f47",
+       "block_sha": "685a4ee4ee4001cc6786ed18e2ad6d386fe06d1e43c207361582359c182538c1",
+       "chart": "SONIC BOOM D25",
+       "id": "ob-4dc4ef3c48",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18049.3 - SONIC BOOM/SONIC BOOM.ssc",
+       "tag": "D25_ARCADE"
+      }
+     ],
+     "vid": "kpyOO0tMj9M"
+    },
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "4cf13b5d23b52ad821fa91daa9c5cfa797ef9f47",
+       "block_sha": "62e8e59b4fd92da8305ca5b30a1e8fe71cb6b237eb2ef57ac082f8d6926e37e2",
+       "chart": "SONIC BOOM S19",
+       "id": "ob-2f59cf2f83",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18049.3 - SONIC BOOM/SONIC BOOM.ssc",
+       "tag": "S19_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "4cf13b5d23b52ad821fa91daa9c5cfa797ef9f47",
+       "block_sha": "c9ae1bc8faf5b94ebcd01f5b008639e89547bdc169abc7f8217bf852df41a7aa",
+       "chart": "SONIC BOOM S21",
+       "id": "ob-b293a7e2ae",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18049.3 - SONIC BOOM/SONIC BOOM.ssc",
+       "tag": "S21_ARCADE"
+      }
+     ],
+     "vid": "KQzjDvZeKkM"
+    }
+   ]
+  },
+  {
+   "family": "do the",
+   "primary": "W_s2eRUA_BI",
+   "side": "heldout",
+   "u": 0.536203,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "c1db672e9cbc3d0122132f4668b61fa2369a821b",
+       "block_sha": "fc669867a4485d0e8c8b90d8810fac9f4ddde67c6502f7aee352c9bcace8aaee",
+       "chart": "Do the Dance S17",
+       "id": "ob-63708e511e",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19110 - Do the Dance/19110 - Do the Dance.ssc",
+       "tag": "S17_ARCADE"
+      }
+     ],
+     "vid": "W_s2eRUA_BI"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "c1db672e9cbc3d0122132f4668b61fa2369a821b",
+       "block_sha": "1c52454c5737b27e1b126c483fc03d4835983d61611ce80df90f51527a678553",
+       "chart": "Do the Dance S20",
+       "id": "ob-e5aa72ef5f",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19110 - Do the Dance/19110 - Do the Dance.ssc",
+       "tag": "S20_ARCADE"
+      }
+     ],
+     "vid": "nWM9lhv2Gag"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "c1db672e9cbc3d0122132f4668b61fa2369a821b",
+       "block_sha": "a96618de5bd0dfddd4a1fbd8bc4d05b34049ee9713a9e021c55a825030ef9b2d",
+       "chart": "Do the Dance D18",
+       "id": "ob-cf4965fe52",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19110 - Do the Dance/19110 - Do the Dance.ssc",
+       "tag": "D18_ARCADE"
+      }
+     ],
+     "vid": "VBEBKcHhSfs"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "c1db672e9cbc3d0122132f4668b61fa2369a821b",
+       "block_sha": "7c6f53398bd663845435e8a967fb4b9c4c5b018469868552555a608c32ba00a0",
+       "chart": "Do the Dance D22",
+       "id": "ob-5cfa7f1d82",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19110 - Do the Dance/19110 - Do the Dance.ssc",
+       "tag": "D22_ARCADE"
+      }
+     ],
+     "vid": "Sp6jWh-7km8"
+    }
+   ]
+  },
+  {
+   "family": "wither garden",
+   "primary": "0eMqNBP_0mY",
+   "side": "heldout",
+   "u": 0.537484,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "63437606ec246f773ddf540902608ce65dca8b04",
+       "block_sha": "05944769ea958b33b8205f0cd6698da0c3dfbb1e74a8f484aea0c118656b8f66",
+       "chart": "wither garden D22",
+       "id": "ob-59937ddcd2",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18A70 - wither garden/wither garden.ssc",
+       "tag": "D22_ARCADE"
+      }
+     ],
+     "vid": "0eMqNBP_0mY"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "63437606ec246f773ddf540902608ce65dca8b04",
+       "block_sha": "3a20fa8ad46bed2c55ebedc96e5c64b0bf769198e2fa2d278b82e3d6200b480f",
+       "chart": "wither garden D18",
+       "id": "ob-d901899595",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18A70 - wither garden/wither garden.ssc",
+       "tag": "D18_ARCADE"
+      }
+     ],
+     "vid": "8xpxg2-vJlU"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "63437606ec246f773ddf540902608ce65dca8b04",
+       "block_sha": "928e2c3a6d2474b918d3fd7a6abbd15202ff1ec0e6dcf0bae5127eb3340dbdd4",
+       "chart": "wither garden S14",
+       "id": "ob-95e8c4e09b",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18A70 - wither garden/wither garden.ssc",
+       "tag": "S14_ARCADE"
+      }
+     ],
+     "vid": "0NN_8BzaeO4"
+    },
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "63437606ec246f773ddf540902608ce65dca8b04",
+       "block_sha": "810044b5099e08ac2e99882e77d8df2a48017d69cb2b580d90996900eecb5311",
+       "chart": "wither garden S17",
+       "id": "ob-dece5f1a3a",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18A70 - wither garden/wither garden.ssc",
+       "tag": "S17_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "63437606ec246f773ddf540902608ce65dca8b04",
+       "block_sha": "a168deb48afaa66a050a9bc863927534fa4d1c3e6b4c750983e6256e8a107575",
+       "chart": "wither garden S20",
+       "id": "ob-c8dca141fe",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18A70 - wither garden/wither garden.ssc",
+       "tag": "S20_ARCADE"
+      }
+     ],
+     "vid": "jtrf23Ws5Mk"
+    }
+   ]
+  },
+  {
+   "family": "infinite enerzy",
+   "primary": "4va33MEoFdU",
+   "side": "heldout",
+   "u": 0.601467,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "a0d4ff52595144a5c404f9c17d4ff8cf01084143",
+       "block_sha": "09b6fb0baef29cb55fd5dcf0f85b6e9b3b89bc615594c5e3ac46bba75773be1d",
+       "chart": "INFiNiTE ENERZY -Overdoze- D25",
+       "id": "ob-af448f9bb7",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19280 - INFiNiTE ENERZY -Overdoze-/19280 - INFiNiTE ENERZY -Overdoze-.ssc",
+       "tag": "D25_ARCADE"
+      }
+     ],
+     "vid": "4va33MEoFdU"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "a0d4ff52595144a5c404f9c17d4ff8cf01084143",
+       "block_sha": "ddaf21119ed641c63752f670e9958c453b20fd6f8de81ca5c5dd48f589eb0007",
+       "chart": "INFiNiTE ENERZY -Overdoze- D19",
+       "id": "ob-9511ce5fe6",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19280 - INFiNiTE ENERZY -Overdoze-/19280 - INFiNiTE ENERZY -Overdoze-.ssc",
+       "tag": "D19_ARCADE"
+      }
+     ],
+     "vid": "70LDNyBV9ag"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "a0d4ff52595144a5c404f9c17d4ff8cf01084143",
+       "block_sha": "b2d09693d336fd4f91cebd79a3e43a11b35fb4a58bccc1022097a8311af0492b",
+       "chart": "INFiNiTE ENERZY -Overdoze- D22",
+       "id": "ob-f794008bdb",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19280 - INFiNiTE ENERZY -Overdoze-/19280 - INFiNiTE ENERZY -Overdoze-.ssc",
+       "tag": "D22_ARCADE"
+      }
+     ],
+     "vid": "W8K9UM3A15I"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "a0d4ff52595144a5c404f9c17d4ff8cf01084143",
+       "block_sha": "981550183913a4a58de2981b94da01d1b9a02c2063f0e1de658678f78f305222",
+       "chart": "INFiNiTE ENERZY -Overdoze- S23",
+       "id": "ob-c39cd5482c",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19280 - INFiNiTE ENERZY -Overdoze-/19280 - INFiNiTE ENERZY -Overdoze-.ssc",
+       "tag": "S23_ARCADE"
+      }
+     ],
+     "vid": "2hsO22hXgME"
+    },
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "a0d4ff52595144a5c404f9c17d4ff8cf01084143",
+       "block_sha": "36fc7251a2a3c52a2afdd6bbaa1addcdf512568b2bb8a2e1328978ecb4174f69",
+       "chart": "INFiNiTE ENERZY -Overdoze- S18",
+       "id": "ob-a480950257",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19280 - INFiNiTE ENERZY -Overdoze-/19280 - INFiNiTE ENERZY -Overdoze-.ssc",
+       "tag": "S18_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "a0d4ff52595144a5c404f9c17d4ff8cf01084143",
+       "block_sha": "bd61f09c595fc5b530c4020da467a43a9b1516c71abc262bb4860a7cfd4eee61",
+       "chart": "INFiNiTE ENERZY -Overdoze- S21",
+       "id": "ob-5249ed99bf",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19280 - INFiNiTE ENERZY -Overdoze-/19280 - INFiNiTE ENERZY -Overdoze-.ssc",
+       "tag": "S21_ARCADE"
+      }
+     ],
+     "vid": "BuUJHuQ8-cE"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "a0d4ff52595144a5c404f9c17d4ff8cf01084143",
+       "block_sha": "9a7b3e06807212660f8bb04d246ae61c87e4298a1994ee84c975187223872b17",
+       "chart": "INFiNiTE ENERZY -Overdoze- S16",
+       "id": "ob-7cb3f76c45",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19280 - INFiNiTE ENERZY -Overdoze-/19280 - INFiNiTE ENERZY -Overdoze-.ssc",
+       "tag": "S16_ARCADE"
+      }
+     ],
+     "vid": "BC-SzERQfVQ"
+    }
+   ]
+  },
+  {
+   "family": "flvsh out",
+   "primary": "5mDo9t8TObk",
+   "side": "heldout",
+   "u": 0.610497,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "179e5cbe326e05fc01cd76f5c5d84837887b9473",
+       "block_sha": "8e4b1ed938b7ef17413209e1ebc6f773aa61162309b9f0b878133cf5682ccc10",
+       "chart": "FLVSH OUT S16",
+       "id": "ob-9c51126c25",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18242.4 - FLVSH OUT/FLVSH OUT.ssc",
+       "tag": "S16_ARCADE"
+      }
+     ],
+     "vid": "5mDo9t8TObk"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "179e5cbe326e05fc01cd76f5c5d84837887b9473",
+       "block_sha": "2b6c602213dd31811b73967b47e9746a74df56833b459f4154dc8d389f50b97a",
+       "chart": "FLVSH OUT S7",
+       "id": "ob-759f5ff252",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18242.4 - FLVSH OUT/FLVSH OUT.ssc",
+       "tag": "S7_ARCADE"
+      }
+     ],
+     "vid": "GuLwdmKbfGw"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "179e5cbe326e05fc01cd76f5c5d84837887b9473",
+       "block_sha": "abe4d21ce9960ab55274d4f7c52a083664610ff1134281f95e462f11a32cfafc",
+       "chart": "FLVSH OUT D23",
+       "id": "ob-ddcd7ed86e",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18242.4 - FLVSH OUT/FLVSH OUT.ssc",
+       "tag": "D23_ARCADE"
+      }
+     ],
+     "vid": "kHu9RUIYf-8"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "179e5cbe326e05fc01cd76f5c5d84837887b9473",
+       "block_sha": "9b3c3116f22fb394d1f3d811ba859d98b2a232f486db44c727ff9eebc9f4b6d6",
+       "chart": "FLVSH OUT S21",
+       "id": "ob-b781d3adca",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18242.4 - FLVSH OUT/FLVSH OUT.ssc",
+       "tag": "S21_ARCADE"
+      }
+     ],
+     "vid": "OW5I4y6MHvs"
+    }
+   ]
+  },
+  {
+   "family": "digitalis",
+   "primary": "NvlyRbKVT54",
+   "side": "heldout",
+   "u": 0.652475,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "16645d5aa5d592e504973706fecfeaaf54a2caf7",
+       "block_sha": "6f0fa9522678b739653d2a3d3077ea8e9976d28547dcb5dbc3e57f6cea52844e",
+       "chart": "Digitalis S18",
+       "id": "ob-d1c6088aa6",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19040 - Digitalis/19040 - Digitalis.ssc",
+       "tag": "S18_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "16645d5aa5d592e504973706fecfeaaf54a2caf7",
+       "block_sha": "9bf3bff1b9d837585ea3aecb781f972d1240b19b283f5cf361bbbf879516e338",
+       "chart": "Digitalis S21",
+       "id": "ob-af08c9df6b",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19040 - Digitalis/19040 - Digitalis.ssc",
+       "tag": "S21_ARCADE"
+      }
+     ],
+     "vid": "NvlyRbKVT54"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "16645d5aa5d592e504973706fecfeaaf54a2caf7",
+       "block_sha": "e7b232a1ccc2d9c13d6d118538470a6c98c82ee00c130d74e6e18bf945f23e14",
+       "chart": "Digitalis D24",
+       "id": "ob-21115b8748",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19040 - Digitalis/19040 - Digitalis.ssc",
+       "tag": "D24_ARCADE"
+      }
+     ],
+     "vid": "2gUNh30Cx5E"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "16645d5aa5d592e504973706fecfeaaf54a2caf7",
+       "block_sha": "4a1b58e9fa445e1f87ecd826fa5398bbbbdcd644f475fbb0e8014c8246b9a71e",
+       "chart": "Digitalis D21",
+       "id": "ob-eed63172ad",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19040 - Digitalis/19040 - Digitalis.ssc",
+       "tag": "D21_ARCADE"
+      }
+     ],
+     "vid": "SkibQiYbhn4"
+    }
+   ]
+  },
+  {
+   "family": "boca",
+   "primary": "hd3uZnqM4HQ",
+   "side": "heldout",
+   "u": 0.677002,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "5b32fa708985e6cc3817b8ee39bef9fc6dca9d7b",
+       "block_sha": "0e2029c4a072494aaacbe8f2e325dc4fecaa76f755010c55796a3a30c3309210",
+       "chart": "BOCA D25",
+       "id": "ob-d550df4626",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18100 - BOCA/BOCA.ssc",
+       "tag": "D25_ARCADE"
+      }
+     ],
+     "vid": "hd3uZnqM4HQ"
+    }
+   ]
+  },
+  {
+   "family": "1948",
+   "primary": "9kjCctRTBPw",
+   "side": "heldout",
+   "u": 0.707327,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "1f733129cef6a4738d61a3389569db2b6100366b",
+       "block_sha": "9a68afbe2b21a862bc0fa7fc3215ea6114d1a91397824ade1114ac353a81697f",
+       "chart": "1948 S24",
+       "id": "ob-2e2b95d104",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18036.3 - 1948/1948.ssc",
+       "tag": "S24_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "1f733129cef6a4738d61a3389569db2b6100366b",
+       "block_sha": "6176d35d18f1a9d78ae9d5301a44799a86abbe10ff23bab5d3b85e412e9bfdd3",
+       "chart": "1948 S26",
+       "id": "ob-f0663a6d17",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18036.3 - 1948/1948.ssc",
+       "tag": "S26_ARCADE"
+      }
+     ],
+     "vid": "9kjCctRTBPw"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "1f733129cef6a4738d61a3389569db2b6100366b",
+       "block_sha": "0357de32f51ff7743bc18829e2f31c2c4078f0a62b58d082df0eb28303911359",
+       "chart": "1948 S18",
+       "id": "ob-38ce4b0e35",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18036.3 - 1948/1948.ssc",
+       "tag": "S18_ARCADE"
+      }
+     ],
+     "vid": "kwf_wvydJMc"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "1f733129cef6a4738d61a3389569db2b6100366b",
+       "block_sha": "102ffd54f91c8db7a415d44707bae07133bb1e1c7d5edcc9b740d84681677c70",
+       "chart": "1948 D24",
+       "id": "ob-b662fa8a91",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18036.3 - 1948/1948.ssc",
+       "tag": "D24_ARCADE"
+      }
+     ],
+     "vid": "FlnxDghFli8"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "1f733129cef6a4738d61a3389569db2b6100366b",
+       "block_sha": "25cadada8f38332029fe9b18df8bdc6c0acedff05dd0913b72ac3193fa57d261",
+       "chart": "1948 D27",
+       "id": "ob-5d2d4f9616",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18036.3 - 1948/1948.ssc",
+       "tag": "D27_ARCADE"
+      }
+     ],
+     "vid": "41tCnnGeQ5o"
+    }
+   ]
+  },
+  {
+   "family": "about the",
+   "primary": "mJYxS6dDOgg",
+   "side": "heldout",
+   "u": 0.718712,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "9a9cacc91b8505e95f4eadaaff75c62b5497e051",
+       "block_sha": "b0f16591e943711d55c35552ab2394674b18d6cc975eae1b6bbaf035db82481e",
+       "chart": "About The Universe D24",
+       "id": "ob-ded4802535",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/1717 - About The Universe/1717 - About The Universe.ssc",
+       "tag": "D24_ARCADE"
+      }
+     ],
+     "vid": "mJYxS6dDOgg"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "9a9cacc91b8505e95f4eadaaff75c62b5497e051",
+       "block_sha": "dd8f91cf87bdc37753dab86170d02b5dcd048a3c65ce05756d08da522b487ef8",
+       "chart": "About The Universe D21",
+       "id": "ob-4401893ebe",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/1717 - About The Universe/1717 - About The Universe.ssc",
+       "tag": "D21_ARCADE"
+      }
+     ],
+     "vid": "Ag9p0Ih8bUY"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "9a9cacc91b8505e95f4eadaaff75c62b5497e051",
+       "block_sha": "0bbed820623d3211ddb4ddd47d7294f7c26c7090f611995bd5bae406496df281",
+       "chart": "About The Universe S21",
+       "id": "ob-8d624ddb25",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/1717 - About The Universe/1717 - About The Universe.ssc",
+       "tag": "S21_ARCADE"
+      }
+     ],
+     "vid": "SDiQlgb51E0"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "9a9cacc91b8505e95f4eadaaff75c62b5497e051",
+       "block_sha": "86c9761b0244e2cc5e14e13c962cb6016db1b5a6e20300133ae2282322c1e8d3",
+       "chart": "About The Universe D18",
+       "id": "ob-a51ed12a88",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/1717 - About The Universe/1717 - About The Universe.ssc",
+       "tag": "D18_ARCADE"
+      }
+     ],
+     "vid": "LVwbXS4etFY"
+    }
+   ]
+  },
+  {
+   "family": "moment day",
+   "primary": "1Ez5gpvFDyE",
+   "side": "heldout",
+   "u": 0.724392,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "edbd0b399549e2372e3e94a77117c24e2200680c",
+       "block_sha": "65696810e2332b49603d00f76abdffc6c648e283de0682a7eea88389aa319f45",
+       "chart": "Moment Day D23",
+       "id": "ob-902114661b",
+       "mix": "P1",
+       "ssc_rel": "12 - PRIME/1474 - Moment Day/1474 - Moment Day.ssc",
+       "tag": "D23_ARCADE"
+      }
+     ],
+     "vid": "1Ez5gpvFDyE"
+    }
+   ]
+  },
+  {
+   "family": "spooky macaron",
+   "primary": "qvLyFtgleT8",
+   "side": "heldout",
+   "u": 0.724405,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "e447c4e806420c7f7d426fdbfc2309ce59144508",
+       "block_sha": "571e8f628984965de25f9f69dc7a5d892a3e3cc6292463a55a3cd75faf084259",
+       "chart": "Spooky Macaron D25",
+       "id": "ob-5f4100d50e",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18238.9 - Spooky Macaron/Spooky Macaron.ssc",
+       "tag": "D25_ARCADE"
+      }
+     ],
+     "vid": "qvLyFtgleT8"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "e447c4e806420c7f7d426fdbfc2309ce59144508",
+       "block_sha": "a291cc2f15c3909ddf8953b9a4ac8dc4e2f90e5a0b514074f9fe0bad8b5fc777",
+       "chart": "Spooky Macaron S17",
+       "id": "ob-aa2298b695",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18238.9 - Spooky Macaron/Spooky Macaron.ssc",
+       "tag": "S17_ARCADE"
+      }
+     ],
+     "vid": "5fuo9ptCJdc"
+    },
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "e447c4e806420c7f7d426fdbfc2309ce59144508",
+       "block_sha": "ab3c4d63243734ac69731ec346a81bd594aa97f243ffb3a2712f3b780c862a71",
+       "chart": "Spooky Macaron S20",
+       "id": "ob-d885057c4d",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18238.9 - Spooky Macaron/Spooky Macaron.ssc",
+       "tag": "S20_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "e447c4e806420c7f7d426fdbfc2309ce59144508",
+       "block_sha": "f963119ce68a396a6f11e96b701b8a5e398e35217e97d4169b0d5fc393d93ba5",
+       "chart": "Spooky Macaron S23",
+       "id": "ob-b24e245fac",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18238.9 - Spooky Macaron/Spooky Macaron.ssc",
+       "tag": "S23_ARCADE"
+      }
+     ],
+     "vid": "7xra_QGaqYw"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "e447c4e806420c7f7d426fdbfc2309ce59144508",
+       "block_sha": "6d58e9c96e5a6a65415f13617b9fe764a7047d1581d868e49068c2a1827e4e03",
+       "chart": "Spooky Macaron D18",
+       "id": "ob-b884d58f65",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18238.9 - Spooky Macaron/Spooky Macaron.ssc",
+       "tag": "D18_ARCADE"
+      }
+     ],
+     "vid": "RzCfuuug76c"
+    }
+   ]
+  },
+  {
+   "family": "404 new",
+   "primary": "xDJ5lSApE6U",
+   "side": "heldout",
+   "u": 0.73947,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "55ac5eaec9c657f9b637ea3b100951963e5baf7a",
+       "block_sha": "2891efb8d3d03b9560567f8e736246160de83ee6dc8ddb48ffe020a8a07669b9",
+       "chart": "404 (New Era) S18",
+       "id": "ob-b43af9a71a",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19130 - 404 (New Era)/19130 - 404 (New Era).ssc",
+       "tag": "S18_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "55ac5eaec9c657f9b637ea3b100951963e5baf7a",
+       "block_sha": "a0bb3624b98a847b4a08e2bd0c6f7be32383eeeb3ab332951e82eaf4c6c0160e",
+       "chart": "404 (New Era) S21",
+       "id": "ob-e9cccf0109",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19130 - 404 (New Era)/19130 - 404 (New Era).ssc",
+       "tag": "S21_ARCADE"
+      }
+     ],
+     "vid": "xDJ5lSApE6U"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "55ac5eaec9c657f9b637ea3b100951963e5baf7a",
+       "block_sha": "e203b66472d4519cce829789f895375497bccffb6b9e745abb3d59aa21491ace",
+       "chart": "404 (New Era) D17",
+       "id": "ob-3a562af2ff",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19130 - 404 (New Era)/19130 - 404 (New Era).ssc",
+       "tag": "D17_ARCADE"
+      }
+     ],
+     "vid": "ybBxs6N4WcI"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "55ac5eaec9c657f9b637ea3b100951963e5baf7a",
+       "block_sha": "db3a2eac6abe123655b7cb4ab2f6988467b96b3b95467ff14ede713e95e723ce",
+       "chart": "404 (New Era) D23",
+       "id": "ob-78910da8b1",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19130 - 404 (New Era)/19130 - 404 (New Era).ssc",
+       "tag": "D23_ARCADE"
+      }
+     ],
+     "vid": "4xKvLONky_M"
+    }
+   ]
+  },
+  {
+   "family": "unique",
+   "primary": "v9BZwKS-hPU",
+   "side": "heldout",
+   "u": 0.75096,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "0ab613881258d419024da5aa7e47be99c4371318",
+       "block_sha": "00afa294f4edb4d9ee4ff19b633ffa68064412eb37750f9484b9e57dc5436c6b",
+       "chart": "Unique D22",
+       "id": "ob-0af06d79a0",
+       "mix": "P1",
+       "ssc_rel": "10 - FIESTA 2/(1) 1310 - Unique/1310 - Unique.ssc",
+       "tag": "D22_ARCADE"
+      }
+     ],
+     "vid": "v9BZwKS-hPU"
+    }
+   ]
+  },
+  {
+   "family": "nighttheater",
+   "primary": "zg4PBaiHnV4",
+   "side": "heldout",
+   "u": 0.752363,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "90378520489ef63ba7fb62547012ed34231d7528",
+       "block_sha": "6f51e8bc29df8276c46d35a141bf7889001173a26a6f67da52d1bc3057ee3225",
+       "chart": "NightTheater S21",
+       "id": "ob-6138ea5408",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19270 - NightTheater/19270 - NightTheater.ssc",
+       "tag": "S21_ARCADE"
+      }
+     ],
+     "vid": "zg4PBaiHnV4"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "90378520489ef63ba7fb62547012ed34231d7528",
+       "block_sha": "68fc7d432bd7b064029bcefed1c40def92969f01a914a91191c9653ad003dbaf",
+       "chart": "NightTheater D22",
+       "id": "ob-b1801636ed",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19270 - NightTheater/19270 - NightTheater.ssc",
+       "tag": "D22_ARCADE"
+      }
+     ],
+     "vid": "35IcrWyGFn0"
+    }
+   ]
+  },
+  {
+   "family": "barber s",
+   "primary": "7RYjsBzItx8",
+   "side": "heldout",
+   "u": 0.75779,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "79884a063a7f8c4ef66ef2324112d96258336440",
+       "block_sha": "ea19c6fdc3aa6c4c4e7de627c221a462e116ed7cb3b80a0eb76c15bec408efa8",
+       "chart": "Barber's Madness D19",
+       "id": "ob-1b22e9e4f7",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18043 - Barber's Madness/16B2 - Barber's Madness.ssc",
+       "tag": "D19_ARCADE"
+      }
+     ],
+     "vid": "7RYjsBzItx8"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "79884a063a7f8c4ef66ef2324112d96258336440",
+       "block_sha": "cab4980dea657807e1127fd1a24244f1a82b706fab5a1a328a54cf3c26786b4a",
+       "chart": "Barber's Madness S16",
+       "id": "ob-a23f51c77e",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18043 - Barber's Madness/16B2 - Barber's Madness.ssc",
+       "tag": "S16_ARCADE"
+      }
+     ],
+     "vid": "rdRmVilv9P8"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "79884a063a7f8c4ef66ef2324112d96258336440",
+       "block_sha": "0e74257efb394d85486b67c1e099b10b6f124deadf9bf73a69070716c8c1234b",
+       "chart": "Barber's Madness D23",
+       "id": "ob-de6206afb8",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18043 - Barber's Madness/16B2 - Barber's Madness.ssc",
+       "tag": "D23_ARCADE"
+      }
+     ],
+     "vid": "jN20yV5MZ24"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "79884a063a7f8c4ef66ef2324112d96258336440",
+       "block_sha": "467b08f9ec310541ffe960e638186849f82792855b951037534e434e7ed2dd2c",
+       "chart": "Barber's Madness D16",
+       "id": "ob-3be2bb0e69",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18043 - Barber's Madness/16B2 - Barber's Madness.ssc",
+       "tag": "D16_ARCADE"
+      }
+     ],
+     "vid": "-eIZAuiX2fY"
+    },
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "79884a063a7f8c4ef66ef2324112d96258336440",
+       "block_sha": "b58068c473d06b4ee84473c682413843c9758353c9198c923162494e11514414",
+       "chart": "Barber's Madness S18",
+       "id": "ob-816ee4f3fe",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18043 - Barber's Madness/16B2 - Barber's Madness.ssc",
+       "tag": "S18_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "79884a063a7f8c4ef66ef2324112d96258336440",
+       "block_sha": "5d6ff5a00164a291de3da7c0f86ce4a60a3f4304e8beeb1ccfab71eeae643d68",
+       "chart": "Barber's Madness S22",
+       "id": "ob-d6649e607f",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18043 - Barber's Madness/16B2 - Barber's Madness.ssc",
+       "tag": "S22_ARCADE"
+      }
+     ],
+     "vid": "0o2d6maoNK8"
+    }
+   ]
+  },
+  {
+   "family": "overnight flower",
+   "primary": "ADrTtKsdgYs",
+   "side": "heldout",
+   "u": 0.760919,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "76167c1c1c5dff22495c45f4b98002dd8d715167",
+       "block_sha": "3161662f448cfba1841ab44c6659cafe2f82803e0dbb516444bfd33cee6df054",
+       "chart": "OVERNIGHT FLOWER D20",
+       "id": "ob-56e7e77dc1",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19060 - OVERNIGHT FLOWER/19060 - OVERNIGHT FLOWER.ssc",
+       "tag": "D20_ARCADE"
+      }
+     ],
+     "vid": "ADrTtKsdgYs"
+    },
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "76167c1c1c5dff22495c45f4b98002dd8d715167",
+       "block_sha": "f21ba816fa0dcbb0608a5307552cf323f5dd1b20b1bc030e5f8d9c25fde37dbc",
+       "chart": "OVERNIGHT FLOWER S12",
+       "id": "ob-2b2b6c957d",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19060 - OVERNIGHT FLOWER/19060 - OVERNIGHT FLOWER.ssc",
+       "tag": "S12_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "76167c1c1c5dff22495c45f4b98002dd8d715167",
+       "block_sha": "5ee6338c6b5b820bd1373bd4f0a964fd4031c364a8b1aacacb95bf9c5c98f0bd",
+       "chart": "OVERNIGHT FLOWER S16",
+       "id": "ob-32ed34f6d3",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19060 - OVERNIGHT FLOWER/19060 - OVERNIGHT FLOWER.ssc",
+       "tag": "S16_ARCADE"
+      }
+     ],
+     "vid": "Y5uV-uudBXA"
+    },
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "76167c1c1c5dff22495c45f4b98002dd8d715167",
+       "block_sha": "bc5d1aad8d8e49c78fd032ca004c764fc280a810adf4b251482a780959bd305c",
+       "chart": "OVERNIGHT FLOWER S19",
+       "id": "ob-698234d2f7",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19060 - OVERNIGHT FLOWER/19060 - OVERNIGHT FLOWER.ssc",
+       "tag": "S19_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "76167c1c1c5dff22495c45f4b98002dd8d715167",
+       "block_sha": "c101a66571cadc67a299b71fce5ed6b6e7ab18561327b7133fd2d475bc3bdefd",
+       "chart": "OVERNIGHT FLOWER S22",
+       "id": "ob-dc71891697",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19060 - OVERNIGHT FLOWER/19060 - OVERNIGHT FLOWER.ssc",
+       "tag": "S22_ARCADE"
+      }
+     ],
+     "vid": "oN00oZzBbso"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "76167c1c1c5dff22495c45f4b98002dd8d715167",
+       "block_sha": "1af080c48638facb1d0b56f2a85d41dd81adc2ec1c4872f5a9ba646788bbfbc2",
+       "chart": "OVERNIGHT FLOWER D18",
+       "id": "ob-82cd65ad2f",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19060 - OVERNIGHT FLOWER/19060 - OVERNIGHT FLOWER.ssc",
+       "tag": "D18_ARCADE"
+      }
+     ],
+     "vid": "DtV2H_kt8fs"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "76167c1c1c5dff22495c45f4b98002dd8d715167",
+       "block_sha": "4894efd21a8e86457edaabd5e745de5bc3f2c72439c43de6b03190cb8560ba81",
+       "chart": "OVERNIGHT FLOWER S24",
+       "id": "ob-317634b83b",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19060 - OVERNIGHT FLOWER/19060 - OVERNIGHT FLOWER.ssc",
+       "tag": "S24_ARCADE"
+      }
+     ],
+     "vid": "q6Y9XR-6K5E"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "76167c1c1c5dff22495c45f4b98002dd8d715167",
+       "block_sha": "15e661041aed94a4ffa3b536fe04138d6c1d995ffa1c28289f1154254df4527e",
+       "chart": "OVERNIGHT FLOWER D24",
+       "id": "ob-0dd48516b0",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19060 - OVERNIGHT FLOWER/19060 - OVERNIGHT FLOWER.ssc",
+       "tag": "D24_ARCADE"
+      }
+     ],
+     "vid": "d8uin5UNuJY"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "76167c1c1c5dff22495c45f4b98002dd8d715167",
+       "block_sha": "912bd107922469da1b4d07a51a78aeb57cf975d56d8e826dded3655affbb6207",
+       "chart": "OVERNIGHT FLOWER D26",
+       "id": "ob-94a0558db5",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19060 - OVERNIGHT FLOWER/19060 - OVERNIGHT FLOWER.ssc",
+       "tag": "D26_ARCADE"
+      }
+     ],
+     "vid": "Jd_1V1yC1A0"
+    }
+   ]
+  },
+  {
+   "family": "heliosphere",
+   "primary": "8EEQa3tr_Xk",
+   "side": "heldout",
+   "u": 0.761056,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "c9597f0fd13754560d9650d3591c20a4aa84aa79",
+       "block_sha": "20a3bb6e931f6685bdda3bc147c791fa374f87cf9ac72ec300d7cccf8fe237fb",
+       "chart": "Heliosphere D23",
+       "id": "ob-fdbc1b41c3",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18251 - Heliosphere/Heliosphere.ssc",
+       "tag": "D23_ARCADE"
+      }
+     ],
+     "vid": "8EEQa3tr_Xk"
+    },
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "c9597f0fd13754560d9650d3591c20a4aa84aa79",
+       "block_sha": "f6d774d5818df5e247322eef87b7a144c65bf0ec3ee38994d11cedfd2a6ef3c5",
+       "chart": "Heliosphere S21",
+       "id": "ob-0c7c4e72b3",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18251 - Heliosphere/Heliosphere.ssc",
+       "tag": "S21_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "c9597f0fd13754560d9650d3591c20a4aa84aa79",
+       "block_sha": "da916bcb851046effc99ab313fc45ec9ad1d2e240b321a1125a33e8c7aecb4f8",
+       "chart": "Heliosphere S23",
+       "id": "ob-76483892b6",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18251 - Heliosphere/Heliosphere.ssc",
+       "tag": "S23_ARCADE"
+      }
+     ],
+     "vid": "sV6esHv-3Z0"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "c9597f0fd13754560d9650d3591c20a4aa84aa79",
+       "block_sha": "d91ba7b1e0444a9ead65cd47c936bca3c51fd35fc5778d00a20017945fc8474c",
+       "chart": "Heliosphere D20",
+       "id": "ob-1746ae9f34",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18251 - Heliosphere/Heliosphere.ssc",
+       "tag": "D20_ARCADE"
+      }
+     ],
+     "vid": "o3ZP5EG6sw4"
+    },
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "c9597f0fd13754560d9650d3591c20a4aa84aa79",
+       "block_sha": "c764324902fbebd6d35d058e0d10ce625e9dc42aa31cf1d3face087c091daeae",
+       "chart": "Heliosphere S14",
+       "id": "ob-1b8e0e7eba",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18251 - Heliosphere/Heliosphere.ssc",
+       "tag": "S14_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "c9597f0fd13754560d9650d3591c20a4aa84aa79",
+       "block_sha": "198224c4030ef544404e6f2caf37eb83525cb0e4065b4c96b83a45e6b7b344a4",
+       "chart": "Heliosphere S18",
+       "id": "ob-2831364797",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18251 - Heliosphere/Heliosphere.ssc",
+       "tag": "S18_ARCADE"
+      }
+     ],
+     "vid": "bkMpvN_5O44"
+    }
+   ]
+  },
+  {
+   "family": "chobit flavor",
+   "primary": "p0YoJIrIHbU",
+   "side": "heldout",
+   "u": 0.776338,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "ce6d7f5a7fa79b5930240e17b9ab4c570687e44c",
+       "block_sha": "6ef79e3a073d6fe728a4e70d8efb559c8b021a957eee84aa0ada1409b82ba29e",
+       "chart": "Chobit Flavor S19",
+       "id": "ob-866722e1a8",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18243.5 - Chobit Flavor/Chobit Flavor.ssc",
+       "tag": "S19_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "ce6d7f5a7fa79b5930240e17b9ab4c570687e44c",
+       "block_sha": "86552c46be4c077cd96e52e884459d9d4966b13071400f67bb938cd349add8e3",
+       "chart": "Chobit Flavor S22",
+       "id": "ob-2a1f0dfd61",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18243.5 - Chobit Flavor/Chobit Flavor.ssc",
+       "tag": "S22_ARCADE"
+      }
+     ],
+     "vid": "p0YoJIrIHbU"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "ce6d7f5a7fa79b5930240e17b9ab4c570687e44c",
+       "block_sha": "d963eb284b41c2ac3c9c0ea622825a1a595b567a51c37e58ff3550f485bd3f14",
+       "chart": "Chobit Flavor D17",
+       "id": "ob-8f03cf2d91",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18243.5 - Chobit Flavor/Chobit Flavor.ssc",
+       "tag": "D17_ARCADE"
+      }
+     ],
+     "vid": "sHylImyHPy8"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "ce6d7f5a7fa79b5930240e17b9ab4c570687e44c",
+       "block_sha": "6f53f4a38c7771b2d991f2208b6acc0db2b6b87eb26acd4391c00c8396f73310",
+       "chart": "Chobit Flavor D24",
+       "id": "ob-11c2e0ef37",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18243.5 - Chobit Flavor/Chobit Flavor.ssc",
+       "tag": "D24_ARCADE"
+      }
+     ],
+     "vid": "t-uelHIZ9Ks"
+    }
+   ]
+  },
+  {
+   "family": "crimson hood",
+   "primary": "D4-iqpGegZY",
+   "side": "heldout",
+   "u": 0.801519,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "61150dcaa9ade87421aba6723799dfcc3d7e7a1f",
+       "block_sha": "2afdfa08fac12deeae10e5f17162d4be9c2800cc826d618fe6cc93ee2e8b92ab",
+       "chart": "Crimson hood D26",
+       "id": "ob-38ab794cfd",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18A90 - Crimson hood/Crimson hood.ssc",
+       "tag": "D26_ARCADE"
+      }
+     ],
+     "vid": "D4-iqpGegZY"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "61150dcaa9ade87421aba6723799dfcc3d7e7a1f",
+       "block_sha": "9e4376f6ea4c5759aa242b73b25524d7aca303cb0f5c55609e9874ee60749d40",
+       "chart": "Crimson hood S16",
+       "id": "ob-59f9db0c8e",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18A90 - Crimson hood/Crimson hood.ssc",
+       "tag": "S16_ARCADE"
+      }
+     ],
+     "vid": "JbrDB4M5_-k"
+    },
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "61150dcaa9ade87421aba6723799dfcc3d7e7a1f",
+       "block_sha": "39d099b98350c804b72849b0a2e8e1886500e9160b52af0d1d2b793a4e662e7d",
+       "chart": "Crimson hood S22",
+       "id": "ob-cf8a1fc983",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18A90 - Crimson hood/Crimson hood.ssc",
+       "tag": "S22_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "61150dcaa9ade87421aba6723799dfcc3d7e7a1f",
+       "block_sha": "2edcd39debc58de9dd130e2c2a64874590d92fd833c1473cecaaa21ff9dff5a0",
+       "chart": "Crimson hood S24",
+       "id": "ob-2fc8a0fae8",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18A90 - Crimson hood/Crimson hood.ssc",
+       "tag": "S24_ARCADE"
+      }
+     ],
+     "vid": "EgFbTFDvDwk"
+    },
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "61150dcaa9ade87421aba6723799dfcc3d7e7a1f",
+       "block_sha": "01556254adf9dd868cbf57d8482a04986bf4f37dc9b32b0adc2c619516285135",
+       "chart": "Crimson hood S18",
+       "id": "ob-a250843c12",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18A90 - Crimson hood/Crimson hood.ssc",
+       "tag": "S18_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "61150dcaa9ade87421aba6723799dfcc3d7e7a1f",
+       "block_sha": "6313cee7ac3b75a51decdaa54b2afd68bba452808cc861a43aad321c6f1d0777",
+       "chart": "Crimson hood S20",
+       "id": "ob-9b2889e64c",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18A90 - Crimson hood/Crimson hood.ssc",
+       "tag": "S20_ARCADE"
+      }
+     ],
+     "vid": "ewIc3dy55kU"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "61150dcaa9ade87421aba6723799dfcc3d7e7a1f",
+       "block_sha": "7a09db467ad3bc8189e539c075e3cca59ad5425754a44e2a04f92d28214811ff",
+       "chart": "Crimson hood D24",
+       "id": "ob-8b0815463c",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18A90 - Crimson hood/Crimson hood.ssc",
+       "tag": "D24_ARCADE"
+      }
+     ],
+     "vid": "b4_JKkrFoDM"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "61150dcaa9ade87421aba6723799dfcc3d7e7a1f",
+       "block_sha": "fe537bd167f5057b8f17e7404b93b84f677266133b00c87730356e9fdb91c55d",
+       "chart": "Crimson hood D18",
+       "id": "ob-a6843236a5",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18A90 - Crimson hood/Crimson hood.ssc",
+       "tag": "D18_ARCADE"
+      }
+     ],
+     "vid": "aKeMwUGEmQE"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "61150dcaa9ade87421aba6723799dfcc3d7e7a1f",
+       "block_sha": "eb3af679ed754e6913e0a9a3daee21b966d32fff2dd9536e403cbb71c6fd79c2",
+       "chart": "Crimson hood D22",
+       "id": "ob-a4c40bb389",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18A90 - Crimson hood/Crimson hood.ssc",
+       "tag": "D22_ARCADE"
+      }
+     ],
+     "vid": "CjUZ72AID-E"
+    }
+   ]
+  },
+  {
+   "family": "giselle",
+   "primary": "jUSGcSkMbvo",
+   "side": "heldout",
+   "u": 0.819629,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "a6f758a0ab9b009bd21aa13418c54919a6d73894",
+       "block_sha": "513c2bc42291363e8b9ca8ff08a5f68a643a2ed82621d7d51488e31a23091602",
+       "chart": "Giselle S22",
+       "id": "ob-fee2ea6c64",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18238.8 - Giselle/Giselle.ssc",
+       "tag": "S22_ARCADE"
+      }
+     ],
+     "vid": "jUSGcSkMbvo"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "a6f758a0ab9b009bd21aa13418c54919a6d73894",
+       "block_sha": "febe39dcce942da697731b6312942cacff96843f532a9ca6d53b1db5b14eed64",
+       "chart": "Giselle D24",
+       "id": "ob-a8c54cd7b2",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18238.8 - Giselle/Giselle.ssc",
+       "tag": "D24_ARCADE"
+      }
+     ],
+     "vid": "hrFbxub_WXM"
+    }
+   ]
+  },
+  {
+   "family": "yoropiku pikuyoro",
+   "primary": "EiFXrfi6Mdk",
+   "side": "heldout",
+   "u": 0.837856,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "85a7a37f8389ae2e723a5ccd9ebd2f1f69305b39",
+       "block_sha": "b71bba1fb194b84a7c43713d96483ec7983e9d3cc11abca44d94d9b31d0b8c67",
+       "chart": "Yoropiku Pikuyoro! S22",
+       "id": "ob-6cf2eaed7c",
+       "mix": "P1",
+       "ssc_rel": "12 - PRIME/1476 - Yoropiku Pikuyoro!/1476 - Yoropiku Pikuyoro!.ssc",
+       "tag": "S22_ARCADE"
+      }
+     ],
+     "vid": "EiFXrfi6Mdk"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "85a7a37f8389ae2e723a5ccd9ebd2f1f69305b39",
+       "block_sha": "aa97c8eeef7df804d46d8d94912cd7ec41c54ee44674031250f3e4b61eedf51e",
+       "chart": "Yoropiku Pikuyoro! D24",
+       "id": "ob-0dc7cffe45",
+       "mix": "P1",
+       "ssc_rel": "12 - PRIME/1476 - Yoropiku Pikuyoro!/1476 - Yoropiku Pikuyoro!.ssc",
+       "tag": "D24_ARCADE"
+      }
+     ],
+     "vid": "RHVq3kZuH4U"
+    }
+   ]
+  },
+  {
+   "family": "nade nade",
+   "primary": "CEBKHFop8Ik",
+   "side": "heldout",
+   "u": 0.884753,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "b4f3f9cd8a50ca2a15943435f26bdd372abf7174",
+       "block_sha": "b18758d348a257926c7a114c7eb07956b4f2527924c292122071c0f8b6d04483",
+       "chart": "Nade Nade S20",
+       "id": "ob-d672f6d2ee",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18180 - Nade Nade/Nade Nade.ssc",
+       "tag": "S20_ARCADE"
+      }
+     ],
+     "vid": "CEBKHFop8Ik"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "b4f3f9cd8a50ca2a15943435f26bdd372abf7174",
+       "block_sha": "cbcf876cd350050b88a4977740e4a9db038913fc4054c0a74fd3ea5aa372a969",
+       "chart": "Nade Nade D16",
+       "id": "ob-7677bb68b0",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18180 - Nade Nade/Nade Nade.ssc",
+       "tag": "D16_ARCADE"
+      }
+     ],
+     "vid": "D53Tm2FXyX4"
+    },
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "b4f3f9cd8a50ca2a15943435f26bdd372abf7174",
+       "block_sha": "4f0214efe0502bce974ba71ae66c8982d34963f55e071e4575b000329449a775",
+       "chart": "Nade Nade S10",
+       "id": "ob-b46c8e0498",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18180 - Nade Nade/Nade Nade.ssc",
+       "tag": "S10_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "b4f3f9cd8a50ca2a15943435f26bdd372abf7174",
+       "block_sha": "ad9197e062429f1c8ecfbff6864292b4b93060831d3947b563c46e2f4c16fa97",
+       "chart": "Nade Nade S15",
+       "id": "ob-7707c29677",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18180 - Nade Nade/Nade Nade.ssc",
+       "tag": "S15_ARCADE"
+      }
+     ],
+     "vid": "QXm3wDDJcf0"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "b4f3f9cd8a50ca2a15943435f26bdd372abf7174",
+       "block_sha": "46ab0378c47078c2507c2d7b50ae16bedcbe6561d5c32c95e57733e42a93ef65",
+       "chart": "Nade Nade D24",
+       "id": "ob-96e9e8dcc6",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18180 - Nade Nade/Nade Nade.ssc",
+       "tag": "D24_ARCADE"
+      }
+     ],
+     "vid": "h6_g7oHLQxU"
+    }
+   ]
+  },
+  {
+   "family": "blazor",
+   "primary": "8g_5miaGFls",
+   "side": "heldout",
+   "u": 0.924314,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "3b197758c878ebe29545b0c4dc501001a5eb3226",
+       "block_sha": "4bfec1e8358f9396e4d3b47e51eff49990efef6f1e8cc2cc790ff2ef7f919f4e",
+       "chart": "BLAZOR S11",
+       "id": "ob-fc0c510e69",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19020 - BLAZOR/19020 - BLAZOR.ssc",
+       "tag": "S11_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "3b197758c878ebe29545b0c4dc501001a5eb3226",
+       "block_sha": "cebd399e9da4bd499f6b7563f42bb1f02fd14fdf05809468086f9e945e3b3a51",
+       "chart": "BLAZOR S15",
+       "id": "ob-dfc871a8d3",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19020 - BLAZOR/19020 - BLAZOR.ssc",
+       "tag": "S15_ARCADE"
+      }
+     ],
+     "vid": "8g_5miaGFls"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "3b197758c878ebe29545b0c4dc501001a5eb3226",
+       "block_sha": "10ac2daad05c3faf97845799e79e1ceaf2de146caf8e3b4f3f5bff823d8ec552",
+       "chart": "BLAZOR D18",
+       "id": "ob-553f61a864",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19020 - BLAZOR/19020 - BLAZOR.ssc",
+       "tag": "D18_ARCADE"
+      }
+     ],
+     "vid": "YpF5KJiEHZA"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "3b197758c878ebe29545b0c4dc501001a5eb3226",
+       "block_sha": "9f0fd8f8149b9a01a4a1d584ffcd87ab69c629c9121b5694a774d191435cb623",
+       "chart": "BLAZOR D22",
+       "id": "ob-c8a2ee57c7",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19020 - BLAZOR/19020 - BLAZOR.ssc",
+       "tag": "D22_ARCADE"
+      }
+     ],
+     "vid": "iY_8SLS3bH8"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "3b197758c878ebe29545b0c4dc501001a5eb3226",
+       "block_sha": "ff7fcf5cd0ae4938f9592101f290c3f60264a80894eae6d90321ec7844205a05",
+       "chart": "BLAZOR S22",
+       "id": "ob-7c784d55ff",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19020 - BLAZOR/19020 - BLAZOR.ssc",
+       "tag": "S22_ARCADE"
+      }
+     ],
+     "vid": "aSwn8u9dq7U"
+    },
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "3b197758c878ebe29545b0c4dc501001a5eb3226",
+       "block_sha": "86d61a2e84a6930f7e9888e116e1300e9867100da24b421078d2c70179960c5c",
+       "chart": "BLAZOR S18",
+       "id": "ob-14cd798562",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19020 - BLAZOR/19020 - BLAZOR.ssc",
+       "tag": "S18_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "3b197758c878ebe29545b0c4dc501001a5eb3226",
+       "block_sha": "c28194f44b03d6ad9648c0c121017a1da11cfcd397a39177f826978f7964d83d",
+       "chart": "BLAZOR S20",
+       "id": "ob-2e3140efea",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19020 - BLAZOR/19020 - BLAZOR.ssc",
+       "tag": "S20_ARCADE"
+      }
+     ],
+     "vid": "llMJsLbttDk"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "3b197758c878ebe29545b0c4dc501001a5eb3226",
+       "block_sha": "c7dea4cf094261d1389b77143dd871375a9fe7b8b0aa8523fd20fb874cda9f98",
+       "chart": "BLAZOR D24",
+       "id": "ob-468bf4f17b",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19020 - BLAZOR/19020 - BLAZOR.ssc",
+       "tag": "D24_ARCADE"
+      }
+     ],
+     "vid": "Rr7iWqwqtJk"
+    }
+   ]
+  },
+  {
+   "family": "earendel",
+   "primary": "O9LYPyVFfQo",
+   "side": "heldout",
+   "u": 0.946275,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "adf5a01eb22fc747682cd2c824f8007e40d70124",
+       "block_sha": "619e88bc2b7bb30307481b713a0b849bfc5ff0b487e8b1872b13767db4235eb4",
+       "chart": "Earendel S20",
+       "id": "ob-9f66333099",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18A30 - Earendel/Earendel.ssc",
+       "tag": "S20_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "adf5a01eb22fc747682cd2c824f8007e40d70124",
+       "block_sha": "b2bcf6f72a7d9632fe2aa845842ef6b710af700123c7753230e600e0dcd5366c",
+       "chart": "Earendel S22",
+       "id": "ob-6ed9bce7bd",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18A30 - Earendel/Earendel.ssc",
+       "tag": "S22_ARCADE"
+      }
+     ],
+     "vid": "O9LYPyVFfQo"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "adf5a01eb22fc747682cd2c824f8007e40d70124",
+       "block_sha": "94f8ca4958e3a80cd2ab7d873e7632dfaf0bcac3e642235debdb422436a5ad46",
+       "chart": "Earendel D24",
+       "id": "ob-18d334e8bb",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18A30 - Earendel/Earendel.ssc",
+       "tag": "D24_ARCADE"
+      }
+     ],
+     "vid": "oegLk9pHqU0"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "adf5a01eb22fc747682cd2c824f8007e40d70124",
+       "block_sha": "f63c0d5252c01a6894d7ff7cb64633a1ec483b0aaf105d736c5064698a3e1db5",
+       "chart": "Earendel D21",
+       "id": "ob-af5802e5b0",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18A30 - Earendel/Earendel.ssc",
+       "tag": "D21_ARCADE"
+      }
+     ],
+     "vid": "CKKLuEfip_0"
+    }
+   ]
+  },
+  {
+   "family": "the last",
+   "primary": "YKBqgItKZLg",
+   "side": "heldout",
+   "u": 0.94643,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "589ad75fcf600ed85e3702e93d489c59b162c84e",
+       "block_sha": "47669473da932eedf64ee1a7ce6f64824b66f5b27de2d0a81a43e5d3d9abfb99",
+       "chart": "The Last Rebellion D23",
+       "id": "ob-95481cef4c",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19050 - The Last Rebellion/19050 - The Last Rebellion.ssc",
+       "tag": "D23_ARCADE"
+      }
+     ],
+     "vid": "YKBqgItKZLg"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "589ad75fcf600ed85e3702e93d489c59b162c84e",
+       "block_sha": "0487e209aad1c6662dcc119a3fb43ecad78737a4cbc773d50218541766a7161b",
+       "chart": "The Last Rebellion D25",
+       "id": "ob-fc1060297c",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19050 - The Last Rebellion/19050 - The Last Rebellion.ssc",
+       "tag": "D25_ARCADE"
+      }
+     ],
+     "vid": "aZHCjMg40uI"
+    },
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "589ad75fcf600ed85e3702e93d489c59b162c84e",
+       "block_sha": "0ce91ba14431d084143fdb9ecbc7ec66f5172bff7700494d89b7c21bf584fedc",
+       "chart": "The Last Rebellion S21",
+       "id": "ob-ca76d5a4ba",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19050 - The Last Rebellion/19050 - The Last Rebellion.ssc",
+       "tag": "S21_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "589ad75fcf600ed85e3702e93d489c59b162c84e",
+       "block_sha": "f6ef2b114ba385e22dc51c1dabb986e9ba3ad10f49e84d6274ed887c00b6d03c",
+       "chart": "The Last Rebellion S23",
+       "id": "ob-e0f03fa97f",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19050 - The Last Rebellion/19050 - The Last Rebellion.ssc",
+       "tag": "S23_ARCADE"
+      }
+     ],
+     "vid": "eBWDfxzERm0"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "589ad75fcf600ed85e3702e93d489c59b162c84e",
+       "block_sha": "a0940da71c873449260bcbf14ff516f18988f314efcf5065fdf7b4f34a9b3c75",
+       "chart": "The Last Rebellion D21",
+       "id": "ob-40afc80595",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19050 - The Last Rebellion/19050 - The Last Rebellion.ssc",
+       "tag": "D21_ARCADE"
+      }
+     ],
+     "vid": "N-winIVptZQ"
+    },
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "589ad75fcf600ed85e3702e93d489c59b162c84e",
+       "block_sha": "86c41cb62f7d970922a7948a9b50818384bb7192b693c55f0435f9ebc8a09150",
+       "chart": "The Last Rebellion S16",
+       "id": "ob-ef56165128",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19050 - The Last Rebellion/19050 - The Last Rebellion.ssc",
+       "tag": "S16_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "589ad75fcf600ed85e3702e93d489c59b162c84e",
+       "block_sha": "f6d043918e113741a58d0fcdcb5d12d886026c7ccc5d2cff603a95464200c038",
+       "chart": "The Last Rebellion S19",
+       "id": "ob-c0ffade22f",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19050 - The Last Rebellion/19050 - The Last Rebellion.ssc",
+       "tag": "S19_ARCADE"
+      }
+     ],
+     "vid": "ZH8E8mhLthQ"
+    }
+   ]
+  },
+  {
+   "family": "awakening",
+   "primary": "VwQ-hoT1rC0",
+   "side": "heldout",
+   "u": 0.956993,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "875bf9c298d66edab20af691fd9156a4f7358be5",
+       "block_sha": "befe3d39b64199233fe411c51dfe987afa4ae34a95c3e8873a514fcde503c432",
+       "chart": "Awakening D24",
+       "id": "ob-7b3e399322",
+       "mix": "P1",
+       "ssc_rel": "13 - PRIME 2/1541 - Awakening/1541 - Awakening.ssc",
+       "tag": "D24_ARCADE"
+      }
+     ],
+     "vid": "VwQ-hoT1rC0"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "875bf9c298d66edab20af691fd9156a4f7358be5",
+       "block_sha": "21204d8db60e1fe5db7c07755a5162427a1621cd6c75ff4e1eb825d884d9c1dc",
+       "chart": "Awakening S22",
+       "id": "ob-399e65141b",
+       "mix": "P1",
+       "ssc_rel": "13 - PRIME 2/1541 - Awakening/1541 - Awakening.ssc",
+       "tag": "S22_ARCADE"
+      }
+     ],
+     "vid": "4r_amC9USZY"
+    }
+   ]
+  },
+  {
+   "family": "burn out",
+   "primary": "GtiW4Mva0NE",
+   "side": "heldout",
+   "u": 0.964972,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "0e92e31f19dc971509c04748d0f0da540f2cb901",
+       "block_sha": "b6ad25007ae3ec6f1d1650b05caa3793c5eab9fb69ae9fc7c38386a08074914e",
+       "chart": "Burn Out S11",
+       "id": "ob-0bc8c880f7",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/1732 - Burn Out/1732 - Burn Out.ssc",
+       "tag": "S11_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "0e92e31f19dc971509c04748d0f0da540f2cb901",
+       "block_sha": "ac06db389dd4a93d331cca81b20a8d7fa3e3545eaf8b77e0c9d4f4bfed08383c",
+       "chart": "Burn Out S15",
+       "id": "ob-d4db1b0a66",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/1732 - Burn Out/1732 - Burn Out.ssc",
+       "tag": "S15_ARCADE"
+      }
+     ],
+     "vid": "GtiW4Mva0NE"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "0e92e31f19dc971509c04748d0f0da540f2cb901",
+       "block_sha": "29c68740d254e889606cc0adf2d753a1c1f69f01f8be755e392fbeebd3db609c",
+       "chart": "Burn Out D23",
+       "id": "ob-65155a4c89",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/1732 - Burn Out/1732 - Burn Out.ssc",
+       "tag": "D23_ARCADE"
+      }
+     ],
+     "vid": "KlMMN3RxNoA"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "0e92e31f19dc971509c04748d0f0da540f2cb901",
+       "block_sha": "f87a00e368933707c01973018241d068a407b62ab4b750adb678364f47d19c70",
+       "chart": "Burn Out D20",
+       "id": "ob-5293ff4512",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/1732 - Burn Out/1732 - Burn Out.ssc",
+       "tag": "D20_ARCADE"
+      }
+     ],
+     "vid": "8N5nWohbBh0"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "0e92e31f19dc971509c04748d0f0da540f2cb901",
+       "block_sha": "025c9f95756ef9b942bdc748dca76a66cac94522e4a9ac2f7f58bb224c4ceb8f",
+       "chart": "Burn Out D13",
+       "id": "ob-aa37a47647",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/1732 - Burn Out/1732 - Burn Out.ssc",
+       "tag": "D13_ARCADE"
+      }
+     ],
+     "vid": "nb6CljNIFho"
+    }
+   ]
+  },
+  {
+   "family": "binary star",
+   "primary": "FWDspxvFhYI",
+   "side": "heldout",
+   "u": 0.976128,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "82a5f20b9cff40bb054d79fa57b1846240e438b1",
+       "block_sha": "29be246ff267f611d21502faac17fa31e73f54a80a5ef9e119cf8b17279fbe2e",
+       "chart": "Binary Star S17",
+       "id": "ob-75d413e02b",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/1708 - Binary Star/1708 - Binary Star.ssc",
+       "tag": "S17_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "82a5f20b9cff40bb054d79fa57b1846240e438b1",
+       "block_sha": "7379008cb351ca6ee89daf43a308743c3b094ca0683d11352077f6e266b78420",
+       "chart": "Binary Star S20",
+       "id": "ob-8c076e5e33",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/1708 - Binary Star/1708 - Binary Star.ssc",
+       "tag": "S20_ARCADE"
+      }
+     ],
+     "vid": "FWDspxvFhYI"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "82a5f20b9cff40bb054d79fa57b1846240e438b1",
+       "block_sha": "dbaf91e713e32e8caca724ee7af8d4de45699bc0f5894faeb9704a4bbe4dc770",
+       "chart": "Binary Star D19",
+       "id": "ob-4152b66a5e",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/1708 - Binary Star/1708 - Binary Star.ssc",
+       "tag": "D19_ARCADE"
+      }
+     ],
+     "vid": "gPQxbFFqBCo"
+    }
+   ]
+  },
+  {
+   "family": "queencard",
+   "primary": "NiLBXwldvJg",
+   "side": "heldout",
+   "u": 0.983574,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "cbf36a2c7a87220bb31595b523946b9cc6b4be0f",
+       "block_sha": "53e165980b5c426c69a1086748c0dfe02041d64f0438e94396b983b7b398853a",
+       "chart": "Queencard D18",
+       "id": "ob-6baae8b2ad",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18080 - Queencard/Queencard.ssc",
+       "tag": "D18_ARCADE"
+      }
+     ],
+     "vid": "NiLBXwldvJg"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "cbf36a2c7a87220bb31595b523946b9cc6b4be0f",
+       "block_sha": "697efdfc38207c5a6f3a9b527d4a2252fa9bc7f5bd9c4ccaba4cb36983bbfca1",
+       "chart": "Queencard D16",
+       "id": "ob-af4f70456c",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18080 - Queencard/Queencard.ssc",
+       "tag": "D16_ARCADE"
+      }
+     ],
+     "vid": "9qC2_P3y3JE"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "cbf36a2c7a87220bb31595b523946b9cc6b4be0f",
+       "block_sha": "4e338ee6d782c86bb48cba0d02af09b6011e65c3630dc47b060f74e4e12dc76a",
+       "chart": "Queencard D22",
+       "id": "ob-484af27f25",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18080 - Queencard/Queencard.ssc",
+       "tag": "D22_ARCADE"
+      }
+     ],
+     "vid": "RiQltPYZuos"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "cbf36a2c7a87220bb31595b523946b9cc6b4be0f",
+       "block_sha": "d9b65c4b3ecc04a0f832fd5ec8319ccab2e17ebd05a4ed294e3ed58adf0e37b7",
+       "chart": "Queencard D20",
+       "id": "ob-0b52910622",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18080 - Queencard/Queencard.ssc",
+       "tag": "D20_ARCADE"
+      }
+     ],
+     "vid": "R3pZPzP8sG4"
+    },
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "cbf36a2c7a87220bb31595b523946b9cc6b4be0f",
+       "block_sha": "3b25906baa93376638bf750c99efb61d720ec4bd460dedabf43cf15da41a10c9",
+       "chart": "Queencard S18",
+       "id": "ob-7fac8a91ad",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/18080 - Queencard/Queencard.ssc",
+       "tag": "S18_ARCADE"
+      }
+     ],
+     "vid": "d3yXodwin3Y"
+    }
+   ]
+  },
+  {
+   "family": "underworld ft",
+   "primary": "RuO6trk8d1Q",
+   "side": "heldout",
+   "u": 0.991591,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "f5df8199b7d0a4c6667911bc64e7f8424ebfc292",
+       "block_sha": "d5f2cadf3b833bb18b206df626c9947c85758e604d7dce33871776374335c5ff",
+       "chart": "Underworld ft. Skizzo (PIU Edit.) D23",
+       "id": "ob-b9bd5d51a1",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/1726 - Underworld ft. Skizzo (PIU Edit.)/1726 - Underworld ft. Skizzo (PIU Edit.).ssc",
+       "tag": "D23_ARCADE"
+      }
+     ],
+     "vid": "RuO6trk8d1Q"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "f5df8199b7d0a4c6667911bc64e7f8424ebfc292",
+       "block_sha": "3d597b9bb4112cac6a9c043268047a11d936df21971ed2945aed7d9d5d75a5c2",
+       "chart": "Underworld ft. Skizzo (PIU Edit.) D25",
+       "id": "ob-52587e419d",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/1726 - Underworld ft. Skizzo (PIU Edit.)/1726 - Underworld ft. Skizzo (PIU Edit.).ssc",
+       "tag": "D25_ARCADE"
+      }
+     ],
+     "vid": "-xtI8h9qHSQ"
+    },
+    {
+     "charts": [
+      {
+       "band": "R",
+       "blob": "f5df8199b7d0a4c6667911bc64e7f8424ebfc292",
+       "block_sha": "924f2ee4e5e85bcdc7f697579902543e8f7ccbb9686d532437b352906c8e5b8c",
+       "chart": "Underworld ft. Skizzo (PIU Edit.) S11",
+       "id": "ob-2134dd78bc",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/1726 - Underworld ft. Skizzo (PIU Edit.)/1726 - Underworld ft. Skizzo (PIU Edit.).ssc",
+       "tag": "S11_ARCADE"
+      },
+      {
+       "band": "L",
+       "blob": "f5df8199b7d0a4c6667911bc64e7f8424ebfc292",
+       "block_sha": "eb38c0a960d599040e48883b7f6a143d39f887c3905f639de134e0652619d541",
+       "chart": "Underworld ft. Skizzo (PIU Edit.) S8",
+       "id": "ob-905ff0383b",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/1726 - Underworld ft. Skizzo (PIU Edit.)/1726 - Underworld ft. Skizzo (PIU Edit.).ssc",
+       "tag": "S8_ARCADE"
+      }
+     ],
+     "vid": "OKBkfJ7UgxQ"
+    },
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "f5df8199b7d0a4c6667911bc64e7f8424ebfc292",
+       "block_sha": "a5f011b8e3f7a9158b359f3ff091ed099f39f864c98c6edfc53259b59734ec9a",
+       "chart": "Underworld ft. Skizzo (PIU Edit.) S22",
+       "id": "ob-a8911676ec",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/1726 - Underworld ft. Skizzo (PIU Edit.)/1726 - Underworld ft. Skizzo (PIU Edit.).ssc",
+       "tag": "S22_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "f5df8199b7d0a4c6667911bc64e7f8424ebfc292",
+       "block_sha": "04aed11f4ce93bfc4a63d7d3b9279dc8badd325015f4a147c72040940fc196bf",
+       "chart": "Underworld ft. Skizzo (PIU Edit.) S23",
+       "id": "ob-6631188176",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/1726 - Underworld ft. Skizzo (PIU Edit.)/1726 - Underworld ft. Skizzo (PIU Edit.).ssc",
+       "tag": "S23_ARCADE"
+      }
+     ],
+     "vid": "PW-YxJJayHU"
+    },
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "f5df8199b7d0a4c6667911bc64e7f8424ebfc292",
+       "block_sha": "4e596955c313241162d445b8b3c0d33226fdec328f8b4277fcfbefd90cb0ef87",
+       "chart": "Underworld ft. Skizzo (PIU Edit.) S16",
+       "id": "ob-f080beb783",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/1726 - Underworld ft. Skizzo (PIU Edit.)/1726 - Underworld ft. Skizzo (PIU Edit.).ssc",
+       "tag": "S16_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "f5df8199b7d0a4c6667911bc64e7f8424ebfc292",
+       "block_sha": "534373308cbc418fd79eabff5e1fad3af066e1630ec7846beb9e122b1b3d2590",
+       "chart": "Underworld ft. Skizzo (PIU Edit.) S19",
+       "id": "ob-6e356835e6",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/1726 - Underworld ft. Skizzo (PIU Edit.)/1726 - Underworld ft. Skizzo (PIU Edit.).ssc",
+       "tag": "S19_ARCADE"
+      }
+     ],
+     "vid": "V5kztpMAI-I"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "f5df8199b7d0a4c6667911bc64e7f8424ebfc292",
+       "block_sha": "48f00312b186ea16b240ccbe926bd8d02424c84e43fc4f214f716a1376f71ae5",
+       "chart": "Underworld ft. Skizzo (PIU Edit.) D18",
+       "id": "ob-b7ec0dd274",
+       "mix": "P1",
+       "ssc_rel": "16 - PHOENIX/1726 - Underworld ft. Skizzo (PIU Edit.)/1726 - Underworld ft. Skizzo (PIU Edit.).ssc",
+       "tag": "D18_ARCADE"
+      }
+     ],
+     "vid": "y3Wx7vuIy50"
+    }
+   ]
+  },
+  {
+   "family": "quattuorux",
+   "primary": "jlIP2nvUOP4",
+   "side": "heldout",
+   "u": 0.999359,
+   "uploads": [
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "2d72bc0c259ce7a49b74c0ccd1b84e9d8c371242",
+       "block_sha": "cfac92b9bfe5df15685ab70d8ff9833ccf11539c8b6169820723d7d0ff4d38d6",
+       "chart": "QUATTUORUX S22",
+       "id": "ob-33873b2dd0",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19260 - QUATTUORUX/19260 - QUATTUORUX.ssc",
+       "tag": "S22_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "2d72bc0c259ce7a49b74c0ccd1b84e9d8c371242",
+       "block_sha": "68476720259a831de1eece91ce3ff61037b230ac92d341bccbdd3df059239dfd",
+       "chart": "QUATTUORUX S24",
+       "id": "ob-48ea30e446",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19260 - QUATTUORUX/19260 - QUATTUORUX.ssc",
+       "tag": "S24_ARCADE"
+      }
+     ],
+     "vid": "jlIP2nvUOP4"
+    },
+    {
+     "charts": [
+      {
+       "band": "L",
+       "blob": "2d72bc0c259ce7a49b74c0ccd1b84e9d8c371242",
+       "block_sha": "9f71d25c883f78feeafc3bb55704a72581af9c1aaf891533f5035589878d9129",
+       "chart": "QUATTUORUX S15",
+       "id": "ob-430b6f03d4",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19260 - QUATTUORUX/19260 - QUATTUORUX.ssc",
+       "tag": "S15_ARCADE"
+      },
+      {
+       "band": "R",
+       "blob": "2d72bc0c259ce7a49b74c0ccd1b84e9d8c371242",
+       "block_sha": "acfe57d359a3fb95c75be2e0218a8ee37da8a9e4c2b44d3d88e903fbc9242d1a",
+       "chart": "QUATTUORUX S19",
+       "id": "ob-b6a9790a77",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19260 - QUATTUORUX/19260 - QUATTUORUX.ssc",
+       "tag": "S19_ARCADE"
+      }
+     ],
+     "vid": "Ym2OvVDmFBk"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "2d72bc0c259ce7a49b74c0ccd1b84e9d8c371242",
+       "block_sha": "1c75efad344c5f5744018864bc23d0d1eae0d7f1bed436d01f4cc1ccd51a574b",
+       "chart": "QUATTUORUX D21",
+       "id": "ob-89369f80b0",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19260 - QUATTUORUX/19260 - QUATTUORUX.ssc",
+       "tag": "D21_ARCADE"
+      }
+     ],
+     "vid": "sjVjjV8q78A"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "2d72bc0c259ce7a49b74c0ccd1b84e9d8c371242",
+       "block_sha": "71bdf8ddd6bff84314e35a6bb414882a8896e71effa954c0ced82f237cf20db3",
+       "chart": "QUATTUORUX D17",
+       "id": "ob-b81dbe6fba",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19260 - QUATTUORUX/19260 - QUATTUORUX.ssc",
+       "tag": "D17_ARCADE"
+      }
+     ],
+     "vid": "9aEgCWo4VQ8"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "2d72bc0c259ce7a49b74c0ccd1b84e9d8c371242",
+       "block_sha": "5ebbf24c82fd9e2fe6653873d17671ce0c2ccbdb877b2fb0769afabaf00adf24",
+       "chart": "QUATTUORUX D24",
+       "id": "ob-f55ab86b37",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19260 - QUATTUORUX/19260 - QUATTUORUX.ssc",
+       "tag": "D24_ARCADE"
+      }
+     ],
+     "vid": "9HMjR5PODu4"
+    },
+    {
+     "charts": [
+      {
+       "band": "C",
+       "blob": "2d72bc0c259ce7a49b74c0ccd1b84e9d8c371242",
+       "block_sha": "aa087cae5c337aad7b9e6b2a98a9615e6d749dd8192e297406e500d097bae33e",
+       "chart": "QUATTUORUX D26",
+       "id": "ob-abbe2cb666",
+       "mix": "P2",
+       "ssc_rel": "17 - PHOENIX 2/19260 - QUATTUORUX/19260 - QUATTUORUX.ssc",
+       "tag": "D26_ARCADE"
+      }
+     ],
+     "vid": "l5K6iogQOdk"
+    }
+   ]
+  }
+ ],
+ "version": "v1"
+}
