@@ -1100,7 +1100,14 @@ chart already certified elsewhere, an owner-revisit, quarantined or ORACLE_CONFL
 `pad-jobs` writes a supervise jobs file, one decode per ready pad (no reason against it), each in a
 slot; `--extra` puts other pads first (the six mis-leveled certified pads with no pass). It writes
 `--vid=<id>`: a YouTube id can start with "-" (-1ObS9u0zz4), which argparse reads as an option when
-it stands alone after `--vid`, so the job fails at once with exit 2. `decode-pad`
+it stands alone after `--vid`, so the job fails at once with exit 2. `--per-job K` puts K pads in one
+job, and `decode-pad --pad=<vid>:<side>:<ncols>` (repeatable) decodes them in turn inside that job's
+one slot, each pad's failure its own (the job exits 1 if any failed, after the rest), a pad that
+already has a fingerprinted pass skipped; `--skip-decoded` leaves such pads out of the jobs file. Why:
+the pool counts concurrent decodes and has no queue, so a run whose jobs are one short decode each wins
+a freed slot seldom - `identity-1-pad-dec` launched 8 of its 159 one-pad jobs in 2 h 50 min on
+2026-09-28 - and a job of six pads (about 20 to 30 minutes, as long as other buckets' jobs) makes each
+win decode six. Concurrency is unchanged: one decode per held slot. `decode-pad`
 runs `note_extract._read` on the pad's half of the screen (band L for 1p, R for 2p, C on a one-player
 screen) with the pass cached where note_extract caches one (`work/spritepass/`, atomic), then
 fingerprints every pass of that pad into `work/identity/fp/` with the same replay and scoring as the rest

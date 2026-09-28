@@ -1862,8 +1862,24 @@ def cmd_pad_targets(args):
     print("wrote " + args.out)
 
 
+def _pad_band(cert, vid, side):
+    """The screen band a pad's notes are read from: C on a one-player screen, else L for 1p, R for 2p."""
+    other = (cert.get(vid) or {}).get("2p" if side == "1p" else "1p") or {}
+    return "C" if not other.get("judged") else ("L" if side == "1p" else "R")
+
+
+def _pad_decoded(cert, vid, side, ncols):
+    """True when the pad already has a cached pass and every pass of it a fingerprint."""
+    prefix = "%s.%s.%s.%d." % (vid, _pad_band(cert, vid, side), side, ncols)
+    passes = [f for f in os.listdir(PASS_DIR) if f.startswith(prefix) and f.endswith(".pkl")]
+    return bool(passes) and all(os.path.exists(fp_path(f)) for f in passes)
+
+
 def cmd_pad_jobs(args):
-    """A supervise.py jobs file: one decode of each pad (a slot each), then its fingerprint."""
+    """A supervise.py jobs file: one decode of each pad (a slot each), then its fingerprint. With
+    --per-job K, K pads a job, decoded one after another inside that job's one slot (the pool counts
+    concurrent decodes, and a waiting run wins a freed slot seldom, so each win decodes K pads);
+    --skip-decoded leaves out pads that already have a fingerprinted pass."""
     t = json.load(open(args.targets, encoding="utf-8"))
     pads = []
     for r in t["rows"]:
@@ -1875,17 +1891,32 @@ def cmd_pad_jobs(args):
     for extra in args.extra or []:
         vid, side, ncols = extra.split(":")
         pads.insert(0, (vid, side, int(ncols), "mis-leveled pad"))
-    lines, seen = [], set()
+    cert = corpus_map.certification(overlays=[]) if args.skip_decoded else None
+    todo, seen, skipped = [], set(), 0
     for vid, side, ncols, why in pads:
         if (vid, side) in seen:
             continue
         seen.add((vid, side))
-        # --vid=<id>, never "--vid <id>": argparse takes an id starting with "-" (-1ObS9u0zz4) for an option
-        lines.append(json.dumps(dict(id="pad-%s.%s" % (vid, side), cmd=["{py}", "{tools}/identity.py", "decode-pad",
-                                                                         "--vid=" + vid, "--side", side, "--ncols", str(ncols)],
-                                     slot=True, timeout=args.timeout, meta=dict(why=why))))
+        if cert is not None and _pad_decoded(cert, vid, side, ncols):
+            skipped += 1
+            continue
+        todo.append((vid, side, ncols, why))
+    lines = []
+    if args.per_job <= 1:
+        for vid, side, ncols, why in todo:
+            # --vid=<id>, never "--vid <id>": argparse takes an id starting with "-" (-1ObS9u0zz4) for an option
+            lines.append(json.dumps(dict(id="pad-%s.%s" % (vid, side), cmd=["{py}", "{tools}/identity.py", "decode-pad",
+                                                                             "--vid=" + vid, "--side", side, "--ncols", str(ncols)],
+                                         slot=True, timeout=args.timeout, meta=dict(why=why))))
+    else:
+        for i in range(0, len(todo), args.per_job):
+            group = todo[i:i + args.per_job]
+            lines.append(json.dumps(dict(
+                id="pads-%03d" % (i // args.per_job), slot=True, timeout=max(args.timeout, 1200 * len(group)),
+                cmd=["{py}", "{tools}/identity.py", "decode-pad"] + ["--pad=%s:%s:%d" % (v, sd, n) for v, sd, n, _ in group],
+                meta=dict(pads=["%s.%s" % (v, sd) for v, sd, _, _ in group], why=sorted({w for *_, w in group})))))
     atomicio.write_text(args.jobs, "\n".join(lines) + "\n")
-    print("%d decode jobs -> %s" % (len(lines), args.jobs))
+    print("%d decode jobs (%d pads, %d already decoded) -> %s" % (len(lines), len(todo), skipped, args.jobs))
 
 
 def cmd_decode_pad(args):
@@ -1896,21 +1927,48 @@ def cmd_decode_pad(args):
     import extract_repair as X
     N.CACHE = True
     cert, smap = corpus_map.certification(overlays=[]), corpus_map.chart_map(overlays=[])
-    e = cert.get(args.vid) or {}
-    other = e.get("2p" if args.side == "1p" else "1p") or {}
-    band = "C" if not other.get("judged") else ("L" if args.side == "1p" else "R")
-    if guards.footage_corrupt_reason(args.vid, band):
-        print("VERDICT: FOOTAGE_CORRUPT")
+    if not args.pad:
+        if not (args.vid and args.side and args.ncols):
+            raise SystemExit("decode-pad: --vid, --side and --ncols, or one --pad=<vid>:<side>:<ncols> or more")
+        v = _decode_one(N, X, cert, smap, args.vid, args.side, args.ncols)
+        print("VERDICT: %s" % v)
+        if v == "DECODE_FAILED":
+            sys.exit(1)
         return
+    # several pads, one after another in this job's one slot; each pad's failure is its own
+    from collections import Counter
+    got = Counter()
+    for spec in args.pad:
+        vid, side, ncols = spec.rsplit(":", 2)
+        print("== %s %s" % (vid, side), flush=True)
+        if _pad_decoded(cert, vid, side, int(ncols)):
+            print("already decoded and fingerprinted")
+            got["CACHED"] += 1
+            continue
+        try:
+            got[_decode_one(N, X, cert, smap, vid, side, int(ncols))] += 1
+        except Exception as ex:
+            print("failed: %s: %s" % (type(ex).__name__, str(ex)[:300]))
+            got["ERROR"] += 1
+    print("VERDICT: " + ", ".join("%s %d" % kv for kv in sorted(got.items())))
+    if got["DECODE_FAILED"] or got["ERROR"]:
+        sys.exit(1)
+
+
+def _decode_one(N, X, cert, smap, vid, side, ncols):
+    """One pad: its decode (cached as a sprite pass), then every pass of it fingerprinted."""
+    e = cert.get(vid) or {}
+    band = _pad_band(cert, vid, side)
+    if guards.footage_corrupt_reason(vid, band):
+        return "FOOTAGE_CORRUPT"
     t0 = time.time()
     try:
-        notes, meta = N._read(args.vid, band, args.ncols, args.side, float(e.get("t") or 150), True)
+        notes, meta = N._read(vid, band, ncols, side, float(e.get("t") or 150), True)
     except Exception as ex:
         print("decode failed: %s: %s" % (type(ex).__name__, str(ex)[:300]))
-        print("VERDICT: DECODE_FAILED")
-        sys.exit(1)
+        return "DECODE_FAILED"
     dec = time.time() - t0
-    prefix = "%s.%s.%s.%d." % (args.vid, band, args.side, args.ncols)
+    prefix = "%s.%s.%s.%d." % (vid, band, side, ncols)
     passes = sorted(f for f in os.listdir(PASS_DIR) if f.startswith(prefix) and f.endswith(".pkl"))
     code = _code()
     bad = 0
@@ -1920,8 +1978,8 @@ def cmd_decode_pad(args):
         atomicio.write_json(fp_path(p), res, indent=0, sort_keys=True)
         bad += "error" in res
         print("%s %s" % (p, "ERR " + res["error"] if "error" in res else "ok (%d notes)" % res["notes"]))
-    print("decoded in %.0fs: %d notes; %d pass(es) fingerprinted" % (dec, len(notes), len(passes)))
-    print("VERDICT: %s" % ("DECODED" if passes and not bad else "NO_PASS" if not passes else "FP_ERROR"))
+    print("decoded in %.0fs: %d notes; %d pass(es) fingerprinted" % (dec, len(notes), len(passes)), flush=True)
+    return "DECODED" if passes and not bad else "NO_PASS" if not passes else "FP_ERROR"
 
 
 def cmd_pad_packets(args):
@@ -2395,10 +2453,14 @@ def main():
     pj.add_argument("--jobs", required=True)
     pj.add_argument("--extra", action="append", help="<vid>:<side>:<ncols> of a further pad to decode first")
     pj.add_argument("--timeout", type=int, default=5400)
+    pj.add_argument("--per-job", type=int, default=1, help="pads a job, decoded in turn in its one slot")
+    pj.add_argument("--skip-decoded", action="store_true", help="leave out pads with a fingerprinted pass already")
     dp = sub.add_parser("decode-pad")
-    dp.add_argument("--vid", required=True)
-    dp.add_argument("--side", required=True, choices=("1p", "2p"))
-    dp.add_argument("--ncols", type=int, required=True, choices=(5, 10))
+    dp.add_argument("--vid")
+    dp.add_argument("--side", choices=("1p", "2p"))
+    dp.add_argument("--ncols", type=int, choices=(5, 10))
+    dp.add_argument("--pad", action="append", help="<vid>:<side>:<ncols>, repeatable (write --pad=<...>: an id can "
+                                                   "start with '-'); the pads are decoded in turn")
     pk = sub.add_parser("pad-packets")
     pk.add_argument("--targets", required=True)
     pk.add_argument("--batch", required=True)
