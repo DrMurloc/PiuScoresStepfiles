@@ -762,7 +762,12 @@ is PROVISIONAL and goes through `loopcommit.py pass`.
 
 **Guards.** It never scans (a missing or incomplete counter scan is a park: `SCAN_POLICY`
 "complete" admits a sealed scan and a legacy scan that parses and reaches within 3 s of its video's
-end, sha-pinned in the record; "sealed" admits only scans with a completion sidecar), never decodes
+end, sha-pinned in the record; "sealed" admits only scans with a completion sidecar). "complete"
+relaxes bucket #10's guard 1 (only sealed #3 scans are read) for pricing only, pending the owner's
+scan-policy ruling: a SHIP-CANDIDATE needs a sealed scan whatever the policy
+(`SHIP_NEEDS_SEALED_SCAN`), and a chart that would be one on a legacy scan parks as "legacy scan
+(awaiting the scan-policy ruling)" with its candidate, audits and evidence kept; the ledger's header
+says the guard was relaxed (`guard1_relaxed`, `scan_policy_note`, the scan counts). It never decodes
 (the clock comes from the census records by trace_audit's rule; the audit runs with decoding off),
 and a survey job writes nothing outside `work/tickrepair-1-scratch/` and the audit's scratch
 (`atomicio.forbid_writes`). ORACLE_CONFLICT, quarantine, owner-revisit and every identity overlay's
@@ -770,8 +775,11 @@ charts are out of every population (the committed ones, and the scratch copies o
 merge round accepted until they reach the branch). Every survey record carries the pricer version
 (sha over this file's syntax tree without its docstrings, the bytes of every other tools/ module it
 imports, the converter's modules and PARAMS - so a record outlives an edit to the prose and no edit
-to the code), the census, each base file, the scan and the atlas; a resume serves a record only when
-every stamp is current, and `ledger` refuses a stale one. A chart whose every base is already exact
+to the code), the census, each base file (wherever the record parks), the scan, its seal and the
+atlas. A resume serves a record, and `ledger` accepts one, only when every stamp still holds against
+today's inputs (`stamps_current`: the atlas against `combo_reader.atlas_digest()`, a scan that
+appeared, vanished, changed or was sealed since, a base file edited since; a SKIP while its chart is
+still excluded); an ERROR record is never reused. A chart whose every base is already exact
 and priced nothing off is EXACT, not a park. The ledger is `sources/tick-trace-<date>.json`, named apart from
 `tick-loop-*.json` on purpose: trace_audit's clock index reads every `tick-loop-*.json`, and this
 ledger must not hand the gate a clock.
@@ -786,7 +794,12 @@ difference), ship-WRONG and parks, under strict and loose halves; `--pricer prot
 prototype on the same population, so the baseline is apples to apples. The recorded baseline
 (research, 2026-09-26, `b8_inject.py`, reproduced 2026-09-28): 13 wrong of 375 ships (3.5%) with
 strict halves, 51 of 512 (10.0%) loose. A pricer change is graded on tune; validate and sealed are
-looked at once each.
+looked at once each, by one pricer. Every held-out run of `harness run` is appended, hash-chained,
+to `heldout-looks.jsonl` beside the population, and a population whose held-out splits a second
+pricer has seen is **spent** (`SPENT`, keyed by the population file's sha256): `harness run` and
+the harness job itself (the path a scratch script takes) refuse its validate, sealed and all
+splits, and a later revision is graded on a newly drawn population with every earlier chart in
+tune. Population v2 is spent (STATUS.md, bucket #10, verification round 1).
 
 **The golden set** (`sources/tick-golden-2026-09-28.json`): Cleaner S13, Iolite Sky D21, Bluish
 Rose D14 and Cutie Song S11 must price nothing off their exact files, Conflict S6 and Jogging S18

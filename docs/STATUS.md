@@ -888,7 +888,9 @@ charged to the next cluster by two frames just past the hold, inside a strong le
 `a4e89b1a` on v2: **tune 0 wrong of 81 ships strict (0.0%)**, 2 of 103 loose (1.9%, both Love is a
 Danger Zone S11 injections priced on region 9, both caught by strict halves); **validate
 0 of 35 strict** (0 of 53 loose); **sealed 0 of 19 strict** (3 of 23 loose, all one chart's region priced the
-same way whatever was injected, all caught by strict halves) - one look each, at `a4e89b1a`. Together
+same way whatever was injected, all caught by strict halves) - one look each at `a4e89b1a`, and a
+second pricer looked at both splits afterwards (see "Verification round 1" below: v2's held-out
+splits are spent). Together
 0 wrong of 135 strict ships, a one-sided 95% upper bound of 2.2% against the 3.5% baseline. The
 price is power: of the 1,016 injections the pricer ships 135, all correctly, where the prototype on
 the same population ships 360 correctly and 10 wrongly. The committed version is `8c4b0398`: it
@@ -905,9 +907,13 @@ the prototype closes 2 files strict (Get Up! S10, Take Out S11) and 4 loose, 2 e
 strict (Monkey Fingers 2 S17, Take Out S11) and 3 loose; the whole-trace pricer closes **no file**
 and one candidate (Love is a Danger Zone pt. 2 S11, +1), which parks because its file does not
 close (the candidate's two holds the file wrote as taps carry 15 events no cluster of the file holds). The research's
-"three new strict-halves closures" do not hold as stated: Get Up! S10 and Reality D15 closed under
-loose halves only (their even and odd reads price a region apart or leave it unread), and Take Out
-S11 closes on the prototype's 35 ms marks and its start anchor. Under the 80 ms margin none closes:
+"three new strict-halves closures" do not all hold on today's files (`near_compare.json`, pricing
+only): Get Up! S10 and Take Out S11 close strict under the prototype but not under the 80 ms pricer;
+Reality D15 closes under loose halves only, even on the prototype (its even and odd reads price a
+region apart or leave it unread); and Get Up! S10's extraction candidate closes only loose, so the
+both-files rule would park it even under the prototype. (This paragraph said at `08efde4` that
+Get Up! S10 closed under loose halves only; its file closes strict on the prototype, and the
+sentence is corrected in verification round 1.) Under the 80 ms margin none closes:
 Get Up! S10 prices 4 of 14 clusters (sum 0 against -4 on the file, +3 on the candidate), Take Out
 S11 27 of 41 (+2 against +1: its first hold's only reading after it is 0.71 s away with two taps
 between), Reality D15 1 of 4 (a play with 3 GOODs and 4 breaks, which the gate's audit could not
@@ -937,9 +943,68 @@ like 42% of the ships for nothing. The golden set says otherwise: at 35 ms with 
 ESCAPE S15's injected +1 ships wrongly again (18 of 19 items hold) - the extra reads 35-80 ms after
 a hold's release fill the plateau that the 80 ms margin leaves at two frames, and they show the
 counter one ahead of the file there. So the margin stays for a measured reason, not only because the
-bucket specifies it, and the 35 ms candidate was stopped before it finished a held-out look (no
-result was written or seen). At 35 ms Take Out S11 would close on both files - which is exactly why
+bucket specifies it. (At `08efde4` this sentence went on to say that the 35 ms candidate was stopped
+before it finished a held-out look, with no result written or seen. That was false: see
+verification round 1.) At 35 ms Take Out S11 would close on both files - which is exactly why
 it is not a ship: the pricer that closes it fails the golden set.
+
+**Verification round 1.** Five findings, fixed in `trace_pricer.py` (not gate code; pricer
+`32e880ba`), in the staged `blob_path` patch and in this section.
+
+*The revision-2 candidate did take a held-out look.* `rev2_heldout.py` was a scratch script that
+called the harness job directly, bypassing `harness run`. It ran to completion on both held-out
+splits under the 35 ms candidate `c4e3e7f53c3b` (validate at 08:06, sealed at 08:07) and wrote
+`run-rev2-35ms-validate.json` and `run-rev2-35ms-sealed.json`. Results: strict 0 wrong of 46 and
+0 of 45, loose 1 of 69 and 6 of 81. These numbers chose no parameter. Revision 2 was rejected on
+the golden set: ESCAPE S15's injected +1 ships wrongly, so 18 of 19 items hold (re-run in this
+round, same result). The committed pricer carries the parameters that validate and sealed graded
+at 07:46 and 07:48 (`a4e89b1a`), unchanged. Even so, two candidate pricers (`a4e89b1a` and
+`c4e3e7f53c3b`) have now looked at population v2's held-out splits, and so has the research
+prototype (07:43, split all). **Those splits are spent** for any later revision. All five looks
+are logged in `work/tickrepair-1-scratch/harness/heldout-looks.jsonl`, next to the population,
+hash-chained like the lanes bucket's, and the log ends with that declaration. `trace_pricer.SPENT`
+now refuses a held-out split of v2 in two places: in `harness run`, and in the harness job itself,
+which is the path the script took. A later revision is graded on a freshly drawn population v3,
+with every v2 chart forced into tune. v2 took all 89 eligible charts, so v3's held-out splits fill
+only as more charts become exact on a full combo with a scan and a clock.
+
+*Guard 1.* The bucket reads only sealed #3 scans, and a missing one is a PARK. The pricer also
+reads a legacy scan with no completion sidecar (`SCAN_POLICY` "complete"), which relaxes the guard
+until the owner rules on the scan policy. 74 of the 75 near-miss records rest on a legacy scan; the
+75th is the ORACLE_CONFLICT SKIP, which reads none. So every park and both EXACT verdicts are
+readings of unsealed scans. A SHIP-CANDIDATE now needs a sealed scan, whatever the policy
+(`SHIP_NEEDS_SEALED_SCAN`). A chart that would be one on a legacy scan parks as "legacy scan
+(awaiting the scan-policy ruling)", with its candidate, audits and evidence kept. The ledger's
+header states that the survey ran with the guard relaxed (`guard1_relaxed`, `scan_policy_note` and
+the scan counts).
+
+*Stale stamps.* A resume compared the pricer, the census, the base files and the scan, but not the
+atlas digest. The ledger compared only the pricer and the census. Both now run one check,
+`stamps_current`, which covers the pricer, the census, every base file (now stamped wherever the
+record parks), the scan, the scan's seal, and the atlas against `combo_reader.atlas_digest()`. A
+SKIP stays current only while its chart is still excluded.
+
+*The staged `blob_path` patch* (`work/tickrepair-1-scratch/owner/trace_audit-blobpath.patch`, now
+sha256 `c90dfd35f98b`; v1 `dc6ecd3074fc` is kept beside it). v1 told "no file at that revision"
+apart from a git failure by matching git's English stderr, so under a non-English git locale every
+miss would have raised. v2 reads no message. When `git show` fails, it asks the tree: `git ls-tree`
+exits 0 and prints nothing for a path the revision lacks, and fails for anything else. Writing v2
+turned up a second defect in the rails code as it stands. `git show rev:path` reads a path that
+holds a glob character (`[Remix]`: 117 corpus files) as a pathspec when the revision lacks the
+file. It then exits 0 with nothing on stdout, and `blob_path` caches that empty output as the
+file's blob. This was measured on a made-up path; the empty test blob was removed, and the shared
+blob cache holds no other empty file. v2 passes `--` after the object name, which stops the
+fallback. Both changes are tested in `owner/test_blobpath.py`: a present path, three absent ones
+(two with brackets), a present `[Remix]` path byte for byte, a bad revision, a failing show on a
+present path, and a German locale.
+
+*Re-run under `32e880ba`.* Golden set: 19 of 19 hold. Tune split: strict 81 ships, 0 wrong; loose
+103, 2 wrong. That is identical to `8c4b0398`, down to the wrong list. No held-out split was run,
+since both are spent. The survey (`tickrepair-1-near-32e880ba`, 75 jobs) gives 72 PARK, 2 EXACT
+and 1 SKIP. Every chart's verdict, reason and per-file pricing is the same as under `8c4b0398`. No
+chart was held by the scan policy, because none would have been a candidate. The rewritten ledger
+`sources/tick-trace-2026-09-28.json` carries the new header: 74 records on a legacy scan, 0 on a
+sealed one, 1 with none.
 
 Snapshot `092326` is 0 charts behind.
 
