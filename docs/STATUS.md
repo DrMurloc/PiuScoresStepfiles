@@ -737,15 +737,71 @@ count (a block converting to exactly the total: each would arrive exact) and 11 
 converts: each would arrive a certified, not-exact chart - a repair target on its right block); 7 have
 a chart map row, 146 would get one from the overlay.
 
-**Blind batch p1** (built, not yet read): 20 sheets of 8 full-resolution crops, 4 videos a sheet - each
+**Blind batch p1** (read 2026-09-28): 20 sheets of 8 full-resolution crops, 4 videos a sheet - each
 video's uncertified pad (an item) and its certified pad (the seed; 65 seeds, 2 to 4 a sheet). 15
 certified charts cannot seed because their Phoenix 1 and 2 levels differ; their crops are read as items
-and say which mix the screen is. 80 of the 153 pads are in p1; the other 73 wait for the next hop (the
-20-packet cap). The predictions (each pad at its target's Phoenix 1 level) were written with the packets.
+and say which mix the screen is. 80 of the 153 pads are in p1. The predictions (each pad at its target's
+Phoenix 1 level) were written with the packets. **Read** (`work/identity/reads-p1.json`): all 40
+readers valid - every seed answered right, nothing opened outside a packet - and both readers of each
+sheet gave the same answer on all 95 items (a few `SINGLE/07` against `SINGLE/7`, the same read). All 15
+certified sides show their chart's Phoenix 1 level, so every p1 screen is Phoenix 1 footage by its own
+evidence, and all 80 pads read their target's type and Phoenix 1 level: 80 of 80 predictions hit. The
+ball reference passes for all 80; each waits on its pad's decode. The reads verify; nothing is fitted to
+them.
+
+**Blind batch p2** (built, not yet read): the other 73 pads, 19 sheets - 16 of 4 videos (8 crops, 4
+seeds) and 3 of 3 (6 crops, 3 seeds) - with `--balanced` (the first build, never sent, filled sheets in
+turn and left FnYLV1xxiOM alone without a second seed; it is kept in `work/identity-1-scratch/p2-unsent/`).
+Every p2 certified side can seed (the 15 whose levels differ were all in p1); no video is in both
+batches. The predictions were written with the packets.
+
+**Guard 1's null, measured** (`work/identity/cross-song-2026-09-28.json`, run `identity-1-crosssong3`,
+CPU only): 40 cached passes of exact charts on their own block (own F1 0.866 to 0.999, median 0.974),
+each replayed against every same-width block of 3 random other song files (120 foreign files). The best
+foreign F1 has median 0.152, p99 0.213 and maximum 0.215; none comes near the rule's 0.8, and the
+smallest gap between a pass's own F1 and its best foreign one is 0.674. So a re-key the notes drive -
+F1 >= 0.8 against a block of the named song's own file - cannot be passed by another song's notes on
+this sample, which is why no title is read for one. What the sample does not cover: another cut of the
+same song (Full Song, Short Cut, a remix sharing steps) was not drawn, and between two cuts the notes can
+agree; there the count (different lengths, different totals) is what separates them. A second pad needs
+no title in any case: both players play the song the one title names, and the certified side fixes it.
 
 **The decodes** (`identity-1-pad-dec`, supervised, one slot a job): the 153 ready pads and the six
 mis-leveled certified pads with no pass (Come to Me S6, Final Audition 3 S5, Get Your Groove On S7,
-Hypnosis(SynthWulf Mix) S11, My Way S4, Solitary S6), 159 jobs, in flight.
+Hypnosis(SynthWulf Mix) S11, My Way S4, Solitary S6), 159 jobs, in flight: 7 launches in the first
+2 h 20 min - the six mis-leveled pads (288 to 616 s each) and one that failed at once: three video ids
+start with "-", and `decode-pad --vid -1ObS9u0zz4` reads the id as an option. `pad-jobs` now writes
+`--vid=<id>`, and those three pads run again as `identity-1-pad-dash` (the main run records them as
+failed). The run is starved, not slow: the slot pool has no queue, and a supervisor
+whose job just finished asks for the freed slot in the same step, before any process polling every 2 s
+can, so the runs that held slots first keep them until their queues drain (an in-process
+`decode_slot` tool waited over 35 minutes for one). A first-come-first-served pool is staged for the
+owner (`work/identity-1-scratch/owner/supervise-slot-fairness.patch`, with a selftest case).
+
+**The six mis-leveled pads, settled by their notes** (`work/identity/decide-2026-09-28.json`; each map
+row already carries the played chart's chartId, whose catalog count is the certified total). Four
+re-key by the rule, each to a block converting to the certified total: Come to Me S6 -> S11 (F1 0.996;
+mapped 0.028, runner-up 0.216; 383), Final Audition 3 S5 -> S8 (1.000; 0.224, 0.240; 297),
+Hypnosis(SynthWulf Mix) S11 -> S13 (0.994; 0.230, 0.239; 763) and Solitary S6 -> S11 (0.858; 0.338,
+0.338; 306). They are `sources/identity-overlay-2026-09-28.json` (4 rows, inert until accepted); with
+the first overlay, `grade-delta` gives 749 -> 757 exact and 629 -> 637 PROTECTED (+4 each for this
+file), and every other transition is the first overlay's. Two of them, Final Audition 3 S5 and Solitary
+S6, are catalog conflicts in `sources/oracle-conflict.json` that their re-keys resolve, so their
+review comes first at acceptance, as Phantom S18's and Vook S10's did. Two stay with the owner: Get
+Your Groove On S7 matches S12 at 0.992 but S10 HIDDEN at 0.913, within the margin - the count
+separates them (S12 converts to the certified 324, S10 HIDDEN to 309), which the rule does not allow
+on its own; My Way S4's extraction is weak (123 notes of a 201-note chart), best S6 at 0.703, under
+0.8, so its notes settle nothing. Nothing here needs ChartVideo SQL. The rest of `decide` is unchanged
+from the first checkpoint (controls 25 of 25, swap drill 20 of 20), and the proposed ORACLE_CONFLICT
+additions are the same 8.
+
+**To the owner so far** (`work/owner-list/identity.json`, 94 items, 6 staged): the first checkpoint's
+19 less the four mis-leveled pads now settled (15; the other two carry their notes now), and 79
+second-pad screens no rule may
+settle - 14 round hundreds, 15 with another reason, and 50 whose total no single other catalog chart
+carries (14 several, 36 none), each with its one-line reason (`pad-settle --owner-list`, rerun at
+settle). With the 153 ready pads certified or rejected at settle, every single-certified two-column
+screen will be certified or listed.
 
 **The corpus_map side, drilled.** `certify` rows add a map row (`map: new`) after every re-key and
 never over a name or key another chart holds, and a certification only onto a read video whose side's
@@ -758,8 +814,8 @@ is the ceiling if every pad passed; the real rows are whatever the three referen
 
 **The verifier's three minors from the first checkpoint, fixed.** (1) Guard 1 (a title for every re-key)
 is not applied to the note-driven re-keys, and why is now measured, not argued: `identity.py cross-song`
-replays passes of exact, own-block charts against random other songs' blocks (numbers below when the run
-finishes). (2) A level ball is compared against the chart's level in the footage's own mix only
+replays passes of exact, own-block charts against random other songs' blocks (numbers above: the best
+foreign F1 is 0.215 against the rule's 0.8). (2) A level ball is compared against the chart's level in the footage's own mix only
 (`footage_mix`: Phoenix 1 unless another side of the screen shows otherwise; a ball never decides its own
 screen's mix). Re-applying batch b1 under the new rule settles exactly the same 14 rows, owner items and
 rejections; only the evidence text names the mix. (3) The wording above: B2 S4 and Gargoyle S4 were

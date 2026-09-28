@@ -1060,8 +1060,10 @@ because a ball plus a type can pass a song-level mismap. No title is read for a 
 the rule already asks F1 >= 0.8 against a block of the named song's own file, and `cross-song` measures
 what an extraction of one song reaches against ANOTHER song's blocks - random current-format passes of
 exact, own-block charts, replayed, scored against every same-width block of K random other song files.
-The numbers are in docs/STATUS.md ("The second pad"); a foreign match anywhere near 0.8 would make the
-title read necessary.
+The numbers are in docs/STATUS.md ("The second pad"): on 40 passes against 120 foreign files the best
+foreign F1 was 0.215. A foreign match anywhere near 0.8 would make the title read necessary. The random
+draw does not pick another cut of the same song (Full Song, Short Cut, a remix sharing steps), where the
+notes can agree and the count is what separates the two.
 
 ### The second pad
 
@@ -1087,7 +1089,9 @@ chart already certified elsewhere, an owner-revisit, quarantined or ORACLE_CONFL
 **`identity.py pad-jobs --targets T --jobs J [--extra <vid>:<side>:<ncols> ...]`** /
 **`identity.py decode-pad --vid V --side 1p|2p --ncols 5|10`**
 `pad-jobs` writes a supervise jobs file, one decode per ready pad (no reason against it), each in a
-slot; `--extra` puts other pads first (the six mis-leveled certified pads with no pass). `decode-pad`
+slot; `--extra` puts other pads first (the six mis-leveled certified pads with no pass). It writes
+`--vid=<id>`: a YouTube id can start with "-" (-1ObS9u0zz4), which argparse reads as an option when
+it stands alone after `--vid`, so the job fails at once with exit 2. `decode-pad`
 runs `note_extract._read` on the pad's half of the screen (band L for 1p, R for 2p, C on a one-player
 screen) with the pass cached where note_extract caches one (`work/spritepass/`, atomic), then
 fingerprints every pass of that pad into `work/identity/fp/` with the same replay and scoring as the rest
@@ -1100,17 +1104,24 @@ full resolution; 4 videos a sheet is 8 crops. A certified chart can seed only wh
 catalog count and its Phoenix 1 and 2 levels agree (a seed's answer must not depend on the mix); otherwise
 its crop is read as an item, and `footage_mix` takes the screen's mix from it. Every sheet carries at
 least `--min-seeds` seeds. The frames are one decode each, in one machine-wide slot. The predictions
-(each pad's target at its Phoenix 1 level) are written with the packets, before any answer.
+(each pad's target at its Phoenix 1 level) are written with the packets, before any answer. By default
+sheets fill to `--per-packet` in turn, which can leave one video alone on a last sheet with too few seeds
+(p2's first build, never sent, left FnYLV1xxiOM out that way); `--balanced` deals the videos round-robin into
+as few sheets as `--per-packet` allows, so sizes differ by at most one (73 videos: 16 sheets of 4 and 3
+of 3).
 
 **`identity.py pad-reads --keys K --answers A [--predictions P] --out O`** /
-**`identity.py pad-settle --targets T --reads O [--reads O2 ...] --report-out R [--out sources/second-pad-<date>.json]`**
+**`identity.py pad-settle --targets T --reads O [--reads O2 ...] --report-out R [--out sources/second-pad-<date>.json] [--owner-list work/owner-list/identity.json]`**
 `pad-reads` scores one batch's readers against its seeds (`_score_readers`, the same scoring `reads`
 uses) and keeps each item's read where two valid readers agree. `pad-settle` puts every pad against the
 three references and writes the `certify` rows the ones that pass become - vid, side, chart, expected (the
 side's total), chartId, ssc_rel, key, `map` (`new`: the chart has no map row and the overlay adds one;
 `existing`) and the evidence - plus a report of every pad's status (certify, pending: no pass or no read
 yet, rejected with the reason, owner) and the owner items (a ball or notes naming another chart, the
-reasons from `pad-targets`).
+reasons from `pad-targets`). `--owner-list` folds those items into the bucket's owner list, with one item
+more for each screen whose total no single other catalog chart carries (none, or several: named), so every
+single-certified two-column screen is either certified or listed with its reason; each run replaces the
+list's earlier second-pad items (`source: second pad`) and keeps every other item and the staged list.
 
 **How a `certify` row applies** (`corpus_map`, gate code): once the manifest lists the file,
 `overlay_chart_map` adds the map row of a `map: new` row after every re-key, never over a name or a key
