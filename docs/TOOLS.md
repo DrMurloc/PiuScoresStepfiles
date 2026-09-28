@@ -1137,7 +1137,7 @@ of the tools: 10 changes (thresholds, MID, `select`, `baselines`, `_clip_to`, a 
 `receptors.rails`, RAIL_OCC) each move the stamp, a comment and docstring change does not, and a
 rule calling an unstamped helper refuses.
 
-**`review_packet.py build | render | jobs | pack | score | recall --batch <b> [--name flags-1]`**
+**`review_packet.py build | render | jobs | pack | score | recall | errors [--batch <b>] [--name flags-1]`**
 Blind packets a reader counts or transcribes from, never a claim to confirm. Three questions: `lanes`
 (two lines across the lanes of one frame, placed so every arrow judged in a window of time lies
 between them and no arrow of the named lanes has its centre within 45 px of a line; how many arrows
@@ -1173,7 +1173,16 @@ list at a budget (default 10% of each chart's note span), beside the density and
 baselines, and labels every error by the frozen split (`review_split.py`, below): errors on tune
 charts give an IN-SAMPLE figure to revise against, never a baseline a held-out number is compared
 with, and an error on a validate or sealed chart is graded only with `--look validate|sealed`, which
-logs the look first. Everything a grade reads is checked before that row exists, since a look is
+logs the look first. The error list is a calibration batch's (`--batch`) or a split side's frozen
+set (`--errors errors-v<N>-<side>`): **`review_packet.py errors --split tune|validate|sealed
+[--workers N]`** computes the extraction's disagreements with the file on every chart of that side
+(`extraction_errors`, the one definition `build` uses too), from committed code only, writes them
+under `work/<name>-scratch/errors/` (a subfolder the split's scan never reads - the set names
+held-out charts) and registers the file in the review ledger, printing totals only; a registered set
+is never rebuilt, so a held-out recall's denominator is fixed before any number exists, and recall
+refuses a set whose bytes no longer hash to its registration. A held-out recall prints totals, per
+error kind and per class alone, and leaves the per-chart rows (which name videos) in its output
+file. Everything a grade reads is checked before that row exists, since a look is
 spent the moment it is logged: every subject with an error needs a flags file (a missing one refuses
 the recall), filed under its own subject and made by this checkout's rules stamp (a file from other
 rules - another revision, other thresholds - refuses). The look row names the split and every flags
@@ -1199,7 +1208,7 @@ without the tap flash, so for those windows the flash test asks taps only and th
 head and read bar stand for the hold (the flash test had turned down 199 of 209 hold windows on
 four dry-run charts).
 
-**`review_split.py freeze | check | show | of <chart>... | register-rules [--name flags-1]`**
+**`review_split.py freeze | check | show | of <chart>... | register-rules | drop [--name flags-1]`**
 The held-out split flag rules are judged on, frozen before any baseline is compared with it. The
 population is the one flags recall is measured on: charts PROTECTED at the import, exact, their file
 untouched since, outside oracle-conflict / quarantine / owner-revisit, with an extraction from the
@@ -1216,7 +1225,19 @@ refuses uncommitted code, writes `sources/review-split-<name>-v<N>.json` (every 
 why a tune-only one is pinned, the scan's branch tips, its own sha256) and registers it in the
 review ledger; a frozen split is never rewritten, a changed one is the next version. `check`
 re-runs the scan over today's text and exits 1 naming any validate or sealed chart it now finds -
-a leak spends that chart. **A new version can never turn a used chart into a held-out one**:
+a leak spends that chart. **`review_split.py drop --group G [...]`** voids a leaked group: a ledger
+`void` row naming the split and the group by id, after which every held-out grade leaves that
+group's charts and errors out (`recall` reports how many). Only a group the scan names now can be
+voided - a drop chosen after a result would be a choice, not a leak - and `check` then exits 0 for
+it. `look` re-runs the scan itself and refuses while a group of the side it looks at is named and
+not voided, since other loops keep writing docs between a freeze and a look. A void is used rather
+than a new version even before a split's first look: a re-deal sends a third of the held-out charts
+to tune (on 2026-09-28 a v2 over one leaked chart would have left 54 validate and 53 sealed of v1's
+82 and 81). Drilled on a ledger copy (work/flags-1-scratch/drill-r3/): an unvoided leak fails
+`check` and refuses a look with no row written; `drop` refuses a group nobody named, a tune group
+and a second void; after the void `check` passes, a held-out recall grades without the group's
+errors and its look row names the voided group and the error set; an error set edited after its
+registration is refused. **A new version can never turn a used chart into a held-out one**:
 `freeze` reads the review ledger and pins to tune every chart that was tune in any earlier version
 (rules are revised on tune, so it is in-sample for good) and every chart held out (validate or
 sealed) in an earlier version that has had a look, and it refuses if the deal holds one of them out.

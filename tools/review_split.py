@@ -24,6 +24,15 @@
 #   python -X utf8 -B tools/review_split.py show   [--name flags-1]
 #   python -X utf8 -B tools/review_split.py of <chart> ... [--name flags-1]
 #   python -X utf8 -B tools/review_split.py register-rules [--name flags-1] [--revision N] [--note TEXT]
+#   python -X utf8 -B tools/review_split.py drop --group G [--group G ...] [--name flags-1]
+#
+# A held-out chart named after the freeze has been looked at. Before the split's first look a new
+# version would repair that, but a re-deal also sends a third of the held-out charts to tune; after
+# a look it cannot (every chart it showed is used). So a leak is VOIDED instead: `drop` writes a
+# ledger `void` row naming the split and the leaked groups by id, and every held-out grade leaves
+# those groups out from then on. Only a group the scan names now can be voided (a drop picked after
+# a result would be a choice, not a leak), and `look` re-runs the scan and refuses while a group of
+# the side it looks at is named and not voided.
 #
 # `freeze` writes sources/review-split-<name>-v<N>.json (the split and the scan that pinned each tune
 # chart, its own sha256 inside) and registers it in the review ledger; a frozen split is never
@@ -551,22 +560,78 @@ def cmd_freeze(a):
     return 0
 
 
+def leaks(obj):
+    """({chart: first reason}, scan stats): every validate or sealed chart of a frozen split that the scan
+    now finds named - its title, its video, a chart sharing its video, or a calibration key."""
+    pop = {c: dict(p) for c, p in obj["charts"].items()}
+    g = json.load(open(os.path.join(ROOT, "sources", "corpus-grade.json"), encoding="utf-8"))
+    corpus = {c["chart"]: c["vid"] for c in g["charts"] if c.get("vid")}
+    pinned, stats = scan(obj["name"], pop, corpus)
+    return {c: pinned[c][0] for c, p in obj["charts"].items() if p["split"] != "tune" and pinned.get(c)}, stats
+
+
+def dropped_groups(obj, rows):
+    """{group: seq} for every held-out group of this split voided for grading: a ledger `void` row
+    naming the split's sha256 (review_split.py drop). A voided group is out of every held-out grade
+    from that row on - its charts spent, not re-dealt."""
+    out = {}
+    for r in rows:
+        d = r.get("data") or {}
+        if r["kind"] == "void" and d.get("split_sha256") == obj["sha256"]:
+            for g in d.get("drop_groups") or []:
+                out.setdefault(g, r["seq"])
+    return out
+
+
 def cmd_check(a):
+    import review_ledger as L
     obj = load(a.name)
     if not obj:
         raise SystemExit("no split frozen for %s" % a.name)
-    pop = {c: dict(p) for c, p in obj["charts"].items()}
-    import corpus_map  # noqa: F401  (population() reads the corpus; here only the frozen charts matter)
-    g = json.load(open(os.path.join(ROOT, "sources", "corpus-grade.json"), encoding="utf-8"))
-    corpus = {c["chart"]: c["vid"] for c in g["charts"] if c.get("vid")}
-    pinned, stats = scan(a.name, pop, corpus)
-    leaks = sorted((c, pinned[c][0]) for c, p in obj["charts"].items() if p["split"] != "tune" and pinned.get(c))
-    print("split v%d (sha256 %s): %d validate/sealed charts; scan of %d sources: %s" % (
+    lk, stats = leaks(obj)
+    rows, _ = L.read_rows()
+    dg = dropped_groups(obj, rows)
+    live = sorted(c for c in lk if obj["charts"][c]["group"] not in dg)
+    print("split v%d (sha256 %s): %d validate/sealed charts; scan of %d sources: %s%s" % (
         obj["version"], obj["sha256"][:12], sum(1 for p in obj["charts"].values() if p["split"] != "tune"),
-        stats["sources"], "no held-out chart named" if not leaks else "%d HELD-OUT CHARTS NOW NAMED" % len(leaks)))
-    for c, why in leaks:
-        print("  %s (%s): %s" % (obj["charts"][c]["split"], obj["charts"][c]["group"], why[:160]))
-    return 1 if leaks else 0
+        stats["sources"], "no held-out chart named" if not lk else "%d HELD-OUT CHARTS NOW NAMED" % len(lk),
+        "" if not lk else " (%d in %d voided group(s); %d not voided)" % (len(lk) - len(live), len(dg), len(live))))
+    for c in sorted(lk):
+        g = obj["charts"][c]["group"]
+        print("  %s (%s)%s: %s" % (obj["charts"][c]["split"], g, " VOIDED seq %d" % dg[g] if g in dg else "", lk[c][:160]))
+    return 1 if live else 0
+
+
+def cmd_drop(a):
+    """Void held-out groups the scan now finds named, so no grade counts them: a ledger `void` row
+    naming the split and the groups by id (never a title). Only a group that is named NOW can be
+    voided - a drop chosen after a result is not a leak - and a voided group is never un-voided."""
+    import review_ledger as L
+    obj = load(a.name)
+    if not obj:
+        raise SystemExit("no split frozen for %s" % a.name)
+    rows, problems = L.read_rows()
+    if problems:
+        raise SystemExit("the review ledger's chain is broken")
+    lk, _ = leaks(obj)
+    named = {obj["charts"][c]["group"] for c in lk}
+    held = {p["group"] for p in obj["charts"].values() if p["split"] != "tune"}
+    dg = dropped_groups(obj, rows)
+    for g in a.group:
+        if g not in held:
+            raise SystemExit("%s is not a validate or sealed group of split v%d" % (g, obj["version"]))
+        if g not in named:
+            raise SystemExit("%s is not named anywhere the scan reads: only a leaked group is voided" % g)
+        if g in dg:
+            raise SystemExit("%s is voided already (seq %d)" % (g, dg[g]))
+    members = [c for c, p in obj["charts"].items() if p["group"] in set(a.group)]
+    by_split = collections.Counter(obj["charts"][c]["split"] for c in members)
+    row = L.append("void", "split-v%d" % obj["version"], [split_path(obj["name"], obj["version"])],
+                   dict(name=obj["name"], split_sha256=obj["sha256"], drop_groups=sorted(a.group), charts=len(members),
+                        by_split=dict(by_split), why="named since the freeze (review_split.py check): out of every "
+                                                     "held-out grade from here on"))
+    print("voided %d group(s), %d chart(s) %s; review ledger seq %d" % (len(a.group), len(members), dict(by_split), row["seq"]))
+    return 0
 
 
 def cmd_show(a):
@@ -640,9 +705,19 @@ def look(obj, split, stamp, batch, purpose, files=()):
             and r["data"].get("split") == split]
     if len(done) >= LOOK_CAP[split]:
         raise SystemExit("the %s split of v%d has had its %d look(s)" % (split, obj["version"], LOOK_CAP[split]))
+    # a chart of this side named since the freeze has been looked at: its group must be voided (drop)
+    # before a look counts it. Checked here, at the look, because other loops keep writing docs
+    lk, _ = leaks(obj)
+    dg = dropped_groups(obj, rows)
+    live = sorted({obj["charts"][c]["group"] for c in lk if obj["charts"][c]["split"] == split} - set(dg))
+    if live:
+        raise SystemExit("%d %s group(s) named since the freeze and not voided (%s): review_split.py drop --group "
+                         "... first; no look" % (len(live), split, ", ".join(live)))
     return L.append("look", batch, [split_path(obj["name"], obj["version"])] + list(files),
                     dict(name=obj["name"], split=split, split_sha256=obj["sha256"], flags_rules=stamp,
-                         n=len(done) + 1, cap=LOOK_CAP[split], purpose=purpose))
+                         n=len(done) + 1, cap=LOOK_CAP[split], purpose=purpose,
+                         voided_groups=sorted(g for g in dg if any(p["group"] == g and p["split"] == split
+                                                                  for p in obj["charts"].values()))))
 
 
 def main():
@@ -658,10 +733,12 @@ def main():
     rr = sub.add_parser("register-rules")
     rr.add_argument("--revision", type=int)
     rr.add_argument("--note")
+    dp = sub.add_parser("drop")
+    dp.add_argument("--group", action="append", required=True)
     for x in sub.choices.values():
         x.add_argument("--name", default=argparse.SUPPRESS)
     a = ap.parse_args()
-    return dict(freeze=cmd_freeze, check=cmd_check, show=cmd_show, of=cmd_of,
+    return dict(freeze=cmd_freeze, check=cmd_check, show=cmd_show, of=cmd_of, drop=cmd_drop,
                 **{"register-rules": cmd_register_rules})[a.cmd](a)
 
 

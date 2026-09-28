@@ -45,6 +45,13 @@
 #   python -X utf8 -B tools/review_packet.py pack   --batch B
 #   python -X utf8 -B tools/review_packet.py score  --batch B --answers A.json [--out report.json]
 #   python -X utf8 -B tools/review_packet.py recall --batch B --flags DIR [--budget 0.10] [--look validate|sealed]
+#   python -X utf8 -B tools/review_packet.py errors --split tune|validate|sealed [--dry-run]
+#   python -X utf8 -B tools/review_packet.py recall --errors errors-v<N>-<side> --flags DIR [--look validate|sealed]
+#
+# `errors` freezes one side of the split's error set (the extraction's disagreements with the file on
+# every chart of that side, extraction_errors) and registers it before any flags are graded on it, so
+# a held-out recall's denominator is fixed before the number exists. It lives under
+# work/<name>-scratch/errors/, which the split's scan never reads, and prints totals only.
 #
 # `recall` labels every error by the frozen split (review_split.py): errors on tune charts give an
 # IN-SAMPLE figure, which no held-out number is ever compared against as a baseline; an error on a
@@ -110,7 +117,8 @@ def h(*parts):
 class Subject:
     """One chart's truth, and a candidate's claim, in VIDEO seconds, beside the footage evidence."""
 
-    def __init__(self, chart, vid, band, side, cols, dur, atlas, skin, era, truth_path, tag, claim_path=None):
+    def __init__(self, chart, vid, band, side, cols, dur, atlas, skin, era, truth_path, tag, claim_path=None,
+                 geometry=True):
         self.chart, self.vid, self.band, self.side, self.cols = chart, vid, band, side, cols
         self.dur, self.atlas, self.skin, self.era, self.tag = dur, atlas, skin, era, tag
         self.spec = dict(vid=vid, band=band, side=side, cols=cols, dur=round(dur, 1), atlas=atlas)
@@ -118,6 +126,12 @@ class Subject:
         self.flashes = {int(c): sorted(float(t) for t in v) for c, v in self.meta["flashes"].items()}
         self.truth = self._file(os.path.join(ROOT, truth_path), tag)
         self.claim = self._file(os.path.join(ROOT, claim_path), tag) if claim_path else None
+        sp = np.array([-n["v"] for n in self.notes])
+        self._st = np.array([n["t"] for n in self.notes])
+        self._sp = sp
+        self.ext_by_col = {c: sorted(n["t"] for n in self.notes if n["col"] == c) for c in range(cols)}
+        if not geometry:
+            return          # an error set needs the notes and the file, not the picture (no video opened)
         import cv2
         cap = cv2.VideoCapture(os.path.join(ROOT, "videos", vid + ".mp4"))
         y0, y1, xs = R.field(cap, vid, band, cols, side)
@@ -126,14 +140,10 @@ class Subject:
                       h=int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT)), w=int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)),
                       fps=float(cap.get(cv2.CAP_PROP_FPS) or 60.0), pitch=float(np.median(np.diff(xs))))
         cap.release()
-        sp = np.array([-n["v"] for n in self.notes])
-        self._st = np.array([n["t"] for n in self.notes])
-        self._sp = sp
         self.v_all = float(np.median(sp)) if len(sp) else 900.0
         rows, _ = F.counter(self.spec)
         self.reads = sorted((float(t), int(v)) for t, v, c in (rows or []) if v is not None and c is not None and c >= F.CONF)
         self._rt = [t for t, _ in self.reads]
-        self.ext_by_col = {c: sorted(n["t"] for n in self.notes if n["col"] == c) for c in range(cols)}
 
     def _file(self, path, tag):
         blk = E.load_block(path, tag)
@@ -681,6 +691,27 @@ class Builder:
         return None
 
 
+def extraction_errors(s):
+    """The extraction's disagreements with the file, the errors a flag recall is measured on: every
+    extracted note with no file head within MATCH in its column (extractor-extra), and every file
+    head with no extracted note within MATCH in its column, inside the extraction's own span +-1 s
+    (extractor-miss). One definition, used by `build` (b1 onward) and by `errors` (a split's set)."""
+    out = []
+    for c in range(s.cols):
+        th = [t for t, cc, _ in s.truth["heads"] if cc == c]
+        ex = s.ext_by_col.get(c, [])
+        for t in ex:
+            if clear(th, t, MATCH):
+                out.append(dict(chart=s.chart, spec=F.spec_str(s.spec), t=round(t, 3), t_end=round(t, 3), cols=[c],
+                                kind="extractor-extra", cls="extractor", n_items=1))
+        lo_, hi_ = (min(s._st) - 1.0, max(s._st) + 1.0) if len(s._st) else (0.0, 0.0)
+        for t in th:
+            if clear(ex, t, MATCH) and lo_ <= t <= hi_:
+                out.append(dict(chart=s.chart, spec=F.spec_str(s.spec), t=round(t, 3), t_end=round(t, 3), cols=[c],
+                                kind="extractor-miss", cls="extractor", n_items=1))
+    return out
+
+
 def extracted_holds(subj, lanes, tau1, tau2):
     """Per lane, the extracted notes between the lines that the extraction read as holds."""
     return [sum(1 for n in subj.notes if n["col"] == k and tau1 < n["t"] < tau2 and n.get("hold_end")) for k in lanes]
@@ -1182,18 +1213,7 @@ def cmd_build(args):
     # real extractor errors on these charts, for flag recall: extracted notes with no file note
     # (false positives) and file notes with nothing extracted (misses), by column within MATCH
     for o, s in subjects:
-        for c in range(s.cols):
-            th = [t for t, cc, _ in s.truth["heads"] if cc == c]
-            ex = s.ext_by_col.get(c, [])
-            for t in ex:
-                if clear(th, t, MATCH):
-                    errors.append(dict(chart=s.chart, spec=F.spec_str(s.spec), t=round(t, 3), t_end=round(t, 3), cols=[c],
-                                       kind="extractor-extra", cls="extractor", n_items=1))
-            lo_, hi_ = (min(s._st) - 1.0, max(s._st) + 1.0) if len(s._st) else (0.0, 0.0)
-            for t in th:
-                if clear(ex, t, MATCH) and lo_ <= t <= hi_:
-                    errors.append(dict(chart=s.chart, spec=F.spec_str(s.spec), t=round(t, 3), t_end=round(t, 3), cols=[c],
-                                       kind="extractor-miss", cls="extractor", n_items=1))
+        errors += extraction_errors(s)
     # seeds: one of every kind per packet, the skins in proportion to the windows, and within a skin
     # the subjects taken in turn over their eras and bands (salted); a slot no subject of its skin
     # can fill falls back to the other skins and says so
@@ -1266,6 +1286,116 @@ def cmd_build(args):
     for d in B.dropped:
         print("  dropped: %s" % json.dumps(d))
     return 0
+
+
+# ---------------------------------------------------------------- a split's error set
+
+ERRORS_CODE = ("tools/review_packet.py", "tools/review_split.py", "tools/flags.py", "tools/extract_repair.py",
+               "tools/note_extract.py")
+
+
+def errors_id(split, which):
+    return "errors-v%d-%s" % (split["version"], which)
+
+
+def population_spec(chart, p, cert):
+    """A frozen split's chart as a flags subject: the spec exact_untouched gives the same chart (the
+    width from its level token, the duration from its certified video, the default counter atlas)."""
+    e = cert.get(p["vid"], {}) or {}
+    cols = 10 if chart.split()[-1].startswith("D") else 5
+    return dict(vid=p["vid"], band=p["band"], side=p["side"], cols=cols, dur=float(e.get("t") or 150), atlas="default")
+
+
+def _errors_one(job):
+    """(row, errors) for one chart of a split side (a worker of `errors`)."""
+    c, p, sp = job
+    row = dict(chart=c, group=p["group"], spec=F.spec_str(sp))
+    es = []
+    try:
+        s = Subject(c, sp["vid"], sp["band"], sp["side"], sp["cols"], sp["dur"], sp["atlas"], p["skin"], p["era"],
+                    "simfiles/" + p["ssc_rel"], E.block_tag(p["key"]), geometry=False)
+    except F.NotCached as ex:
+        row.update(status="no-extraction", why=str(ex).split(" (")[0])
+    except (SystemExit, KeyError, ValueError) as ex:
+        row.update(status="unusable", why=type(ex).__name__)
+    else:
+        es = extraction_errors(s)
+        row.update(status="ok", fitted=s.truth["fitted"], notes=len(s.notes), errors=len(es),
+                   by_kind=dict(collections.Counter(e["kind"] for e in es)))
+        for e in es:
+            e["group"] = p["group"]
+    return row, es
+
+
+def cmd_errors(args):
+    """Freeze one side of the split's error set - the extraction's disagreements with the file on every
+    chart of that side - and register it in the review ledger before any flags are graded on it. A
+    frozen set is never rebuilt: its denominator is fixed here. Written under work/<name>-scratch/
+    errors/ (a subfolder the split's scan never reads, since it names held-out charts), and it prints
+    only totals: a held-out chart's name or video in a report would pin it."""
+    import review_ledger as L
+    import review_split as RS
+    import corpus_map
+    import subprocess
+    split = RS.load(args.name)
+    if split is None:
+        raise SystemExit("no frozen split for %s" % args.name)
+    bid = errors_id(split, args.split)
+    if L.find("register", bid):
+        raise SystemExit("%s is registered already: a frozen error set is never rebuilt" % bid)
+    dirty = subprocess.run(["git", "-C", ROOT, "status", "--porcelain", "--"] + list(ERRORS_CODE),
+                           capture_output=True, text=True).stdout.strip()
+    if dirty and not args.dry_run:
+        raise SystemExit("%s differ from HEAD: an error set is frozen only by committed code" % ", ".join(ERRORS_CODE))
+    commit = subprocess.run(["git", "-C", ROOT, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    cert = corpus_map.certification()
+    charts = sorted(c for c, p in split["charts"].items() if p["split"] == args.split)
+    jobs = [(c, split["charts"][c], population_spec(c, split["charts"][c], cert)) for c in charts]
+    if args.workers > 1:
+        import multiprocessing
+        with multiprocessing.Pool(min(args.workers, 4)) as pool:
+            got = pool.map(_errors_one, jobs, chunksize=1)          # in chart order, whoever computed it
+    else:
+        got = [_errors_one(j) for j in jobs]
+    rows = [r for r, _ in got]
+    errors = [e for _, es in got for e in es]
+    st = collections.Counter(r["status"] for r in rows)
+    obj = dict(what="the extraction-vs-file disagreements on every %s chart of split v%d, frozen before any flags "
+                    "are graded on them: the denominator of every held-out flag recall on this side" % (args.split, split["version"]),
+               id=bid, name=args.name, split=dict(version=split["version"], sha256=split["sha256"], side=args.split),
+               definition="review_packet.extraction_errors: an extracted note with no file head within %.3f s in its "
+                          "column (extractor-extra); a file head with no extracted note within %.3f s in its column, "
+                          "inside the extraction's span +-1 s (extractor-miss)" % (MATCH, MATCH),
+               tool=dict(commit=commit, files=list(ERRORS_CODE)), charts=rows, errors=errors,
+               totals=dict(charts=len(rows), status=dict(st), errors=len(errors),
+                           by_kind=dict(collections.Counter(e["kind"] for e in errors))))
+    d = os.path.join(ROOT, "work", args.name + "-scratch", "errors")
+    os.makedirs(d, exist_ok=True)
+    out = os.path.join(d, ("dry-" if args.dry_run else "") + bid + ".json")
+    atomicio.write_json(out, obj, indent=0, newline="\n")
+    print("%s: %d charts (%s); %d errors (%s)" % (bid, len(rows), ", ".join("%s %d" % kv for kv in sorted(st.items())),
+                                                 len(errors), ", ".join("%s %d" % kv for kv in sorted(obj["totals"]["by_kind"].items()))))
+    if args.dry_run:
+        print("DRY RUN: written to %s, nothing registered" % os.path.relpath(out, ROOT))
+        return 0
+    row = L.append("register", bid, [out], dict(name=args.name, what="a split side's error set, frozen before any grade",
+                                                split_sha256=split["sha256"], side=args.split, commit=commit,
+                                                **obj["totals"]))
+    print("registered as review ledger seq %d (sha %s)" % (row["seq"], row["files"][0]["sha256"][:12]))
+    return 0
+
+
+def load_errors(eid):
+    """A registered error set, checked against the hash its registration recorded."""
+    import review_ledger as L
+    reg = L.find("register", eid)
+    if not reg:
+        raise SystemExit("no error set %s is registered (review_packet.py errors)" % eid)
+    f = reg[-1]["files"][0]
+    p = os.path.join(ROOT, *f["path"].split("/"))
+    if L.sha_file(p) != f["sha256"]:
+        raise SystemExit("%s does not hash to its registration (seq %d): refusing" % (p, reg[-1]["seq"]))
+    return json.load(open(p, encoding="utf-8")), p
 
 
 # ---------------------------------------------------------------- score
@@ -1470,11 +1600,28 @@ def recall_inputs(errs, flags_dir, stamp):
 
 def cmd_recall(args):
     import review_split as RS
-    P = paths(args.name, args.batch)
-    key = json.load(open(P["key"], encoding="utf-8"))
+    import review_ledger as L
+    if bool(args.batch) == bool(args.errors):
+        raise SystemExit("recall grades one error list: a calibration batch's (--batch) or a split's frozen set (--errors)")
     split = RS.load(args.name)
     if split is None:
         raise SystemExit("no frozen split for %s (review_split.py freeze): recall is labelled by it" % args.name)
+    if args.errors:
+        eset, epath = load_errors(args.errors)
+        if eset["split"]["sha256"] != split["sha256"]:
+            raise SystemExit("%s was frozen on split v%d, and the current split is v%d" % (
+                args.errors, eset["split"]["version"], split["version"]))
+        key, label = dict(errors=eset["errors"]), args.errors
+    else:
+        key, epath, label = json.load(open(paths(args.name, args.batch)["key"], encoding="utf-8")), None, args.batch
+    P = paths(args.name, label)
+    # a held-out group named since the freeze (review_split.py check) and voided in the ledger
+    # (review_split.py drop) is out of every held-out grade from then on, errors and all
+    rows_, _ = L.read_rows()
+    voided = RS.dropped_groups(split, rows_)
+    held_group = lambda c: split["charts"].get(c, {}).get("group") if RS.split_of(split, c) != "tune" else None   # noqa: E731
+    gone = [e for e in key["errors"] if held_group(e["chart"]) in voided]
+    key = dict(key, errors=[e for e in key["errors"] if held_group(e["chart"]) not in voided])
     side = {e["chart"]: RS.split_of(split, e["chart"]) for e in key["errors"]}
     held = sorted({s for s in side.values() if s != "tune"})
     if held:
@@ -1495,12 +1642,13 @@ def cmd_recall(args):
             " and no look logged" if held else "", "\n  ".join(problems)))
     look = None
     if held:
-        look = RS.look(split, args.look, stamp, args.batch, args.purpose or "recall at %.2f" % args.budget,
-                       files=[fp for fp, _ in fos.values()])
+        look = RS.look(split, args.look, stamp, label, args.purpose or "recall at %.2f" % args.budget,
+                       files=([epath] if epath else []) + [fp for fp, _ in fos.values()])
         print("held-out look: %s, review ledger seq %d (%d of %d)" % (args.look, look["seq"], look["data"]["n"], look["data"]["cap"]))
-    res = dict(budget=args.budget, charts=[], classes={}, flags_rules=stamp,
+    res = dict(budget=args.budget, charts=[], classes={}, flags_rules=stamp, errors_from=label,
                split=dict(version=split["version"], sha256=split["sha256"],
                           errors_by_split=dict(collections.Counter(side[e["chart"]] for e in key["errors"]))),
+               voided=dict(groups=sorted({held_group(e["chart"]) for e in gone}), errors=len(gone)),
                in_sample=not held, look_seq=look["seq"] if look else None,
                label=("IN-SAMPLE (tune): every error is on a tune-only chart; a figure to revise against, never a "
                       "baseline a held-out number is compared with") if not held else
@@ -1546,6 +1694,23 @@ def cmd_recall(args):
           "%d of them on %d chart(s) the flags refused, counted as missed)"
           % (res["label"], 100 * args.budget, res["recall"].get("flagged"), res["recall"].get("density"),
              res["recall"].get("confidence"), tot["errors"], refused["errors"], refused["charts"]))
+    if res["voided"]["errors"]:
+        print("  %d error(s) on %d held-out group(s) voided since the freeze, out of this grade" % (
+            res["voided"]["errors"], len(res["voided"]["groups"])))
+    print("  each class alone: %s" % ", ".join("%s %.3f" % kv for kv in res["class_alone_recall"].items()))
+    kinds = collections.Counter()
+    for r in res["charts"]:
+        for k, v in r["by_kind"].items():
+            kinds.update({(k, "n"): v["n"], (k, "flagged"): v["flagged"], (k, "density"): v["density"],
+                          (k, "confidence"): v["confidence"]})
+    for k in sorted({k for k, _ in kinds}):
+        print("  %-16s n %5d  flags %5d  density %5d  confidence %5d" % (
+            k, kinds[(k, "n")], kinds[(k, "flagged")], kinds[(k, "density")], kinds[(k, "confidence")]))
+    if held:
+        # a held-out chart's row names its video: it stays in the output file, never on a console a
+        # report might be copied from
+        print("  per-chart rows: %s (held-out; keep out of reports)" % os.path.relpath(out, ROOT))
+        return 0
     for r in res["charts"]:
         print("  %-38s errors %4d  flags %4d  density %4d  confidence %4d  %s%s" % (
             r["spec"], r["errors"], r["flagged"], r["density"], r["confidence"],
@@ -1575,16 +1740,22 @@ def main():
     s.add_argument("--answers", required=True)
     s.add_argument("--out")
     c = sub.add_parser("recall")
-    c.add_argument("--batch", required=True)
+    c.add_argument("--batch")
+    c.add_argument("--errors", help="a registered error set (review_packet.py errors), e.g. errors-v1-validate")
     c.add_argument("--flags", required=True)
     c.add_argument("--budget", type=float, default=0.10)
     c.add_argument("--out")
     c.add_argument("--look", choices=("validate", "sealed"))
     c.add_argument("--purpose")
-    for x in (b, r, j, p, s, c):
+    e = sub.add_parser("errors")
+    e.add_argument("--split", required=True, choices=("tune", "validate", "sealed"))
+    e.add_argument("--dry-run", action="store_true")
+    e.add_argument("--workers", type=int, default=1, help="processes (at most 4); the set is the same for any count")
+    for x in (b, r, j, p, s, c, e):
         x.add_argument("--name", default=argparse.SUPPRESS)
     a = ap.parse_args()
-    return dict(build=cmd_build, render=cmd_render, jobs=cmd_jobs, pack=cmd_pack, score=cmd_score, recall=cmd_recall)[a.cmd](a)
+    return dict(build=cmd_build, render=cmd_render, jobs=cmd_jobs, pack=cmd_pack, score=cmd_score, recall=cmd_recall,
+                errors=cmd_errors)[a.cmd](a)
 
 
 if __name__ == "__main__":
