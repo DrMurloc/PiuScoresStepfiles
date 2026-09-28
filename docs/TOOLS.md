@@ -1133,8 +1133,12 @@ uses) and keeps each item's read where two valid readers agree. `pad-settle` put
 three references and writes the `certify` rows the ones that pass become - vid, side, chart, expected (the
 side's total), chartId, ssc_rel, key, `map` (`new`: the chart has no map row and the overlay adds one;
 `existing`) and the evidence - plus a report of every pad's status (certify, pending: no pass or no read
-yet, rejected with the reason, owner) and the owner items (a ball or notes naming another chart, the
-reasons from `pad-targets`). `--owner-list` folds those items into the bucket's owner list, with one item
+yet, rejected with the reason, owner) and the owner items (every rejected pad, and the reasons from
+`pad-targets`). A pad with no pass whose footage `sources/footage-corrupt.json` lists (decode-pad refuses
+it: AiNqD7lZjiM) is rejected as `notes: footage-corrupt`, not left pending, since no decode will come; its
+item names the re-download. A pad whose only failure is the notes margin (its count and ball agree and its
+block ranks first, short of 0.3) carries a `certify` proposal, the F1s and the runner-up in its reason;
+every other rejected pad's proposal is empty. `--owner-list` folds those items into the bucket's owner list, with one item
 more for each screen whose total no single other catalog chart carries (none, or several: named), so every
 single-certified two-column screen is either certified or listed with its reason; each run replaces the
 list's earlier second-pad items (`source: second pad`) and keeps every other item and the staged list.

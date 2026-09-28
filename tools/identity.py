@@ -2240,6 +2240,7 @@ def cmd_pad_settle(args):
         rd = json.load(open(f, encoding="utf-8"))
         for x in rd["reads"]:
             reads[(x.get("vid"), x.get("side"))] = dict(x, batch=rd.get("batch"))
+    cert = corpus_map.certification(overlays=[])        # the bands, for footage the owner recorded as corrupt
     rows, report, owner = [], [], []
     for r in t["rows"]:
         base = dict(vid=r["vid"], side=r["side"], total=r["total"], certified=r["certified"]["chart"],
@@ -2253,6 +2254,11 @@ def cmd_pad_settle(args):
                                       r["vid"], r["certified"]["chart"], r["total"], r["matches"][0], why)))
             continue
         notes = pad_notes(r, sides)
+        if notes["status"] == "no-pass":
+            # no decode will ever come: the footage is on the owner's corrupt list (decode-pad refuses it)
+            bad = guards.footage_corrupt_reason(r["vid"], _pad_band(cert, r["vid"], r["side"]))
+            if bad:
+                notes = dict(notes, status="footage-corrupt", footage=bad)
         rd = reads.get((r["vid"], r["side"]))
         cread = reads.get((r["vid"], r["certified"]["side"]))
         ccat = by_id.get((r["certified"].get("chartId") or "").lower())
@@ -2297,12 +2303,22 @@ def cmd_pad_settle(args):
         else:
             entry["status"] = "rejected"
             entry["why"] = "; ".join(s for s in st if s not in pending)
-            if any(s.startswith("ball: reads") or s.startswith("the certified") for s in st) or \
-                    notes["status"] in ("another-block", "passes-disagree"):
-                owner.append(dict(chart=r["name"], vid=r["vid"], side=r["side"], proposed=None,
-                                  reason="second pad of %s (%s certified), total %d = catalog %s, not certified: %s" % (
-                                      r["vid"], r["certified"]["chart"], r["total"], r["matches"][0], entry["why"]),
-                                  evidence=dict(notes=entry["notes"], ball=ball, certified_ball=cball)))
+            # every rejected pad is the owner's, with its reason (the stop condition: each screen certified or
+            # listed). Only a pad whose sole failure is the notes margin carries a proposal: its count and its
+            # ball agree and its block ranks first, short of the margin (the table says by how much).
+            margin_only = st == ["notes: margin-short"]
+            why = entry["why"]
+            if margin_only:
+                why += " (the named block ranks first at F1 %.3f; runner-up %s at %.3f; margin %.3f < %.1f)" % (
+                    notes["best_f1"], "/".join(notes["table"][1][:-2]) if len(notes["table"]) > 1 else "-",
+                    notes["runner_f1"], notes["margin"], SECOND_PAD_MARGIN)
+            elif notes["status"] == "footage-corrupt":
+                why += " (%s)" % notes["footage"]
+            owner.append(dict(chart=r["name"], vid=r["vid"], side=r["side"],
+                              proposed=dict(kind="certify", total=r["total"]) if margin_only else None,
+                              reason="second pad of %s (%s certified), total %d = catalog %s, not certified: %s" % (
+                                  r["vid"], r["certified"]["chart"], r["total"], r["matches"][0], why),
+                              evidence=dict(notes=entry["notes"], ball=ball, certified_ball=cball)))
         report.append(entry)
     rows.sort(key=lambda x: (x["chart"], x["vid"]))
     doc = dict(purpose=SECOND_PAD_PURPOSE, date=args.date, tool="tools/identity.py pad-settle", code=_code(),
