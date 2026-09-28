@@ -745,6 +745,99 @@ was stopped at 0 of 306 and replaced by `counter-1-crops9` from the re-drawn fre
 301 jobs, the 76 tune bench bands not yet cropped first, then validate and sealed, the two tick
 ships whole, the tails), one lane.
 
+## The combo-counter bench: the three prunes graded (2026-09-28)
+
+Bucket 3, on `loops/counter-1`. No stepfile and no atlas glyph changed; the held-out ledger is
+still empty (0 of 24 validate looks, 0 of 6 sealed), so the freeze can still be re-drawn. The
+snapshot is exactly as far behind as it was.
+
+**The crops are verified.** `counter-1-crops9` has cropped the 77 tune bench bands, the validate
+and sealed bench bands and the two tick ships' bands whole (132 of its 301 jobs by 02:00; the
+tails are still running). Under the current crop code (`5497f5005cbe1980`) 89 of 89 manifest
+scans come back identical row for row (368,470 rows: 87 bands at stride 2, the two tick-ship bands
+at every frame), so `grade`, `audit` and `harvest` are unlocked (the tune grades below ran at 78 of
+78). `labels` labelled 109 bench charts (tune 76, validate 28, sealed 5 so far): 107 clocks from
+the extraction loop's census alignments, 2 measured by `trace_audit.measure_clock`, and one chart
+without labels (Gargoyle S4: its clock fitted on 9 notes). 21 charts had fewer than 5 taps for the lag fit and carry the default 0.100 s
+(the measured lags run 0.074-0.180 s), which the 100 ms quiet margin absorbs.
+
+**Revision 0 on tune** (76 charts, 41,725 labelled frames, 3,946 aligned true-9 glyphs):
+
+| floor | read | wrong of confident | disagree / label | off-chain | 9 as 5 | 9 as 8 | value +-1 |
+|---|---|---|---|---|---|---|---|
+| 0.50 | 58.3% | 29.55% | 0.1723 | 26.76% | 3,931 | 196 | 183 |
+| 0.60 | 54.2% | 25.38% | 0.1377 | 22.28% | 3,840 | 179 | 124 |
+| 0.70 | 47.8% | 16.45% | 0.0787 | 14.35% | 2,191 | 3 | 40 |
+| 0.85 | 25.5% | 5.33% | 0.0136 | 3.41% | 0 | 0 | 9 |
+
+Recall of 9 is 0 of 3,946 at every floor. At 0.85, 556 of the 566 wrong reads have the wrong
+number of digits (a dropped or extra glyph, not a template's call): that class is segmentation, and
+no template revision touches it.
+
+**The audit says why** (`work/counter-bench/audits/rev0.tune.json`, 56,530 aligned glyphs).
+d5_imag1 wins 1,779 glyphs at 0.7 (1,737 of them true 9s; precision 0.0006) and 3,406 at 0.6
+(precision 0.0009). Neither 9 template reads a 9: d9_1 wins nothing, d9_imag2 13 glyphs at 0.6, none
+of them a 9. d2_imag0, d5_4, d6_imag1 and d7_imag2 win nothing at 0.7.
+
+**All three prunes fail the gate on tune** (`gate` against rev0; nothing went to validate):
+
+| floor | rev0 9 as 8 | rev1a | rev1b | rev1c | rev0 value +-1 | rev1a | precision of 8, rev0 -> rev1a |
+|---|---|---|---|---|---|---|---|
+| 0.50 | 196 | 4,061 | 4,061 | 4,058 | 183 | 2,219 | 0.949 -> 0.506 |
+| 0.60 | 179 | 2,724 | 2,724 | 2,723 | 124 | 1,484 | 0.953 -> 0.611 |
+| 0.65 | 79 | 1,562 | 1,562 | 1,562 | 82 | 875 | 0.975 -> 0.728 |
+| 0.70 | 3 | 12 | 12 | 12 | 40 | 45 | 0.989 -> 0.986 |
+
+Off-chain reads and disagreement with F(cut) do fall at every floor (0.6: off-chain 22.28% ->
+9.35%, disagreement 0.1377 -> 0.1023 per label; 0.7: 14.35% -> 3.65%, 0.0787 -> 0.0249), and from
+0.75 up rev1a fails nothing. Below 0.75 it fails: with the sliver gone, the true 9s go to the 8
+templates (d8_2's wins at 0.6 go from 618 to 1,839 at precision 0.327). That is the confusion the
+gate exists for. A units 9 read as 5 is 4 below the truth and falls off the counter's
+non-decreasing chain, where the consumers already discard it; a units 9 read as 8 is 1 below and
+usually stays on the chain, where tick_repair (floor 0.6) takes it for a real count. rev1b (the
+plan's five) and rev1c (all eight blind-t0 X readings) move nothing rev1a does not, because the
+extra templates win almost nothing; rev1c also takes the last 9 template out.
+The gate as the spec wrote it cannot pass a pure prune here, and no prune of this atlas can: the
+fix needs a template that out-scores the 8s on a true 9, which is a harvest.
+
+**Throughput** (`read_frame` on the same 600 frames, best of three): rev0 56.5 fps, rev1a 57.9,
+rev1b 62.8, rev1c 62.2 - no revision slows the reader.
+
+**The tick-ship replays** (`replay`, run with every frame read or grab raising, so they provably
+read only cached sprite passes and crops). Revision 0 re-derives both ships: Love is a Danger Zone
+S11 (8ee5b6b, 22 of 22 regions read, taps 353 + ticks 149 = 502) and YOU AND I D20 (85c1edd, 96 of
+109 regions, 429 + 771 = 1,200). Under each prune YOU AND I D20 still re-derives (89 of 109
+regions), but **Love is a Danger Zone S11 stops**: the survey prices 18 of 22 regions, their
+differences sum to -8 against the deficit of -6, and it parks. On its band (every frame, floor
+0.6), 357 confident reads turn a 5 into an 8 in the same place (d5_imag1's wins at 0.7 are 98%
+true 9s on tune) and 204 lose their confidence; the survey's confident reads fall from 2,861 to
+2,660 while those on the chain rise from 2,177 to 2,391. The 9s that rev0 misread as 5, and the
+chain threw away, come back as 8s that stay on it and get priced. So the prune would have broken a
+shipped repair the way the gate predicts. It is recorded for the owner; nothing is re-examined,
+since no prune was accepted.
+
+**Four tool fixes** (`tools/counter_bench.py`). A held-out grade now meets every refusal before
+its look is logged: the crop verify, the freeze and labels loading, a score column for every
+template on every cropped band of the split, and no finals play of the split still waiting for its
+crops (unless `--allow-pending-crops`); drilled against a scratch ledger, each refusal exits 2 with
+no row written. `labels` used to look for a band's stride-1 crop only, so it would have labelled no
+bench chart at all (every bench band is cropped at stride 2); it now takes the whole-video crop at
+either stride, never a tail's. `replay` read the tick ships' whole crops at stride 2; it now reads
+every frame, as tick_repair reads a scan. And `replay` had never run: it wrapped
+`atomicio.forbid_writes` (an audit hook for the rest of the process, not a context manager) in a
+`with`, which raised before the first survey; it now installs the hook once before the surveys.
+
+**What is not done, and why.** No revision passed, so there was no validate look, nothing was
+materialized into `tools/atlas-combo`, and the backfill was not launched: with the atlas unchanged
+it would scan the 934 unscanned certified bands (36.6 hours of footage) with the atlas that reads
+no 9, and every one of those scans would be redone the moment a 9 lands. The harvest that would
+add the 9 is paused: a harvested glyph's label comes from F(cut), but admitting it into the atlas
+needs a look ("never label a frame you have not looked at"), and the only look a loop has is a
+blind agent read, which, until the owner rules, may verify or veto but never train.
+The tune finals are still partial: 111 of the 188 tune full combos await their 40 s tails in
+`counter-1-crops9`, and until then they count as plays with no final (58 of 188 right under rev0
+at 0.6; 0 of the 43 whose P+G holds a 9).
+
 ## Beyond the census (sized 2026-09-06, listed in full 2026-09-08)
 
 The census was the *blatantly* wrong 121 — its cut was narrow on purpose: taps above the
