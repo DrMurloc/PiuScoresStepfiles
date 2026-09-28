@@ -725,6 +725,39 @@ the code. What changed:
   row 4 registered - r2 added `clip_through` and a refusal only. A held-out result on either class
   is to be read with that in mind.
 
+**Verification round 2 (2026-09-28).** The round-1 fixes held on the tune path. One gap remained:
+**a held-out look skipped them.** `grade --split validate|sealed --look` wrote its capped look row
+first and ran the integrity rules only under `--record`, after that row was written. A look over
+outputs made outside their closure, for another stage, under two hashes, `NS_MOVED` or MISSING was
+therefore spent and logged as the held-out result. No held-out look has been taken, so nothing is
+contaminated. What changed (commit `6d816e8`; the stage code is untouched, so neither code hash
+moved and no run was relaunched):
+- **A look takes the record rules first.** It runs them before anything is graded or written. On
+  any refusal it takes no look: no row, nothing graded, no held-out number shown, and the look is not
+  spent. MISSING refuses too: a chart still running, killed at the timeout or ended without a
+  record needs a human, not a silent zero on the one sealed look. The MISSING refusal now says which
+  of those each chart is, from supervise's ledger. Checked with a probe that stubs the ledger append:
+  11 non-integral held-out runs refuse with 0 rows appended and 0 charts graded. They are the
+  verifier's case plus one per rule, a foreign harness sha and another `childsite` module among
+  them. Integral validate and sealed looks each append exactly one row, and the ledger file was
+  byte-identical after the probe.
+- **The harness exemption is one file at one content**: `tools/childsite/sitecustomize.py` only,
+  at a sha the ledger registered or at main's blob. Row 14 registers `fae89ba1...`, main's content
+  at `dee6e8c`. Before, the whole `childsite/` prefix was exempt with no sha check.
+- **Grades carry the grader's hash** (`699bda2acba9de5b` today). It covers `official_bench.py`'s
+  17-file import closure and the converter pin. Every look, baseline and result row carries it, and
+  the new `compare` (gate-v1's `accept_tune`) refuses two grades scored by different graders; the
+  older run is re-graded instead.
+- **The final counter's uses are all written down** (docs/TOOLS.md, `price_ticks`). There are six.
+  The verifier found two that were undisclosed: v1 drops reads above the final, and it sizes the
+  misread tolerance from the chart's deficit against the final. A third was found while listing
+  them: both stages' note authoring lengthens the last live hold by the end-of-video jump, and the
+  baseline's provenance never said so. The grader now counts that lengthening like a final-jump
+  price, as an anchor on the final counter until the owner rules (`final_jump_hold`). So far only
+  the D27 anchor carries it, in both stages, and neither stage is exact there.
+Plain grades of the two in-flight runs under the new grader name MISSING (147 and 148, all "not
+finished") as their only record refusal.
+
 ## Beyond the census (sized 2026-09-06, listed in full 2026-09-08)
 
 The census was the *blatantly* wrong 121 — its cut was narrow on purpose: taps above the

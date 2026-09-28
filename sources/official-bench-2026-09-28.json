@@ -427,5 +427,46 @@
    "The same chart's counter final read 553 on 24 plateau reads against the file's 993: a misread, consistent with bucket #3's finding that atlas-combo cannot read a 9 (an inference from the digits).",
    "The first report said a replay under a moved namespace is refused; it was only recorded. It is enforced now (NS_MOVED, exit 87, run STOP)."
   ]
+ },
+ "round2": {
+  "date": "2026-09-28",
+  "what": "verification round 2: a held-out look takes the record rules first (a refused look writes no row, grades nothing, is not spent; MISSING refuses); the harness exemption is exactly tools/childsite/sitecustomize.py at a registered or main content; every grade, look, baseline and result carries the grader's hash and compare refuses across graders; the end-of-video jump's hold lengthening is counted with the pricing use; every use of the final counter is disclosed",
+  "commit": "6d816e8",
+  "grader_hash": "699bda2acba9de5b",
+  "grader_files": 17,
+  "harness_row": {
+   "row": 14,
+   "file": "childsite/sitecustomize.py",
+   "sha256": "fae89ba1ad2bc38f7b0821753719c1c75bca562ee7fcc51c58dd39183bc622e5",
+   "main": "dee6e8c82417da364fb6659b897130a9b69a3ccd"
+  },
+  "probe": {
+   "script": "work/official-1-scratch/r2/look_probe2.py",
+   "non_integral_held_out_looks_refused": 11,
+   "rows_appended_by_them": 0,
+   "charts_graded_by_them": 0,
+   "integral_looks": {
+    "validate": "1 look row with grader_hash",
+    "validate --record": "look + result rows",
+    "sealed": "1 look row"
+   },
+   "sealed_cap": "a second sealed look refuses before anything",
+   "compare": "refuses no grader hash, a foreign grader, a run with a refusal; applies the per-chart lost-arrow rule",
+   "ledger_byte_identical": true
+  },
+  "in_flight": {
+   "official-1-baseline2-tune": "plain grade: 148 MISSING (not finished) is the only refusal; 6 outputs graded",
+   "official-1-v1c-tune": "plain grade: 147 MISSING (not finished) is the only refusal; 7 outputs graded",
+   "final_jump_hold": "only the D27 anchor so far (both stages; 1446 and 1461, not exact either way)"
+  },
+  "final_counter_uses": [
+   "1 both stages: no final read (8+ confident reads on the last plateau) -> ABSTAIN (official_author)",
+   "2 both stages: the last live hold lengthened by the end-of-video jump / ticks beats (author_new, author_lifted) - counted an anchor (final_jump_hold)",
+   "3 v1 price_ticks.reads_of: reads above the final dropped",
+   "4 v1 price_ticks.price: price_clusters' misread tolerance tol = max(8, 3*|final - implied| + 5)",
+   "5 v1: the last cluster priced from the jump (final_jump_price, final_anchor) - counted an anchor",
+   "6 v1: a file more than 25% off the final refused"
+  ],
+  "unchanged": "official_author.py, official_stages.py, price_ticks.py: neither stage's code hash moved (baseline e5bc7a644cd63c92, v1 0ade3d16812eef40); gate-v1.json equal to the code's GATE; no stepfile"
  }
 }
