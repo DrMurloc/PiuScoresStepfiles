@@ -993,12 +993,14 @@ and every grading phase asserts the three certification ledgers still hash as at
   crops row for row and records the crop code it checked in `work/counter-bench/verify.json`.
   `grade`, `audit` and `harvest` refuse to run until at least 10 scans have come back identical
   under the crop code in use (on 2026-09-27: 10 of 10 under the first crop code, superseded by the
-  rail feature; 1 of 1 under the current one so far).
+  rail feature; on 2026-09-28: 89 of 89 under the current one, 368,470 rows).
 - **`labels`** freezes, per bench chart, the clock (the census alignment, else
   `trace_audit.measure_clock` from the shared caches; `--decode` lets it decode), the display lag
   (`tick_repair.measure_lag` on revision 0's reads: step timing, not digits) and each frame's
   label, F(cut) at a quiet instant only (100 ms from every judged event, outside every hold region
-  and 80 ms around it, before the last event, F >= 4).
+  and 80 ms around it, before the last event, F >= 4). It labels a band's whole-video crops (every
+  frame, or every other: the bench is cropped at stride 2), never a tail's, and the index names the
+  crop file it labelled.
 - **`register`** records a revision (its templates in `classify` order, at most 8 a digit) before
   anything grades it. **`grade --rev N --split S`**, per floor 0.50-0.85: labelled frames,
   confident and wrong reads, disagreement per label, 9-as-5, 9-as-8, value and digit +-1
@@ -1008,7 +1010,10 @@ and every grading phase asserts the three certification ledgers still hash as at
   as one with no final: the denominator is the freeze's). A grade carries the freeze's population
   and split hashes and the crop code; a tune grade logs the bands it read. A look at `validate` or
   `sealed` is logged before and after in `work/counter-bench/heldout-ledger.jsonl` (hash-chained,
-  capped at 24 and 6). **`gate`** is the revision gate: off-chain reads and disagreement fall at
+  capped at 24 and 6), and only once every refusal a grade can meet has been met first (the crops
+  verified, the freeze and labels loading, a score column for every template on every cropped band
+  of the split, and no finals play of the split still waiting for its crops unless
+  `--allow-pending-crops`), so a refused grade spends no look and leaves the ledger empty. **`gate`** is the revision gate: off-chain reads and disagreement fall at
   every floor, value/digit +-1 and 9->8 confusions do not rise at any floor, no digit's recall or
   precision regresses; **`throughput`** times `read_frame` itself on the same 600 frames (the gate
   allows a 15% drop).
@@ -1031,7 +1036,8 @@ and every grading phase asserts the three certification ledgers still hash as at
 - **`replay --rev N`** re-runs `tick_repair.survey_chart` on each tick ship's pre-ship file (Love is
   a Danger Zone S11, 8ee5b6b; YOU AND I D20, 85c1edd) with that revision's reads, under a write guard
   allowing only `work/counter-bench/`, with `git status simfiles/` checked empty before and after:
-  RE-DERIVES when it ships the block the commit wrote.
+  RE-DERIVES when it ships the block the commit wrote. It reads the ships' whole crops at every
+  frame, as tick_repair reads a scan (a stride-2 read is not the trace the ship was priced on).
 - **`manifest-baseline`** is revision 0 as the manifest's own scans record it (no crops needed),
   over the bands of unflagged charts.
   **`jobs backfill|official`** writes jobs that scan every certified (or official) band with an

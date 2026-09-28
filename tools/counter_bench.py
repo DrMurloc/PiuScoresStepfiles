@@ -55,7 +55,7 @@
 #   python -X utf8 -B tools/counter_bench.py verify [--limit N]
 #   python -X utf8 -B tools/counter_bench.py labels [--decode]
 #   python -X utf8 -B tools/counter_bench.py register --name N (--atlas <dir> | --from REV [--drop names] [--add shas]) [--note T]
-#   python -X utf8 -B tools/counter_bench.py grade (--rev NAME | --atlas <dir>) --split tune|validate|sealed [--json OUT] [--purpose T]
+#   python -X utf8 -B tools/counter_bench.py grade (--rev NAME | --atlas <dir>) --split tune|validate|sealed [--json OUT] [--purpose T] [--allow-pending-crops]
 #   python -X utf8 -B tools/counter_bench.py gate --base <grade.json> --head <grade.json> [--throughput-drop X]
 #   python -X utf8 -B tools/counter_bench.py throughput --revs rev0,revN [--vid V --band B] [--frames N]
 #   python -X utf8 -B tools/counter_bench.py audit --rev NAME [--split tune]
@@ -1141,7 +1141,10 @@ def op_labels():
         if not r["bench"] or r["chart"] in idx:
             continue
         vid, band, name = r["vid"], r["band"], r["chart"]
-        if not os.path.exists(crop_path(vid, band)) or not os.path.exists(score_path(vid, band)):
+        # whole-video crops only (every frame, or every STRIDE-th: the bench is cropped at STRIDE),
+        # never a tail's: a label indexes the frames band_reads hands grade, and those are STRIDE's
+        whole = next((p for p in (crop_path(vid, band), crop_path(vid, band, None, STRIDE)) if os.path.exists(p)), None)
+        if whole is None or crop_path_any(vid, band) != whole or not os.path.exists(score_path_of(whole)):
             continue
         c = charts.get(name)
         why = None
@@ -1210,7 +1213,7 @@ def op_labels():
         A.write_npz(lp, compressed=True, idx=np.array(li, np.int32), F=np.array(lf, np.int32), rest=np.array(rest, np.int32))
         idx[name] = dict(vid=vid, band=band, split=r["split"], file=rel(lp), sha256=sha_file(lp), total=len(E_), judged=r["judged"],
                          a=a, b=b, lag=lag, lag_taps=n_lag, clock_source=al.get("source"), offset=al["offset"], clock_pct=al["clock"],
-                         fitted_on=al.get("fitted_on"), labelled=len(li), rest=len(rest), crops=os.path.basename(crop_path(vid, band)))
+                         fitted_on=al.get("fitted_on"), labelled=len(li), rest=len(rest), crops=os.path.basename(whole))
         A.write_json(labels_index_path(), idx, encoding="utf-8", indent=1, sort_keys=True)
         made += 1
         print("  %-40s %-6s lag %.3f (%d taps)  labelled %5d  rest %4d  clock %s" % (name, r["split"], lag, n_lag, len(li), len(rest), (al.get("source") or "")[:40]))
@@ -1416,6 +1419,54 @@ def grade(tpls, split, floors=FLOORS):
     return out
 
 
+def grade_preflight(tpls, split, allow_pending=False):
+    """Every refusal a grade can meet, met before a held-out look is logged: a refused grade spends no
+    capped look, and leaves the ledger as it was (a non-empty ledger forbids any re-freeze). The crops
+    are verified under the code in use, the freeze and the labels load, and every band of the split's
+    finals that has crops has a score column for every template. A finals play whose crops are still
+    to come (its video is cached and not corrupt, so the crop run will reach it) refuses a held-out
+    look unless `allow_pending`: it would count as a play with no final, and the look would be spent
+    on a split the crop run had not finished. Returns (plays, with crops, never croppable)."""
+    require_verified()
+    fz = load_freeze()
+    load_labels()
+    plays = have = never = 0
+    pending, unscored = [], []
+    for r in fz["charts"]:
+        if not (r["finals"] and r["split"] == split):
+            continue
+        plays += 1
+        cp = crop_path_any(r["vid"], r["band"])        # every candidate it returns reads at STRIDE
+        if not os.path.exists(cp):
+            if cr.video_path(r["vid"]) is None or G.footage_corrupt_reason(r["vid"], r["band"]):
+                never += 1
+            else:
+                pending.append("%s.%s" % (r["vid"], r["band"]))
+            continue
+        have += 1
+        sp = score_path_of(cp)
+        try:
+            with np.load(sp) as S:
+                cols = set(S.files)
+        except (OSError, ValueError):
+            cols = set()
+        lack = [s for s, _, _ in tpls if ("t" + s) not in cols]
+        if lack:
+            unscored.append("%s.%s (%d)" % (r["vid"], r["band"], len(lack)))
+    if unscored:
+        print("REFUSED: %d band(s) of %s have crops without a score column for every template (%s): run `counter_bench.py score` first"
+              % (len(unscored), split, ", ".join(unscored[:5])), file=sys.stderr)
+        sys.exit(2)
+    if pending and split != "tune" and not allow_pending:
+        print("REFUSED: %d of %d %s finals plays still wait for their crops (%s): a held-out look now would count them as plays "
+              "with no final; wait for the crop run, or pass --allow-pending-crops" % (len(pending), plays, split, ", ".join(pending[:5])),
+              file=sys.stderr)
+        sys.exit(2)
+    if pending:
+        print("  note: %d of %d %s finals plays have no crops yet (counted as plays with no final)" % (len(pending), plays, split))
+    return plays, have, never
+
+
 def op_grade():
     spec, split, name = arg("--atlas") or arg("--rev"), arg("--split", "tune"), arg("--rev")
     if arg("--rev"):
@@ -1431,6 +1482,9 @@ def op_grade():
         looks = sum(1 for r in ledger_rows() if r.get("split") == split and r.get("kind") == "look")
         if looks >= HELDOUT_CAP[split]:
             sys.exit("REFUSED: %d looks at %s already (cap %d)" % (looks, split, HELDOUT_CAP[split]))
+    # every refusal before the look is logged: a refused grade must not spend one
+    grade_preflight(tpls, split, allow_pending="--allow-pending-crops" in sys.argv)
+    if split != "tune":
         ledger_append(dict(kind="look", split=split, rev=name, digest=rec["digest"], purpose=arg("--purpose", "")))
     t0 = time.time()
     res = grade(tpls, split)
@@ -2009,7 +2063,9 @@ def op_replay():
     T.OUT = os.path.join(out_dir, "tick-loop")
 
     def reads_from_rev(vid, band, mc, scan_ok):
-        rd = band_reads(vid, band, tpls)
+        # every frame, as tick_repair reads a scan: the ships' bands are cropped whole for this (a
+        # stride-2 read is not the trace the ship was priced on, and rev0 would not replay it)
+        rd = band_reads(vid, band, tpls, stride=1)
         if rd is None:
             return None
         return sorted((float(t), int(v)) for t, v, c in zip(rd.z["t"], rd.vals, rd.confs) if v is not None and c >= T.CONF and 4 <= v <= mc)
@@ -2017,6 +2073,10 @@ def op_replay():
     note_extract.CACHE = True
     charts = E.charts()
     res = []
+    # from here on this process writes nothing outside work/counter-bench/ (an audit hook, and
+    # irreversible: atomicio.forbid_writes is not a context manager, and a `with` around it raised
+    # before anything was surveyed)
+    A.forbid_writes(allow=[BENCH])
     for chart, commit in TICK_SHIP_COMMITS:
         c = charts[chart]
         tag = E.block_tag(c["key"])
@@ -2025,8 +2085,7 @@ def op_replay():
         pre_path = os.path.join(out_dir, "pre", c["key"] + ".ssc")
         A.write_bytes(pre_path, pre)
         job = dict(c, base=pre_path, dist=None, census=None)
-        with A.forbid_writes(allow=[BENCH]):
-            r = T.survey_chart(job, scan_ok=False)
+        r = T.survey_chart(job, scan_ok=False)
         same = None
         if r.get("verdict") == "SHIP":
             cand = open(os.path.join(ROOT, r["candidate"]), "rb").read()
