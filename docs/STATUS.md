@@ -838,6 +838,88 @@ The tune finals are still partial: 111 of the 188 tune full combos await their 4
 `counter-1-crops9`, and until then they count as plays with no final (58 of 188 right under rev0
 at 0.6; 0 of the 43 whose P+G holds a 9).
 
+## The combo-counter bench: a harvested 9, and the gate's letter (2026-09-28)
+
+Bucket 3, on `loops/counter-1`, after the owner's ruling of 2026-09-28 (a counter glyph may be
+admitted when its label comes from a count-exact file's running count and two isolated, seeded
+blind readers agree they see that digit). No stepfile and no atlas glyph changed; nothing was
+materialized into `tools/atlas-combo`; the held-out ledger is still empty (0 of 24 validate looks,
+0 of 6 sealed). The snapshot is exactly as far behind as it was.
+
+**Evidence classes.** Labels are F(cut), the running count of PROTECTED exact files at quiet
+instants under the census clocks. Everything below is a machine grade, audit or replay on the tune
+split; no eye-read of any kind has been used yet (the blind read of the candidate is out). The
+certification ledgers still hash as at the freeze (asserted in every grade and in `record`).
+
+**Crops, scores and labels.** `score` added 1,794 columns over 238 bands (every crop the crop run
+had finished), and `labels` labelled 15 more sealed bench charts (sealed now 20 of 21; tune 76,
+validate 28). Full Moon S20 has no clock without decoding (its caches lack what the clock needs),
+so `labels --decode` is queued as a slot job (`counter-1-lbd1`); Gargoyle S4 still has none (its
+clock fits on 9 notes). `counter-1-crops9` is at 241 of 301: what is left is 40 s finals tails, so
+40 of the 188 tune full combos still count as plays with no final.
+
+**The harvest** (`harvest --rev rev1a --digits 9 --floor 0.5`, tune only: 56,530 aligned labelled
+glyphs, 9,903 of them read wrong or not at all by rev1a at 0.5, candidates judged on 29,903). One
+glyph cleared the bar (a gain of at least 20 reads at tune precision >= 0.99): **c9_h9a_1**, from
+MURDOCH D14 (Six9FWud9Ig band C, t = 46.50 s, the fourth glyph), labelled 9 by F(cut), one
+connected component, no rail pixels, nothing fused below. On tune it would take 3,450 glyphs at
+precision 0.9913 and fix 3,415 reads. No second 9 reached a gain of 20 once it was in. It is in
+the pool; it is not admitted. Admission waits on the blind read (packet below) and on its held-out
+precision (>= 0.98).
+
+**Four revisions, each registered before any grade:** rev2 = rev1a + c9_h9a_1; rev2b = rev0 +
+c9_h9a_1 (d5_imag1 kept); rev2c = rev2 without d9_1 and d9_imag2 (neither reads a 9); rev2d = rev2b
+without them. On tune (76 charts, 41,725 labelled frames, 3,946 aligned true-9 glyphs):
+
+| floor | rev | read | wrong of confident | disagree / label | off-chain | 9 as 5 | 9 as 8 | value +-1 | recall of 9 |
+|---|---|---|---|---|---|---|---|---|---|
+| 0.50 | rev0 | 58.3% | 29.55% | 0.1723 | 26.76% | 3,931 | 196 | 183 | 0 |
+| 0.50 | rev2b | 58.4% | 12.83% | 0.0749 | 11.33% | 59 | 0 | 137 | 0.853 |
+| 0.60 | rev0 | 54.2% | 25.38% | 0.1377 | 22.28% | 3,840 | 179 | 124 | 0 |
+| 0.60 | rev2b | 54.3% | 7.77% | 0.0422 | 5.91% | 43 | 0 | 77 | 0.844 |
+| 0.60 | rev2c | 54.2% | 7.12% | 0.0386 | 5.09% | 0 | 0 | 77 | 0.854 |
+| 0.70 | rev0 | 47.8% | 16.45% | 0.0787 | 14.35% | 2,191 | 3 | 40 | 0 |
+| 0.70 | rev2b | 52.2% | 5.33% | 0.0278 | 3.49% | 11 | 0 | 42 | 0.828 |
+| 0.85 | rev0 | 25.5% | 5.33% | 0.0136 | 3.41% | 0 | 0 | 9 | 0 |
+| 0.85 | rev2b | 30.2% | 4.63% | 0.0140 | 2.93% | 0 | 0 | 10 | 0.405 |
+
+c9_h9a_1's own tune precision is 0.9903 at 0.50, 0.9949 at 0.60 and 0.9963 at 0.70. Full-combo
+finals equal to P+G at 0.6 go from 105 to 136 of 188 (the 40 without crops count as no final), and
+from 0 to 31 of the 43 whose P+G holds a 9.
+
+**All four fail the gate against rev0 on tune.** rev2b fails the fewest criteria, and nothing at
+0.60 or 0.65. Its failures, each traced frame by frame (`work/counter-1-scratch/r4/`):
+- 0.50 and 0.55: recall of 8 (3,434 -> 3,428 of 3,916 true 8s at 0.50; 2 at 0.55), recall of 3
+  (2 and 1 of 7,113) and precision of 3 (both counts move by 2, 0.991835 -> 0.991832). c9_h9a_1
+  takes those few 8s and 3s at scores below 0.6, where no consumer reads.
+- 0.70 to 0.85: value +-1 rises by 2, 2, 1 and 1. Three frames: Love Is A Danger Zone (Cranky Mix)
+  S17 at 130.6 s and 130.9 s, where the counter now reads 979 and 980 (the 8 and 0 at 0.90) while
+  F(cut) says 978 and 979 - the reader right and the label one behind (that chart's lag came from
+  5 taps) - and Headless Chicken S10 at 88.5 s (F 290 read 291), an old 0-read-as-1 that rev0 hid
+  behind its 9-as-5.
+- 0.80 and 0.85: disagreement rises (0.01357 -> 0.01397 at 0.85) because frames that could not be
+  read now can, and some carry the counter's segmentation defect: **an 11 collapses into one 1.**
+  Under rev0, 461 of the 556 confident digit-count mismatches at 0.85 (699 of 1,494 at 0.60) are an
+  F holding "11" read with one 1 dropped (F 119 read 15 or 19, F 811 read 81). rev2b reads 19 where
+  rev0 abstained on 15, which the gate counts as a new disagreement.
+No revision that reads 9s can pass the gate's letter: the Cranky Mix frame at 130.9 s is read right
+at 0.878 and disagrees with its label, and every new readable frame of an 11x value is a length
+error the templates cannot fix. rev2 and rev2c add the prune's own low-floor regressions (precision
+of 0, 1 and 4, recall of 5 at 0.50-0.70): d5_imag1's non-9 wins move to runners-up that are also
+wrong. Staged for the owner, not decided here.
+
+**The tick-ship replays** (every frame read or grab raising, so they decoded nothing). Under rev2
+and rev2b both ships re-derive the shipped block: Love is a Danger Zone S11 (8ee5b6b, 19 of 22
+regions read, taps 353 + ticks 149 = 502) and YOU AND I D20 (85c1edd, 96 of 109 regions, 429 + 771
+= 1,200). The prune alone broke the first; the prune plus a real 9 does not.
+
+**Out and pending.** Blind batch `h9a-r1`: one packet (`b332653d64`), the candidate among 8 seeds
+(6 digits from tune rest frames, 2 known-X), key under `work/blind-keys/counter-1/`. Throughput for
+rev2-rev2d is queued as a slot job (`counter-1-thr2`). `probe-font` is running over the official
+bands (`counter-1-probe1`, 581 jobs; 4 bands have no cached video): the P2 font's atlas does not
+change, so which font a band reads in does not wait on this one. The certified backfill waits on an
+accepted atlas, as before.
+
 ## Beyond the census (sized 2026-09-06, listed in full 2026-09-08)
 
 The census was the *blatantly* wrong 121 — its cut was narrow on purpose: taps above the
