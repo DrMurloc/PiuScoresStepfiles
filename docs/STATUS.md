@@ -652,12 +652,21 @@ The first candidate, `v1` (the lifted tempo and the counter-priced tick stage), 
 regions and reaches 1461 with 44 units exact; its last six regions (118.9-134.8 s, the fade-out)
 share no readable plateau with anything and stay unpriced.
 
+The first two real decodes (tune) already show the baseline's shape. 1948 D27: authored 1051
+against 1850, kind-blind F1 0.692 (1,054 of 1,495 arrows at 45 ms, 498 extras), hold-tail F1 0.199,
+9 of 168 hold units exact - through lanes fitted at a 67 px pitch (340-943 px), the width the
+research found misfit on most Phoenix 1 official doubles, which bucket #4 is refitting; `v1` refuses
+it (1309, more than 25% off the counter's 1850). SONIC BOOM D25: author_new writes a hold through a
+later arrow in its own column and the converter refuses the file, so the baseline FAILs (scores
+zero); `v1` r2 (`clip_through`, ledger row 6, code `a9250a8f0b8e55f5`) clips 7 such holds and
+derives 1375 against 1500 with 22 of 62 regions priced.
+
 **The baseline is not measured yet.** The first decode of the 155 tune videos (combo scan plus sprite
 pass, through the production code into the shared keyed caches) runs under `supervise.py` as
 `official-1-dec-tune`: under tonight's contention a Phoenix 1 h264 scan runs about 12 frames a
 second and a Phoenix 2 AV1 scan about 4, so each video costs roughly 20-60 slot-minutes and the
 run on three slots is a day and a half or more. The baseline and `v1` author runs
-(`official-1-baseline-tune`, `official-1-v1-tune`) wait on it chart by chart, each ending in a
+(`official-1-baseline-tune`, and `official-1-v1b-tune` for v1 r2 - the first v1 run was stopped after two charts) wait on it chart by chart, each ending in a
 `grade --wait`; the baseline is recorded in the ledger by hand once they finish.
 
 ## Beyond the census (sized 2026-09-06, listed in full 2026-09-08)

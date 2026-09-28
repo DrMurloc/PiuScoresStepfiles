@@ -1331,7 +1331,11 @@ closure anchor ever prices a region, no tuner, no finisher, no tail moves. On a 
 `measure_lag` (the D27 has no isolated tap) the lag is the one under which the most reads agree on
 their stretch's value (the D27: 0.02 s). A last cluster the video fades out on is priced from the
 counter's end-of-video jump - read, 8 or more frames - and reported as `final_jump`, which the
-grader counts apart. A region no plateau brackets keeps the chart's median measured rate, reported.
+grader counts apart. A region no plateau brackets keeps the chart's median measured rate, reported. Before the grid is
+written, `clip_through` releases any hold one lattice row before a later note in its own column (a
+new arrow in the lane means the old one was let go): `author_notes.grid` moves a release off the
+next note's row but never looks past it, and the converter refuses such a file outright - author_new
+failed SONIC BOOM D25 that way (7 holds clipped there).
 Capped at 15 minutes; a file ending more than 25% off the counter's final is refused. On the D27
 (tune): lag 0.02, 55 of 68 regions priced, 1461 of 1500, 44 of 68 hold units exact (baseline 37),
 kind-aware F1 unchanged. Tempo-refused charts: all 11 in the manifest sit on validate or sealed, so

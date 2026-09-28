@@ -1,0 +1,285 @@
+{
+ "bench": "official-bench",
+ "date": "2026-09-28",
+ "checkpoint": "phase 1, first checkpoint: manifest, split, classes, gate, harness; the tune decode and the baseline/v1 author runs launched, the baseline not yet measured",
+ "manifest": {
+  "version": "v2",
+  "sha256": "6b00248f5c8c85009fa956aebc0159b9f103182d0e95a7a80e43ab10e4e2ab7c",
+  "split_sha": "f9105d53cbfb95479e1b081cee193fef007442f9029405a79fd4105a370a9b4e",
+  "classes_sha": "3c4f946068777530ba314cebd77d54f81b954f556f2c1144b4bc80e86e67c0c4",
+  "head": "40ae82fa552616352734a0300d62a731a026cf0d",
+  "converter_pin": "e82d48350c5013005ad5fabc25716a9c971717b86cca936905282ec1a534f3af",
+  "oracle_hash": "054afdd6fbe93ce7b1ddc160e6434147cc6dfe166aa50116215458abda4bc687",
+  "salt": "official-bench-v1-2026-09-27",
+  "counts": {
+   "by_mix": {
+    "P1": 464,
+    "P2": 101
+   },
+   "by_pack": {
+    "FIESTA 2": 2,
+    "PHOENIX": 447,
+    "PHOENIX 2": 101,
+    "PRIME": 3,
+    "PRIME 2": 5,
+    "REBIRTH~PREX 3": 2,
+    "S.E.~EXTRA": 1,
+    "XX": 4
+   },
+   "cached_slots": 581,
+   "classes": {
+    "av1": {
+     "all": 216,
+     "phase1": 94
+    },
+    "dense": {
+     "all": 152,
+     "phase1": 79
+    },
+    "gimmick": {
+     "all": 322,
+     "phase1": 159
+    },
+    "jack_dense": {
+     "all": 142,
+     "phase1": 63
+    },
+    "level_24plus": {
+     "all": 83,
+     "phase1": 68
+    },
+    "p2_upload": {
+     "all": 101,
+     "phase1": 44
+    },
+    "repo_edited_notes": {
+     "all": 1,
+     "phase1": 1
+    },
+    "repo_edited_timing": {
+     "all": 0,
+     "phase1": 0
+    },
+    "short_hold_dense": {
+     "all": 143,
+     "phase1": 71
+    },
+    "split_screen": {
+     "all": 203,
+     "phase1": 0
+    },
+    "tempo_refused": {
+     "all": 11,
+     "phase1": 6
+    },
+    "tick_heterogeneous": {
+     "all": 157,
+     "phase1": 78
+    },
+    "truth_contested": {
+     "all": 16,
+     "phase1": 7
+    },
+    "visible_speed_change": {
+     "all": 235,
+     "phase1": 116
+    }
+   },
+   "doubles_565": 262,
+   "exact_on_cached": 565,
+   "excluded": 20,
+   "excluded_why": {
+    "not count-exact": 16,
+    "video not cached": 4
+   },
+   "multi_bpm": 528,
+   "official_slots": 585,
+   "official_videos": 480,
+   "phase1_truth": 262,
+   "pinned": {
+    "bucket #5 official canary": 15,
+    "dev anchor": 1,
+    "dev-touched song": 50,
+    "named in docs/code/plan": 27
+   },
+   "songs_565": 123,
+   "splits": {
+    "sealed": {
+     "all": 124,
+     "phase1": 55,
+     "songs": 24
+    },
+    "tune": {
+     "all": 333,
+     "phase1": 154,
+     "songs": 68
+    },
+    "validate": {
+     "all": 108,
+     "phase1": 53,
+     "songs": 32
+    }
+   },
+   "tick_changes": 476,
+   "truth": 565,
+   "videos_565": 466
+  }
+ },
+ "gate": {
+  "version": "v1",
+  "chart_pass": {
+   "closure_free_exact": true,
+   "hold_tail_f1": 0.9,
+   "hold_tick_exact": 0.9,
+   "kind_aware_f1": 0.98
+  },
+  "caps": {
+   "hours": 72,
+   "iterations": 30,
+   "rejections_in_a_row": 5,
+   "sealed_looks": 1,
+   "validate_looks": 20
+  }
+ },
+ "ledger": [
+  {
+   "n": 1,
+   "kind": "freeze",
+   "stage": null,
+   "code_hash": null,
+   "manifest_sha256": "fb05201b0fa0bb2aee354ea36847b09b89c6092ad3937718773abf131870dc2e",
+   "at": "2026-09-28T00:19:23-0400",
+   "hash": "9cd373e42f196e82"
+  },
+  {
+   "n": 2,
+   "kind": "gate",
+   "stage": null,
+   "code_hash": null,
+   "manifest_sha256": null,
+   "at": "2026-09-28T00:30:27-0400",
+   "hash": "7203fd0828559ab3"
+  },
+  {
+   "n": 3,
+   "kind": "register",
+   "stage": "baseline",
+   "code_hash": "fec5169daa458587",
+   "manifest_sha256": null,
+   "at": "2026-09-28T00:30:28-0400",
+   "hash": "98b76138a6f508bf"
+  },
+  {
+   "n": 4,
+   "kind": "register",
+   "stage": "v1",
+   "code_hash": "8858a27a7fe3e7bb",
+   "manifest_sha256": null,
+   "at": "2026-09-28T00:43:00-0400",
+   "hash": "5a6d153114880880"
+  },
+  {
+   "n": 5,
+   "kind": "freeze",
+   "stage": null,
+   "code_hash": null,
+   "manifest_sha256": "6b00248f5c8c85009fa956aebc0159b9f103182d0e95a7a80e43ab10e4e2ab7c",
+   "at": "2026-09-28T01:06:11-0400",
+   "hash": "4a86bfd235d8ce41"
+  },
+  {
+   "n": 6,
+   "kind": "register",
+   "stage": "v1",
+   "code_hash": "a9250a8f0b8e55f5",
+   "manifest_sha256": null,
+   "at": "2026-09-28T01:20:36-0400",
+   "hash": "12895c3a5b75a6ba"
+  }
+ ],
+ "dev_anchor": {
+  "baseline": {
+   "chart": "L (PIU Edit) D27",
+   "outcome": "AUTHORED",
+   "why": null,
+   "implied": 1446,
+   "truth_implied": 1500,
+   "truth_arrows": 1268,
+   "authored_arrows": 1266,
+   "match_45": 1258,
+   "kind_f1": 0.97869,
+   "blind_f1": 0.9929,
+   "hold_tail_f1": 0.79661,
+   "units": 68,
+   "units_exact": 37,
+   "hold_tick_exact": 0.54412,
+   "absorbed": 0,
+   "confusion": {
+    "head->head": 49,
+    "tap->tap": 1191,
+    "tap->head": 18,
+    "tap->miss": 9,
+    "head->miss": 1,
+    "extra->tap": 7,
+    "extra->head": 1
+   }
+  },
+  "v1_r1": {
+   "chart": "L (PIU Edit) D27",
+   "outcome": "AUTHORED",
+   "why": null,
+   "implied": 1461,
+   "truth_implied": 1500,
+   "truth_arrows": 1268,
+   "authored_arrows": 1266,
+   "match_45": 1258,
+   "kind_f1": 0.97869,
+   "blind_f1": 0.9929,
+   "hold_tail_f1": 0.79661,
+   "units": 68,
+   "units_exact": 44,
+   "hold_tick_exact": 0.64706,
+   "absorbed": 0,
+   "confusion": {
+    "head->head": 49,
+    "tap->tap": 1191,
+    "tap->head": 18,
+    "tap->miss": 9,
+    "head->miss": 1,
+    "extra->tap": 7,
+    "extra->head": 1
+   }
+  }
+ },
+ "runs": [
+  {
+   "run": "official-1-dec-tune",
+   "what": "tune decodes: counter scan + sprite pass per video",
+   "jobs": 155,
+   "slot": true,
+   "parallel": 3
+  },
+  {
+   "run": "official-1-baseline-tune",
+   "what": "stage baseline, code fec5169daa458587, one author per chart + grade --wait",
+   "jobs": 156,
+   "slot": false,
+   "parallel": 2
+  },
+  {
+   "run": "official-1-v1b-tune",
+   "what": "stage v1 r2, code a9250a8f0b8e55f5, one author per chart + grade --wait",
+   "jobs": 156,
+   "slot": false,
+   "parallel": 2
+  },
+  {
+   "run": "official-1-v1-tune",
+   "what": "stage v1 r1, stopped after 2 charts (superseded by r2)",
+   "jobs": 156,
+   "slot": false,
+   "parallel": 2
+  }
+ ],
+ "baseline": "pending: recorded (official_bench.py grade --run official-1-baseline-tune --stage baseline --split tune --record) once every tune chart is authored"
+}

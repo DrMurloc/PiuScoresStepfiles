@@ -173,6 +173,35 @@ def block_pw(ncols, desc, level, pw, a, ticks, measures):
     return blk.replace("#BPMS:0.000000=%.6f\n;" % pw[0][2], "#BPMS:%s\n;" % bpms)
 
 
+def clip_through(kept, g):
+    """A hold whose release lies past the next note in its own column cannot be written: the game has
+    one arrow per column at a time, and the converter refuses the file ("Tried to place active hold
+    onto ..."), which is how author_new failed SONIC BOOM D25 outright. author_notes.grid moves a
+    release off the NEXT note's row but never looks past it. Such a hold releases one lattice row
+    before that note - which is what the footage can support: a new arrow in the lane means the old
+    one was let go - and becomes a tap when no row is left between them."""
+    from fractions import Fraction
+    step = Fraction(1, g)
+    by_col = {}
+    for n in kept:
+        by_col.setdefault(n["col"], []).append(n)
+    clipped = 0
+    for col, ns in by_col.items():
+        ns.sort(key=lambda n: n["beat"])
+        for i, n in enumerate(ns):
+            if n.get("beat_end") is None or i + 1 >= len(ns):
+                continue
+            nxt = Fraction(ns[i + 1]["beat"]).limit_denominator(192)
+            end = Fraction(n["beat_end"]).limit_denominator(192)
+            if end < nxt:
+                continue
+            head = Fraction(n["beat"]).limit_denominator(192)
+            clipped += 1
+            new = nxt - step
+            n["beat_end"] = float(new) if new > head else None
+    return clipped
+
+
 # ---------------------------------------------------------------- author_new, lifted
 
 def author_lifted(vid, title, level, ncols, side, band, combo_path, out, ticks=4, artist=""):
@@ -250,6 +279,10 @@ def author_lifted(vid, title, level, ncols, side, band, combo_path, out, ticks=4
                 info["final_jump"] = dict(jump=jump, at=float(T_[j]), col=last["col"])
                 print("  the counter jumps +%d at %.2fs, the video's end: column %d's last hold lengthened "
                       "by %.1f beats" % (jump, T_[j], last["col"], jump / float(ticks)))
+    clipped = clip_through(kept, g)
+    if clipped:
+        info["clipped_holds"] = clipped
+        print("  %d hold(s) ran through a later note in their own column: each now releases the row before it" % clipped)
     heads = sum(1 for n in kept if n.get("beat_end") is not None)
     print("  beat 0 at %.3fs of video; written on 1/%d of a beat; clock %+.4f%%; %d of %d notes kept"
           % (a, g, 100 * rate, len(kept), len(notes)))
@@ -314,6 +347,8 @@ def run(stage, vid, o, dest, final):
     rows = CR.load_scan(vid, o["band"], atlas)
     import extract_repair as E
     blk = E.load_block(dest, tag)
+    if not blk or blk.get("error"):
+        raise P.Refused("the authored file does not convert: %s" % ((blk or {}).get("error") or "no block"))
     A0, B, n_fit = refine_clock(notes, blk, info["a"], info["rate"])
     prov = P.price(dest, tag, notes, rows, final, clock=(A0, B, n_fit), final_jump=info.get("final_jump"))
     return dict(prov, author=info)
