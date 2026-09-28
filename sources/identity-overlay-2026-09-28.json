@@ -1,0 +1,269 @@
+{
+ "code": "5f9eb41cd9d21338",
+ "date": "2026-09-28",
+ "evidence_classes": [
+  "Phoenix 1 catalog row (chartId)",
+  "extraction F1 (cached sprite pass, replayed)",
+  "result-screen total (certification ledger)"
+ ],
+ "purpose": "Chart identity overlay (tools/identity.py): corrections to WHICH block of its song's .ssc a certified chart is (kind rekey), and to whether a video's side shows a chart at all (kind withdraw), from the extraction's column+time F1 against every same-width block of the song, checked against the certified result-screen total (count agreement), the eye-verified census ledger, or a blind read of the result screen's level ball. It never edits the chart map, the certification ledgers or the census: corpus_map applies it LAST, over their merge, and only once sources/oracle-manifest.json lists this file (the owner's freeze), so that the loops' populations and the corpus grade's change together. A rekey row applies only while the chart still maps to its from_key.",
+ "rows": [
+  {
+   "chart": "Come to Me S6",
+   "evidence": {
+    "catalog": {
+     "chartId": "92537ce5-035e-411f-9d7c-4111c243d1ac",
+     "p1_level": 11,
+     "p1_notes": 383,
+     "p2_level": 11,
+     "type": "Single"
+    },
+    "chartvideo_side": "",
+    "chosen_by": "count",
+    "count_agrees": true,
+    "f1_best": 0.9961,
+    "f1_mapped": 0.028,
+    "f1_runner": 0.2164,
+    "margin_mapped": 0.9681,
+    "margin_runner": 0.7797,
+    "pass_name": "RPD3DHkj7Dw.C.1p.5.0.50.0.50.50.h0.00.r0.00.s1.00.117.5.x249-552.pkl",
+    "table": [
+     [
+      "S11_ARCADE",
+      0.9961,
+      [
+       383
+      ]
+     ],
+     [
+      "S17 INFOBAR TITLE_ARCADE",
+      0.2164,
+      [
+       270
+      ]
+     ],
+     [
+      "UCS S18_ARCADE",
+      0.2156,
+      [
+       644
+      ]
+     ],
+     [
+      "S7 HIDDEN_ARCADE",
+      0.0332,
+      [
+       283
+      ]
+     ]
+    ],
+    "to_implied": 383,
+    "twins": []
+   },
+   "expected": 383,
+   "from_key": "Come_to_Me_-_Banya_S6_ARCADE",
+   "kind": "rekey",
+   "side": "1p",
+   "ssc_rel": "03 - REBIRTH~PREX 3/(1) 826 - Come to Me/826 - Come to Me.ssc",
+   "to_key": "Come_to_Me_-_Banya_S11_ARCADE",
+   "to_tag": "S11_ARCADE",
+   "vid": "RPD3DHkj7Dw"
+  },
+  {
+   "chart": "Final Audition 3 S5",
+   "evidence": {
+    "catalog": {
+     "chartId": "c72548fa-9996-4847-9c34-a6768c55cedc",
+     "p1_level": 8,
+     "p1_notes": 297,
+     "p2_level": 8,
+     "type": "Single"
+    },
+    "chartvideo_side": "Left",
+    "chosen_by": "count",
+    "count_agrees": true,
+    "f1_best": 1.0,
+    "f1_mapped": 0.2243,
+    "f1_runner": 0.2398,
+    "margin_mapped": 0.7757,
+    "margin_runner": 0.7602,
+    "oracle_conflict": [
+     "catalog"
+    ],
+    "pass_name": "f46zP7lxZMM.C.1p.5.0.50.0.50.50.h0.00.r0.00.s1.00.127.9.x249-552.pkl",
+    "table": [
+     [
+      "S8_ARCADE",
+      1.0,
+      [
+       297
+      ]
+     ],
+     [
+      "SP_ARCADE",
+      0.2398,
+      [
+       181
+      ]
+     ],
+     [
+      "S5_ARCADE",
+      0.2243,
+      [
+       234
+      ]
+     ],
+     [
+      "S9_ARCADE",
+      0.2212,
+      [
+       362
+      ]
+     ]
+    ],
+    "to_implied": 297,
+    "twins": []
+   },
+   "expected": 297,
+   "from_key": "Final_Audition_3_-_BanYa_S5_ARCADE",
+   "kind": "rekey",
+   "side": "1p",
+   "ssc_rel": "04 - EXCEED~ZERO/(3) A01 - Final Audition 3 U.F/A01 - Final Audition 3 U.F.ssc",
+   "to_key": "Final_Audition_3_-_BanYa_S8_ARCADE",
+   "to_tag": "S8_ARCADE",
+   "vid": "f46zP7lxZMM"
+  },
+  {
+   "chart": "Hypnosis(SynthWulf Mix) S11",
+   "evidence": {
+    "catalog": {
+     "chartId": "5ab0a1bb-5ff2-469f-af8d-ef73f36184f6",
+     "p1_level": 13,
+     "p1_notes": 763,
+     "p2_level": 13,
+     "type": "Single"
+    },
+    "chartvideo_side": "",
+    "chosen_by": "count",
+    "count_agrees": true,
+    "f1_best": 0.9938,
+    "f1_mapped": 0.23,
+    "f1_runner": 0.2392,
+    "margin_mapped": 0.7638,
+    "margin_runner": 0.7546,
+    "pass_name": "ypGviYPJiDo.L.1p.5.0.50.0.50.50.h0.00.r0.00.s1.00.142.8.x249-552.pkl",
+    "table": [
+     [
+      "S13_ARCADE",
+      0.9938,
+      [
+       763
+      ]
+     ],
+     [
+      "S16 INFINITY_ARCADE",
+      0.2392,
+      [
+       541
+      ]
+     ],
+     [
+      "S17_ARCADE",
+      0.2314,
+      [
+       1119
+      ]
+     ],
+     [
+      "S11_ARCADE",
+      0.23,
+      [
+       712
+      ]
+     ]
+    ],
+    "to_implied": 763,
+    "twins": []
+   },
+   "expected": 763,
+   "from_key": "Hypnosis(SynthWulf_Mix)_-_BanYa__Synthwulf_S11_ARCADE",
+   "kind": "rekey",
+   "side": "1p",
+   "ssc_rel": "10 - FIESTA 2/(1) 1308 - Hypnosis (SynthWulf Mix)/1308 - Hypnosis (SynthWulf Mix).ssc",
+   "to_key": "Hypnosis(SynthWulf_Mix)_-_BanYa__Synthwulf_S13_ARCADE",
+   "to_tag": "S13_ARCADE",
+   "vid": "ypGviYPJiDo"
+  },
+  {
+   "chart": "Solitary S6",
+   "evidence": {
+    "catalog": {
+     "chartId": "e5e5ccc5-5328-482f-be4c-f4d612948bce",
+     "p1_level": 11,
+     "p1_notes": 306,
+     "p2_level": 11,
+     "type": "Single"
+    },
+    "chartvideo_side": "",
+    "chosen_by": "count",
+    "count_agrees": true,
+    "f1_best": 0.8576,
+    "f1_mapped": 0.3377,
+    "f1_runner": 0.3377,
+    "margin_mapped": 0.5199,
+    "margin_runner": 0.5199,
+    "oracle_conflict": [
+     "catalog"
+    ],
+    "pass_name": "obPE9ohrkLw.C.1p.5.0.50.0.50.50.h0.00.r0.00.s1.00.119.9.x249-552.pkl",
+    "table": [
+     [
+      "S11_ARCADE",
+      0.8576,
+      [
+       306
+      ]
+     ],
+     [
+      "S6_ARCADE",
+      0.3377,
+      [
+       248
+      ]
+     ],
+     [
+      "S18 UCS_ARCADE",
+      0.2284,
+      [
+       473
+      ]
+     ],
+     [
+      "S8_ARCADE",
+      0.2147,
+      [
+       288
+      ]
+     ]
+    ],
+    "to_implied": 306,
+    "twins": []
+   },
+   "expected": 306,
+   "from_key": "Solitary_-_BanYa_S6_ARCADE",
+   "kind": "rekey",
+   "side": "1p",
+   "ssc_rel": "02 - S.E.~EXTRA/(4) 404 - Solitary/404 - Solitary.ssc",
+   "to_key": "Solitary_-_BanYa_S11_ARCADE",
+   "to_tag": "S11_ARCADE",
+   "vid": "obPE9ohrkLw"
+  }
+ ],
+ "rule": {
+  "best_f1": 0.8,
+  "margin": 0.3,
+  "rekey": "best block F1 >= best_f1, by >= margin over the mapped block and the runner-up (blocks with identical note events are one block), and the block converts to the certified total or a blind level-ball read agrees; never a census chart, a round-hundred total, a total two catalog charts of the song carry, or a target another chart keeps",
+  "withdraw": "one side certifies two charts: the census ledger (eye-verified) names one, or the pad's notes are one name's block by the rekey rule's margin and it converts to the total, or a blind ball read picks one"
+ },
+ "tool": "tools/identity.py"
+}
