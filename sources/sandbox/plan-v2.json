@@ -1,0 +1,1356 @@
+{
+ "version": "v2",
+ "salt": "sandbox-v1-2026-09-28",
+ "created": "2026-09-28 08:53",
+ "bench": {
+  "manifest_sha": "a887d2be48da9f1b03b32157ff88def7f6ebf14c1ebe566e34c417b2d6a9d26e",
+  "ref": "loops/bench-1",
+  "baseline_key": "21672f3b79026df3",
+  "split": "tune"
+ },
+ "supersedes": {
+  "version": "v1",
+  "sha256": "ce002d15badb824240b20dc13999448b91a9ab7aabe713093b8ac5db69d685d9",
+  "why": "plan v1's split ignored bucket #5's named and sentinel flags (8 of its 20 holdout charts are named in docs or code, or sentinels, which the cross-cutting rules keep tune-only), and development before its freeze read charts whose components landed in its holdout (%X (Percent X) S18 shares e4dc2feb23f27900 with D13 and S20; 1949 D22's component hashed to holdout). Found by bucket #7's verification round 1 while no holdout record had been read."
+ },
+ "pins": {
+  "03948f1bbac6973e": {
+   "Moonlight D20": [
+    "bucket #5 sentinel (jack)"
+   ]
+  },
+  "0642683332a8f2a1": {
+   "Headless Chicken S21": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "09adfa65dc7e6e6b": {
+   "DESTRUCIMATE S19": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ],
+   "DESTRUCIMATE S21": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "0bc004a85878a98e": {
+   "Versailles D20": [
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "11ed14b384e4516b": {
+   "Further D25": [
+    "bucket #5 sentinel (jack)"
+   ]
+  },
+  "1781cb1d45022079": {
+   "Ugly Dee S17": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "19b0eabf8aa12dd4": {
+   "Harmagedon D24": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "19e2745564895c4b": {
+   "Money S14": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "19ec99e60100d6e0": {
+   "Wedding Crashers S10": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ],
+   "Wedding Crashers S16": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "21ca9c7d38e59ffc": {
+   "Timing S15": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "23e7938d264752ee": {
+   "BEMERA S24": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "249eeb90e3f6c41b": {
+   "BRAIN POWER D14": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "24df4349a0349fa3": {
+   "Banya-P Classic Remix S21": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "27c25e7a1ae2a7f7": {
+   "Gun Rock D18": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ],
+   "Gun Rock D24": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ],
+   "Gun Rock S20": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "281fa795c43fc522": {
+   "Star Command D22": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "29e71b791a4444fa": {
+   "Crossing Delta D23": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "30dd9a7566c73e7d": {
+   "VANISH D22": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "329a4b4fdd60ef69": {
+   "Higgledy Piggledy S15": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "35f791d9cb0566fc": {
+   "1949 D22": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze",
+    "read by sandbox development: t_calib.py / t_calib2.py, 2026-09-28 00:06-00:07, before the v1 freeze: its dropped frame motivated the per-frame clock r1 keeps"
+   ],
+   "1949 D28": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze",
+    "bucket #5 sentinel (jack)"
+   ]
+  },
+  "363179fd00afb67c": {
+   "Teddy Bear D15": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "3a7de895451fed26": {
+   "Conflict D25": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ],
+   "Conflict S22": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ],
+   "Conflict S6": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "3cdf0ad55ef32c8a": {
+   "Imagination D21": [
+    "bucket #5 sentinel (short-hold)"
+   ],
+   "Imagination S12": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ],
+   "Imagination S18": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "4129fd116bf8e0e7": {
+   "Houseplan S17": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "437949ef1e310f24": {
+   "Galaxy Collapse D24": [
+    "named in docs/code at the v2 freeze",
+    "bucket #5 sentinel (jack)"
+   ]
+  },
+  "4cbf404752367a2a": {
+   "Smells Like A Chocolate S3": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "524bc0fae4fee1c4": {
+   "Pumptris Quattro S18": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze",
+    "bucket #5 sentinel (jack)"
+   ]
+  },
+  "57507518eb0dffe1": {
+   "Life is PIANO S16": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "577c314a2f9addad": {
+   "Betrayer S9": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze",
+    "bucket #5 sentinel (backed)"
+   ]
+  },
+  "5b0f5e9e561b4f57": {
+   "Bee D15": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ],
+   "Bee S10": [
+    "named in docs/code at the v2 freeze"
+   ],
+   "Bee S17": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "5cd21f134d9f740c": {
+   "VVV S23": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "5f35753790680b4e": {
+   "Take Out S11": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "5fa96e8b6bdb615b": {
+   "Windmill D18": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "62c89930d5ffa1cb": {
+   "Chicken Wing D18": [
+    "named in docs/code at the v2 freeze"
+   ],
+   "Chicken Wing S21": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ],
+   "Chicken Wing S9": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "657bab8ccbc1a039": {
+   "Overblow D19": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ],
+   "Overblow S20": [
+    "bucket #5 sentinel (jack)"
+   ]
+  },
+  "679379310c4c0959": {
+   "Love Is A Danger Zone (Cranky Mix) S17": [
+    "bucket #5 sentinel (short-hold)"
+   ],
+   "Love is a Danger Zone S11": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ],
+   "Love is a Danger Zone S17": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ],
+   "Love is a Danger Zone pt. 2 S11": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "6b97fc351422ff28": {
+   "WI-EX-DOC-VA D24": [
+    "bucket #5 sentinel (jack)"
+   ]
+  },
+  "6db30e10ed73fbe0": {
+   "Beethoven Virus D13": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ],
+   "Beethoven Virus D21": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ],
+   "Beethoven Virus D24": [
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "71b85dff8fb66bbe": {
+   "ESCAPE D19": [
+    "bucket #5 sentinel (short-hold)"
+   ],
+   "ESCAPE D26": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ],
+   "ESCAPE S18": [
+    "bucket #5 sentinel (short-hold)"
+   ]
+  },
+  "73373fab7d822c9a": {
+   "Dement ~After Legend~ D26": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ],
+   "Dement ~After Legend~ S15": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "7415a2d208bf61d9": {
+   "Bluish Rose D14": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "7595baa16107edab": {
+   "Vulcan S22": [
+    "bucket #5 sentinel (jack)"
+   ]
+  },
+  "783695de7722126d": {
+   "Stardust Overdrive D19": [
+    "bucket #5 sentinel (short-hold)"
+   ]
+  },
+  "789327d7e6e76899": {
+   "Skeptic S22": [
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "7fefa4014dbde60b": {
+   "Scorpion King D23": [
+    "bucket #5 sentinel (short-hold)"
+   ]
+  },
+  "7ff0393629359f90": {
+   "Will-O-The-Wisp D16": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ],
+   "Will-O-The-Wisp D20": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ],
+   "Will-O-The-Wisp D25": [
+    "bucket #5 sentinel (short-hold)"
+   ],
+   "Will-O-The-Wisp S16": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "80c9d05f6a3cb20e": {
+   "Witch Doctor D22": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "81e7c2339b28dae2": {
+   "Get Up! D15": [
+    "bucket #5 sentinel (backed)"
+   ],
+   "Get Up! S10": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "84bb80e9551a58d3": {
+   "K.O.A \\: Alice in Wonderworld - SHORT CUT - S16": [
+    "bucket #5 sentinel (backed)"
+   ]
+  },
+  "87d72d820a359f23": {
+   "Arirang S13": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "888381ac31ad6230": {
+   "FFF S18": [
+    "bucket #5 sentinel (short-hold)"
+   ]
+  },
+  "897312ba0c2d5241": {
+   "VECTOR D24": [
+    "named in docs/code at the v2 freeze"
+   ],
+   "VECTOR S22": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "89faf26535e4d623": {
+   "Cleaner D25": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ],
+   "Cleaner D26": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ],
+   "Cleaner S13": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "8df942e526e24232": {
+   "Iolite Sky D21": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "90ddffb177828c26": {
+   "Magical Vacation S16": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "922466a68f6e4934": {
+   "PRiMA MATERiA S24": [
+    "named in docs/code at the v2 freeze",
+    "bucket #5 sentinel (jack)"
+   ]
+  },
+  "92d82589b4c1a1b6": {
+   "Jogging D16": [
+    "named in docs/code at the v2 freeze"
+   ],
+   "Jogging S16": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ],
+   "Jogging S18": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "98c04fe579cc1af7": {
+   "1950 D27": [
+    "bucket #5 sentinel (jack)"
+   ],
+   "1950 S25": [
+    "bucket #5 sentinel (jack)"
+   ]
+  },
+  "9d9630c04f82d56d": {
+   "Reality D15": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ],
+   "Reality S9": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "accf4bb00485959a": {
+   "Beat of The War 2 D20": [
+    "named in docs/code at the v2 freeze"
+   ],
+   "Beat of The War 2 S21": [
+    "bucket #5 sentinel (jack)"
+   ],
+   "Beat of The War S16": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ],
+   "Beat of The War S21": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ],
+   "Beat of The War S9": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "ae5f44c39b1d0952": {
+   "Xeroize S21": [
+    "bucket #5 sentinel (jack, short-hold)"
+   ]
+  },
+  "b1febc862951cb9c": {
+   "Sarabande S20": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "b32d41fee8c720e8": {
+   "Phantom -Intermezzo- D19": [
+    "named in docs/code at the v2 freeze"
+   ],
+   "Phantom -Intermezzo- S16": [
+    "bucket #5 sentinel (short-hold)"
+   ],
+   "Phantom -Intermezzo- S22": [
+    "bucket #5 sentinel (short-hold)"
+   ]
+  },
+  "b376c6dec213d4da": {
+   "Prime Time S21": [
+    "bucket #5 sentinel (short-hold)"
+   ]
+  },
+  "bb57ea360538d1f8": {
+   "Adrenaline Blaster D23": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ],
+   "Adrenaline Blaster S21": [
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "bcb80225d25a003f": {
+   "A Site De La Rue D24": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze",
+    "bucket #5 sentinel (jack, short-hold)"
+   ]
+  },
+  "bcbad8e4469061f4": {
+   "WHISPER D21": [
+    "bucket #5 sentinel (jack)"
+   ],
+   "WHISPER S19": [
+    "bucket #5 sentinel (jack)"
+   ]
+  },
+  "bdf32dd9e7d461e8": {
+   "Extravaganza D15": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ],
+   "Extravaganza D18": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "bf7de16fc301653c": {
+   "Chase Me S20": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "c01c8f05537c5996": {
+   "Broken Karma (PIU EDIT) S16": [
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "c0cc6ef3e64f96fe": {
+   "Phalanx \"RS2018 Edit\" S22": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "c13094997d5a2db9": {
+   "Fires of Destiny D22": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "c15a51a1804a944e": {
+   "The Reverie D12": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ],
+   "The Reverie D18": [
+    "named in docs/code at the v2 freeze"
+   ],
+   "The Reverie S21": [
+    "bucket #5 sentinel (short-hold)"
+   ]
+  },
+  "c2d9e143cfaf478c": {
+   "Jonathan's Dream S18": [
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "c72d28484aff19ec": {
+   "BSPower Explosion D13": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ],
+   "BSPower Explosion S16": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "c73b16516dbb75ae": {
+   "ASDF D10": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "cd7f313ba2d230fd": {
+   "Aragami D26": [
+    "bucket #5 sentinel (jack)"
+   ],
+   "Aragami S24": [
+    "bucket #5 sentinel (jack)"
+   ]
+  },
+  "d0186202f187eac9": {
+   "Vacuum Cleaner D26": [
+    "bucket #5 sentinel (jack)"
+   ]
+  },
+  "d08c90dd61adcb51": {
+   "The End of the World ft. Skizzo S20": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "d2c15470e91ac65d": {
+   "Final Audition D19": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ],
+   "Final Audition Ep. 1 D15": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ],
+   "Final Audition Ep. 1 S17": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ],
+   "Final Audition Ep. 2-X S17": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ],
+   "Final Audition Ep.1 S4": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ],
+   "Final Audition S18": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "d6d276399407c69e": {
+   "Indestructible D25": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "dbb8d36a380d195d": {
+   "Good Night - FULL SONG - S24": [
+    "bucket #5 sentinel (jack)"
+   ],
+   "Good Night S23": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "dc347aecea8e5db1": {
+   "Caprice of DJ Otada S21": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ],
+   "Caprice of Otada S17": [
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "e06482d4489fdc31": {
+   "KUGUTSU D27": [
+    "bucket #5 sentinel (jack)"
+   ],
+   "KUGUTSU S25": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze",
+    "bucket #5 sentinel (jack)"
+   ]
+  },
+  "e10da3c5bea1f9c2": {
+   "Altale D19": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "e1d37a5ed707fb41": {
+   "District 1 S19": [
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "e2e7bdebd0b68465": {
+   "Turkey March -Minimal Tunes- S17": [
+    "named in docs/code at the v2 freeze"
+   ],
+   "Turkey March D13": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "e42a778e95aa7f98": {
+   "Passacaglia S4": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ],
+   "Passacaglia S8": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "e4dc2feb23f27900": {
+   "%X (Percent X) D13": [
+    "named in docs/code at the v2 freeze",
+    "read by sandbox development: t_calib.py, 2026-09-28 00:06, before the v1 freeze: the position model's calibration"
+   ],
+   "%X (Percent X) S18": [
+    "named in docs/code at the v2 freeze"
+   ],
+   "%X (Percent X) S20": [
+    "named in docs/code at the v2 freeze",
+    "read by sandbox development: t_calib.py, 2026-09-28 00:06, before the v1 freeze: the position model's calibration"
+   ]
+  },
+  "e99568b00674dce9": {
+   "Shub Niggurath D26": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "ea76cb16c55a4ffa": {
+   "Set Me Up S14": [
+    "named in docs/code at the v2 freeze"
+   ],
+   "Set me up S10": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "ec47f624f255e6f1": {
+   "Dream To Nightmare D22": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "ec745f4dd7723fa3": {
+   "PaPa Gonzales D24": [
+    "named in docs/code at the v2 freeze"
+   ],
+   "PaPa Gonzales S16": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "ed66b742db9b54c8": {
+   "Pumping Up S10": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "ed7de2a26d85fddc": {
+   "Destr0yer S18": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "eea7511d35f7f848": {
+   "Kokugen Kairou Labyrinth S15": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "eeffabccd3fd70ef": {
+   "Blaze Emotion S2": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "f14ebb914e0b4189": {
+   "Lacrimosa S17": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "f1db314dc530b04e": {
+   "Cutie Song S11": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "f59290cc42b28873": {
+   "Mental Rider D22": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "f85f54a49006a058": {
+   "Bad Apple!! feat. Nomico D20": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ],
+   "Bad Apple!! feat. Nomico S15": [
+    "bucket #5 sentinel (short-hold)"
+   ]
+  },
+  "fcac9259484ecfa8": {
+   "She Likes Pizza D11": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ],
+   "She Likes Pizza D18": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "fe82c034732cd8a0": {
+   "Phantom S18": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze",
+    "bucket #5 sentinel (backed)"
+   ]
+  }
+ },
+ "v1_holdout_moved": {
+  "Good Night S23": {
+   "Good Night - FULL SONG - S24": [
+    "bucket #5 sentinel (jack)"
+   ],
+   "Good Night S23": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "Xeroize S21": {
+   "Xeroize S21": [
+    "bucket #5 sentinel (jack, short-hold)"
+   ]
+  },
+  "WI-EX-DOC-VA D24": {
+   "WI-EX-DOC-VA D24": [
+    "bucket #5 sentinel (jack)"
+   ]
+  },
+  "%X (Percent X) S18": {
+   "%X (Percent X) D13": [
+    "named in docs/code at the v2 freeze",
+    "read by sandbox development: t_calib.py, 2026-09-28 00:06, before the v1 freeze: the position model's calibration"
+   ],
+   "%X (Percent X) S18": [
+    "named in docs/code at the v2 freeze"
+   ],
+   "%X (Percent X) S20": [
+    "named in docs/code at the v2 freeze",
+    "read by sandbox development: t_calib.py, 2026-09-28 00:06, before the v1 freeze: the position model's calibration"
+   ]
+  },
+  "WHISPER S19": {
+   "WHISPER D21": [
+    "bucket #5 sentinel (jack)"
+   ],
+   "WHISPER S19": [
+    "bucket #5 sentinel (jack)"
+   ]
+  },
+  "BSPower Explosion S16": {
+   "BSPower Explosion D13": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ],
+   "BSPower Explosion S16": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "Wedding Crashers S16": {
+   "Wedding Crashers S10": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ],
+   "Wedding Crashers S16": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "Phalanx \"RS2018 Edit\" D24": {
+   "Phalanx \"RS2018 Edit\" S22": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "She Likes Pizza S21": {
+   "She Likes Pizza D11": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ],
+   "She Likes Pizza D18": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "Love Is A Danger Zone (Cranky Mix) S14": {
+   "Love Is A Danger Zone (Cranky Mix) S17": [
+    "bucket #5 sentinel (short-hold)"
+   ],
+   "Love is a Danger Zone S11": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ],
+   "Love is a Danger Zone S17": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ],
+   "Love is a Danger Zone pt. 2 S11": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "Phantom D15": {
+   "Phantom S18": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze",
+    "bucket #5 sentinel (backed)"
+   ]
+  },
+  "Final Audition Ep. 2-1 D12": {
+   "Final Audition D19": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ],
+   "Final Audition Ep. 1 D15": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ],
+   "Final Audition Ep. 1 S17": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ],
+   "Final Audition Ep. 2-X S17": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ],
+   "Final Audition Ep.1 S4": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ],
+   "Final Audition S18": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "Headless Chicken S10": {
+   "Headless Chicken S21": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "BRAIN POWER S19": {
+   "BRAIN POWER D14": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "ASDF D10": {
+   "ASDF D10": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "Teddy Bear S17": {
+   "Teddy Bear D15": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  },
+  "Reality S9": {
+   "Reality D15": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ],
+   "Reality S9": [
+    "named in docs/code (bucket #5's flag)",
+    "named in docs/code at the v2 freeze"
+   ]
+  }
+ },
+ "v1_holdout_kept": [
+  "Acquire D23",
+  "Hey U D16",
+  "Reminiscence S18"
+ ],
+ "v1_holdout_records_at_freeze": {
+  "Good Night S23": [
+   "r1.553a93d55eea7311-a6f19679"
+  ]
+ },
+ "population_rule": "bucket #5 manifest v1, stratum truth, split tune; out: identity pending, corrupt footage, a pinned pass missing or changed, no video, no cached field fit, no baseline record",
+ "split_rule": "by bucket #5's component (title family + video + song file): a component is dev when any chart of it (any stratum) is named in the docs or the code (bucket #5's flag, or the same scan over this tree at the freeze), is a bucket #5 sentinel, shares a title family, video or song file with a bucket #5 canary, or was read by sandbox development (render_sim.TOUCHED); every other component is holdout (no coin flip: the pins leave too few components to halve). Dev: v1's 20 dev charts, unchanged (every one is pinned, and r1 rendered or queued them before v2). Holdout: per quintile of real F1 over the population, the first 4 charts of the holdout set in sha256(salt NUL 'chart' NUL name) order, at most one chart per component in a set (v1's salt, so v1's order)",
+ "real_f1_rule": "F1 at 45 ms of the bench baseline record (key 21672f3b79026df3) under its own alignment, fakes set aside",
+ "quintile_edges": [
+  0.9245920000000001,
+  0.962536,
+  0.9794688,
+  0.9936214
+ ],
+ "population": 304,
+ "excluded": {
+  "1949 D28": [
+   "identity pending (bucket #2)"
+  ],
+  "1950 D27": [
+   "identity pending (bucket #2)"
+  ],
+  "1950 S25": [
+   "identity pending (bucket #2)"
+  ],
+  "Harmagedon S16": [
+   "identity pending (bucket #2)"
+  ],
+  "Harmagedon S19": [
+   "identity pending (bucket #2)"
+  ],
+  "Harmagedon S22": [
+   "identity pending (bucket #2)"
+  ],
+  "Kokugen Kairou Labyrinth S23": [
+   "identity pending (bucket #2)"
+  ],
+  "Love is a Danger Zone pt. 2 D24": [
+   "identity pending (bucket #2)"
+  ],
+  "Overblow S18": [
+   "identity pending (bucket #2)"
+  ]
+ },
+ "sets": {
+  "dev": 232,
+  "holdout": 72
+ },
+ "dev": [
+  {
+   "chart": "Beethoven Virus D24",
+   "real_f1": 0.893617,
+   "quintile": 0,
+   "component": "6db30e10ed73fbe0",
+   "vid": "o9F2-eGGlZ4"
+  },
+  {
+   "chart": "Phantom -Intermezzo- D19",
+   "real_f1": 0.903782,
+   "quintile": 0,
+   "component": "b32d41fee8c720e8",
+   "vid": "oiv5SKIUV0M"
+  },
+  {
+   "chart": "Bee S10",
+   "real_f1": 0.911565,
+   "quintile": 0,
+   "component": "5b0f5e9e561b4f57",
+   "vid": "QPQb6uRpJRI"
+  },
+  {
+   "chart": "PRiMA MATERiA S24",
+   "real_f1": 0.920809,
+   "quintile": 0,
+   "component": "922466a68f6e4934",
+   "vid": "YoKSBUskPKg"
+  },
+  {
+   "chart": "Galaxy Collapse D24",
+   "real_f1": 0.934376,
+   "quintile": 1,
+   "component": "437949ef1e310f24",
+   "vid": "B1bum-dZ_Q0"
+  },
+  {
+   "chart": "Broken Karma (PIU EDIT) S16",
+   "real_f1": 0.950078,
+   "quintile": 1,
+   "component": "c01c8f05537c5996",
+   "vid": "gpbdc6LEP2k"
+  },
+  {
+   "chart": "Skeptic S22",
+   "real_f1": 0.948394,
+   "quintile": 1,
+   "component": "789327d7e6e76899",
+   "vid": "eJRDXUGAmkw"
+  },
+  {
+   "chart": "VECTOR D24",
+   "real_f1": 0.954639,
+   "quintile": 1,
+   "component": "897312ba0c2d5241",
+   "vid": "KGxNL3vmsmw"
+  },
+  {
+   "chart": "Versailles D20",
+   "real_f1": 0.976978,
+   "quintile": 2,
+   "component": "0bc004a85878a98e",
+   "vid": "907xAY4ECVw"
+  },
+  {
+   "chart": "Adrenaline Blaster S21",
+   "real_f1": 0.962716,
+   "quintile": 2,
+   "component": "bb57ea360538d1f8",
+   "vid": "dnIuEA5BKEo"
+  },
+  {
+   "chart": "The Reverie D18",
+   "real_f1": 0.974319,
+   "quintile": 2,
+   "component": "c15a51a1804a944e",
+   "vid": "H6Yyrzg1BO4"
+  },
+  {
+   "chart": "District 1 S19",
+   "real_f1": 0.972274,
+   "quintile": 2,
+   "component": "e1d37a5ed707fb41",
+   "vid": "H19pr3jFz4o"
+  },
+  {
+   "chart": "Set Me Up S14",
+   "real_f1": 0.985656,
+   "quintile": 3,
+   "component": "ea76cb16c55a4ffa",
+   "vid": "Ii5LlE3aznY"
+  },
+  {
+   "chart": "Beat of The War 2 D20",
+   "real_f1": 0.980999,
+   "quintile": 3,
+   "component": "accf4bb00485959a",
+   "vid": "eZBsdtKqzto"
+  },
+  {
+   "chart": "PaPa Gonzales D24",
+   "real_f1": 0.979541,
+   "quintile": 3,
+   "component": "ec745f4dd7723fa3",
+   "vid": "dPXtJg_GwhU"
+  },
+  {
+   "chart": "Jogging D16",
+   "real_f1": 0.988391,
+   "quintile": 3,
+   "component": "92d82589b4c1a1b6",
+   "vid": "2JBm-E88anA"
+  },
+  {
+   "chart": "Turkey March -Minimal Tunes- S17",
+   "real_f1": 0.995945,
+   "quintile": 4,
+   "component": "e2e7bdebd0b68465",
+   "vid": "RH6bQKToU-M"
+  },
+  {
+   "chart": "Chicken Wing D18",
+   "real_f1": 1.0,
+   "quintile": 4,
+   "component": "62c89930d5ffa1cb",
+   "vid": "8iIewoq1550"
+  },
+  {
+   "chart": "Jonathan's Dream S18",
+   "real_f1": 0.998363,
+   "quintile": 4,
+   "component": "c2d9e143cfaf478c",
+   "vid": "GLBN4dsfAY8"
+  },
+  {
+   "chart": "Caprice of Otada S17",
+   "real_f1": 0.99683,
+   "quintile": 4,
+   "component": "dc347aecea8e5db1",
+   "vid": "ZKbVnO6Z36s"
+  }
+ ],
+ "holdout": [
+  {
+   "chart": "La Cinquantaine D13",
+   "real_f1": 0.877226,
+   "quintile": 0,
+   "component": "0423ab183ca10662",
+   "vid": "Ri-kCNZ9P4g"
+  },
+  {
+   "chart": "Red Swan D12",
+   "real_f1": 0.904872,
+   "quintile": 0,
+   "component": "a477d4cb162a6e0a",
+   "vid": "22bg5QXG-UY"
+  },
+  {
+   "chart": "Wicked Legend S20",
+   "real_f1": 0.831061,
+   "quintile": 0,
+   "component": "6520dc8b9c585dcd",
+   "vid": "owRRU54fiBk"
+  },
+  {
+   "chart": "Robot battle D24",
+   "real_f1": 0.896104,
+   "quintile": 0,
+   "component": "0a1bf230c7bcb4e0",
+   "vid": "ioG58Oj85sg"
+  },
+  {
+   "chart": "Reminiscence S18",
+   "real_f1": 0.961566,
+   "quintile": 1,
+   "component": "da4e690ddca571f8",
+   "vid": "jl_8V5X4rEM"
+  },
+  {
+   "chart": "iRELLiA D26",
+   "real_f1": 0.952889,
+   "quintile": 1,
+   "component": "8b2be2d773926c26",
+   "vid": "d5NeCh9gU-c"
+  },
+  {
+   "chart": "Kill Them! S18",
+   "real_f1": 0.957012,
+   "quintile": 1,
+   "component": "a7f189cf0b65af4c",
+   "vid": "yj5jJhyiAWE"
+  },
+  {
+   "chart": "Stardream (feat. Romelon) D22",
+   "real_f1": 0.94155,
+   "quintile": 1,
+   "component": "dcaf25a9d55ffca0",
+   "vid": "pBt8NRgkEO8"
+  },
+  {
+   "chart": "Acquire D23",
+   "real_f1": 0.966646,
+   "quintile": 2,
+   "component": "23a754bdd2cff224",
+   "vid": "5w-7yu9dAfU"
+  },
+  {
+   "chart": "Euphorianic S19",
+   "real_f1": 0.974633,
+   "quintile": 2,
+   "component": "3ca6bc72440446cf",
+   "vid": "_o16_j90V8I"
+  },
+  {
+   "chart": "Pavane S17",
+   "real_f1": 0.969388,
+   "quintile": 2,
+   "component": "2af31ce7c13949c0",
+   "vid": "t2WIeXYw-ok"
+  },
+  {
+   "chart": "Hellfire D23",
+   "real_f1": 0.963513,
+   "quintile": 2,
+   "component": "cb85846db4d245a3",
+   "vid": "uX05OPo7ME8"
+  },
+  {
+   "chart": "Yog-Sothoth S16",
+   "real_f1": 0.98185,
+   "quintile": 3,
+   "component": "84edeb41651df52c",
+   "vid": "ogRopADtFtg"
+  },
+  {
+   "chart": "Meteo5cience (GADGET mix) S21",
+   "real_f1": 0.988377,
+   "quintile": 3,
+   "component": "6e64e4e15f78bfc1",
+   "vid": "kqXX-qt2PBQ"
+  },
+  {
+   "chart": "MATADOR S18",
+   "real_f1": 0.988402,
+   "quintile": 3,
+   "component": "24e28e08351aa572",
+   "vid": "dxIOo0Dt8R0"
+  },
+  {
+   "chart": "Mission Possible -Blow Back- S19",
+   "real_f1": 0.991763,
+   "quintile": 3,
+   "component": "9afad75cc0a16e02",
+   "vid": "aYkrkYlcL38"
+  },
+  {
+   "chart": "Hey U D16",
+   "real_f1": 0.997715,
+   "quintile": 4,
+   "component": "731f8e4a36cfcd3b",
+   "vid": "liQrfh7T3HM"
+  },
+  {
+   "chart": "Butterfly D17",
+   "real_f1": 0.995565,
+   "quintile": 4,
+   "component": "5f3b9f53b025736e",
+   "vid": "07VndNOmCGA"
+  },
+  {
+   "chart": "Hyperion D11",
+   "real_f1": 0.997436,
+   "quintile": 4,
+   "component": "4784f2f3fa671312",
+   "vid": "pD39aRpotMs"
+  },
+  {
+   "chart": "Solitary 1.5 D18",
+   "real_f1": 0.995569,
+   "quintile": 4,
+   "component": "fa481ca0225197b6",
+   "vid": "5iOtXLFks4g"
+  }
+ ],
+ "gate": {
+  "set": "holdout",
+  "spearman_min": 0.7,
+  "statistic": "Spearman rank correlation of per-chart render F1 against real F1",
+  "mix": {
+   "classes": [
+    "tailcap",
+    "seen_twice",
+    "timing"
+   ],
+   "basis": "share of all extras, pooled over the set",
+   "tol_abs": 0.1
+  },
+  "failure_scores_zero": true,
+  "revisions_max": 3,
+  "looks_max": 3,
+  "looks_rule": "one held-out look per registered revision, logged in sources/sandbox/runs.jsonl",
+  "real_side": "a holdout record counts only if its real side reproduced the bench record (real_same_as_bench); otherwise the look refuses, or scores it zero when told to",
+  "holdout_output": "the look and the holdout report print aggregates only, never a chart"
+ },
+ "synthetic_rule": "synthetic numbers are reported in their own column and never enter a ship, a certification or a credit",
+ "sha256": "acf232efef79f95dcd6b41b007a52d9aef23f949a6bdde8689538ebf81b7ebe0"
+}

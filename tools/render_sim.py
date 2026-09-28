@@ -35,15 +35,28 @@
 # (tail caps, seen twice, >45 ms) within a fixed tolerance. Synthetic numbers never enter a ship, a
 # certification or a credit: they are reported in a column of their own and nothing reads them back.
 #
-# Sprites and backgrounds come from dev videos only (bucket #5's tune split); a chart is only ever
-# drawn into its own video.
+# Sprites and backgrounds come from dev videos only, where "dev" is read as bucket #5's TUNE split:
+# every chart here, the sandbox's own holdout included, is a tune chart, and each is drawn into its
+# own video with sprites harvested from that video. (The bucket's guard 1 says "dev videos"; that
+# this means bucket #5's tune split, and not the sandbox's own dev half, is a reading the
+# orchestrator is asked to confirm - under the other reading a holdout chart could take neither its
+# backgrounds nor its sprites from its own video.) The sandbox's dev/holdout split is a second split
+# INSIDE tune.
 #
-#   python -X utf8 -B tools/render_sim.py plan [--dry-run]
-#   python -X utf8 -B tools/render_sim.py render --rev r1 --chart "<chart>" [--keep-frames N]
+# THE HOLDOUT IS KEPT APART (plan v2). A component goes to dev whatever its hash says when any of
+# its charts is named in the docs or the code (bucket #5's flag, and the same scan re-run at the
+# freeze), is one of bucket #5's sentinels, shares a title family, video or song file with one of
+# its canaries, or was read by sandbox development (TOUCHED below). Holdout records are never
+# printed chart by chart: the look and the holdout report give aggregates only. A holdout record
+# counts only if its real side reproduced the bench record (real_same_as_bench).
+#
+#   python -X utf8 -B tools/render_sim.py plan [--version v1|v2] [--dry-run]
+#   python -X utf8 -B tools/render_sim.py render --rev r1 --chart "<chart>"
 #   python -X utf8 -B tools/render_sim.py jobs --rev r1 --set dev|holdout --out <jobs.jsonl>
+#   python -X utf8 -B tools/render_sim.py candidate --rev r2 --files F.. [--stamp-module M] [--note N]
 #   python -X utf8 -B tools/render_sim.py register --rev r1
 #   python -X utf8 -B tools/render_sim.py report --rev r1 --set dev [--json F]
-#   python -X utf8 -B tools/render_sim.py look --rev r1            (the held-out look: logged, capped)
+#   python -X utf8 -B tools/render_sim.py look --rev r1 [--drift-scores-zero]   (the held-out look: logged, capped)
 #   python -X utf8 -B tools/render_sim.py chain
 import argparse
 import bisect
@@ -54,9 +67,11 @@ import json
 import math
 import os
 import pickle
+import re
 import subprocess
 import sys
 import time
+import unicodedata
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TOOLS)
@@ -1399,9 +1414,36 @@ def load_record(rev, stamp, chart):
 
 # ---------------------------------------------------------------- the plan, frozen before any render is graded
 
-PLAN_VERSION = "v1"
+PLAN_VERSION = "v2"
+# v2 keeps v1's salt: the charts are drawn in v1's order. Its split is not v1's coin flip: the pins
+# (below) take 232 of the 304 population charts and leave 41 components, too few to halve and still
+# draw four per quintile, so every unpinned component is holdout and dev is the pinned side, which
+# holds v1's 20 dev charts (all named in docs/STATUS.md by now) and everything development touched.
 SALT = "sandbox-v1-2026-09-28"
 PER_QUINTILE = 4
+CANARY_FILE = "sources/benchmark/canary-v1.json"
+CANARY_SHA = "557f02807f233f3571210de8183843d39617a7fe5322a30b9860c23207a0a500"
+# bucket #5's own scan (bench.named_in_docs): where a chart counts as named in the docs or the code
+DOC_GLOBS = ("docs", "README.md", "CLAUDE.md", "tools", "work/loop-buckets-2026-09-26.txt")
+# Charts outside the dev set that sandbox development read before plan v2 was frozen, from an audit of
+# every script under work/sandbox-1-scratch and every debug record under work/sandbox. Every debug
+# render and every script that read a chart's footage after the v1 freeze asserted a dev chart, but
+# one: t_smoke.py (00:17) took its chart from the command line and kept no record of which (the only
+# chart its folder names then is Bee S10, dev). Four scripts before the freeze read every tune chart
+# alike and no footage (cells.py, gimmicks.py: note characters and gimmick tags; t_timing.py: the timing
+# model against the converter's row times; realf1.py: the bench records' real F1, which the plan itself
+# records). Before the freeze, t_calib.py and t_calib2.py read these three charts' footage passes:
+TOUCHED = {
+    "%X (Percent X) D13": "t_calib.py, 2026-09-28 00:06, before the v1 freeze: the position model's calibration",
+    "%X (Percent X) S20": "t_calib.py, 2026-09-28 00:06, before the v1 freeze: the position model's calibration",
+    "1949 D22": "t_calib.py / t_calib2.py, 2026-09-28 00:06-00:07, before the v1 freeze: its dropped frame "
+                "motivated the per-frame clock r1 keeps",
+}
+V2_REASON = ("plan v1's split ignored bucket #5's named and sentinel flags (8 of its 20 holdout charts are named in "
+             "docs or code, or sentinels, which the cross-cutting rules keep tune-only), and development before its "
+             "freeze read charts whose components landed in its holdout (%X (Percent X) S18 shares e4dc2feb23f27900 "
+             "with D13 and S20; 1949 D22's component hashed to holdout). Found by bucket #7's verification round 1 "
+             "while no holdout record had been read.")
 
 
 def plan_path(version=PLAN_VERSION):
@@ -1423,9 +1465,98 @@ def u_of(*parts):
     return int(hashlib.sha256("\0".join((SALT,) + parts).encode("utf-8")).hexdigest()[:8], 16) / 2.0 ** 32
 
 
+def family_of(chart):
+    """bench.family_of, verbatim: the title without its chart token, its SHORT CUT / FULL SONG / REMIX and
+    PIU Edit markers, folded to ASCII, cut to its first two words."""
+    title = chart.rsplit(" ", 1)[0]
+    t = unicodedata.normalize("NFKD", title).encode("ascii", "ignore").decode().lower()
+    t = re.sub(r"-\s*(short cut|full song|remix)\s*-", " ", t)
+    t = re.sub(r"\(\s*piu edit\s*\)", " ", t)
+    toks = re.findall(r"[a-z0-9]+", t)
+    return " ".join(toks[:2]) if toks else title
+
+
+def named_in_docs(names):
+    """bench.named_in_docs over THIS tree: every chart name that appears in the docs, the code or the loop
+    plan (whole-name matches)."""
+    text = []
+    for g in DOC_GLOBS:
+        p = os.path.join(ROOT, g)
+        if os.path.isfile(p):
+            text.append(open(p, encoding="utf-8", errors="replace").read())
+        elif os.path.isdir(p):
+            for base, dirs, files in os.walk(p):
+                dirs[:] = [d for d in dirs if d not in ("__pycache__", "atlas-combo", "atlas-combo-p2")]
+                for f in files:
+                    if f.endswith((".md", ".py", ".txt")) and not f.startswith("bench"):
+                        text.append(open(os.path.join(base, f), encoding="utf-8", errors="replace").read())
+    blob = "\n".join(text)
+    out = set()
+    for n in names:
+        for form in {n, n.replace("\\:", ":")}:
+            if form in blob and re.search(r"(?<![\w])" + re.escape(form) + r"(?![\w])", blob):
+                out.add(n)
+    return out
+
+
+def bench_canaries():
+    """Bucket #5's frozen canary list, checked against the sha256 it was frozen at."""
+    path = os.path.join(ROOT, *CANARY_FILE.split("/"))
+    if os.path.exists(path):
+        c = json.load(open(path, encoding="utf-8"))
+    else:
+        r = subprocess.run(["git", "show", "%s:%s" % (BENCH_REF, CANARY_FILE)], cwd=ROOT, capture_output=True)
+        if r.returncode != 0:
+            die("bucket #5's canary list is neither in this tree nor on %s" % BENCH_REF)
+        c = json.loads(r.stdout.decode("utf-8"))
+    body = dict(c)
+    body.pop("sha256", None)
+    if digest(body) != c.get("sha256") or c.get("sha256") != CANARY_SHA:
+        die("bucket #5's canary list does not hash to %s" % CANARY_SHA[:16])
+    return c["charts"]
+
+
+def pinned_components(m):
+    """Plan v2's pins: component -> {chart: [why, ...]} for every component that goes to dev whatever its
+    hash says (any stratum's chart pins its component, as bucket #5's own split rule does)."""
+    rows = m["charts"]
+    named_now = named_in_docs(sorted({r["chart"] for r in rows}))
+    can = bench_canaries()
+    c_fam, c_vid, c_ssc = {family_of(c["chart"]) for c in can}, {c["vid"] for c in can}, {c["ssc_rel"] for c in can}
+    pins = {}
+    for r in rows:
+        why = []
+        if r.get("named"):
+            why.append("named in docs/code (bucket #5's flag)")
+        if r["chart"] in named_now:
+            why.append("named in docs/code at the v2 freeze")
+        if r.get("sentinel"):
+            why.append("bucket #5 sentinel (%s)" % ", ".join(r["sentinel"]))
+        if r.get("family") in c_fam or r.get("vid") in c_vid or r.get("ssc_rel") in c_ssc:
+            why.append("shares a title family, video or song file with a bucket #5 canary")
+        if r["chart"] in TOUCHED:
+            why.append("read by sandbox development: " + TOUCHED[r["chart"]])
+        if why and r.get("component"):
+            pins.setdefault(r["component"], {})[r["chart"]] = why
+    return pins
+
+
+def written_records(chart):
+    """The record folders any sandbox render (any revision, debug ones included) made for a chart:
+    existence only, nothing is opened."""
+    if not os.path.isdir(SANDBOX):
+        return []
+    return sorted(d for d in os.listdir(SANDBOX) if os.path.isdir(os.path.join(SANDBOX, d, chart_id(chart))))
+
+
 def cmd_plan(args):
-    if os.path.exists(plan_path()) and not args.dry_run:
-        die("plan %s is frozen already; a new plan is a new version" % PLAN_VERSION)
+    version = args.version or PLAN_VERSION
+    if version not in ("v1", "v2"):
+        die("plan versions: v1, v2")
+    if os.path.exists(plan_path(version)) and not args.dry_run:
+        die("plan %s is frozen already; a new plan is a new version" % version)
+    if version != "v1" and not args.dry_run and any(r["kind"] == "look" for r in read_runs()):
+        die("a held-out look has been taken: a new split now would be chosen knowing its result")
     m = bench_manifest()
     rows = [r for r in m["charts"] if r["stratum"] == "truth" and r["split"] == "tune"]
     pending = set(m.get("identity_pending") or [])
@@ -1454,30 +1585,72 @@ def cmd_plan(args):
         g = grade(as_notes(base["notes"]), fn, holds, fakes, int(r["ncols"]), align=base["align_own"][:2])
         pop.append(dict(chart=r["chart"], component=r["component"], vid=r["vid"], real_f1=round(g["f1"], 6), file=g["file"]))
     edges = [float(x) for x in np.percentile([p["real_f1"] for p in pop], [20, 40, 60, 80])]
+    pins = pinned_components(m) if version != "v1" else {}
     for p in pop:
         p["quintile"] = int(np.searchsorted(edges, p["real_f1"], side="right"))
-        p["set"] = "holdout" if u_of("component", p["component"]) < 0.5 else "dev"
-    chosen = {"dev": [], "holdout": []}
-    for s in ("dev", "holdout"):
-        used = set()
+        if version == "v1":
+            p["set"] = "holdout" if u_of("component", p["component"]) < 0.5 else "dev"
+        else:
+            p["set"] = "dev" if p["component"] in pins else "holdout"
+
+    def draw(s):
+        out, used = [], set()
         for qn in range(5):
             cand = sorted((p for p in pop if p["set"] == s and p["quintile"] == qn), key=lambda p: u_of("chart", p["chart"]))
             n = 0
             for p in cand:
                 if p["component"] in used:
                     continue
-                chosen[s].append(dict(chart=p["chart"], real_f1=p["real_f1"], quintile=qn, component=p["component"], vid=p["vid"]))
+                out.append(dict(chart=p["chart"], real_f1=p["real_f1"], quintile=qn, component=p["component"], vid=p["vid"]))
                 used.add(p["component"])
                 n += 1
                 if n == PER_QUINTILE:
                     break
-    plan = dict(version=PLAN_VERSION, salt=SALT, created=time.strftime("%Y-%m-%d %H:%M"),
-                bench=dict(manifest_sha=BENCH_SHA, ref=BENCH_REF, baseline_key=BASELINE_KEY, split="tune"),
-                population_rule="bucket #5 manifest v1, stratum truth, split tune; out: identity pending, corrupt footage, "
+        return out
+    chosen = {"holdout": draw("holdout")}
+    split_rule = ("by bucket #5's component (title family + video + song file): u = sha256(salt NUL 'component' NUL id)[:8]/2^32; "
+                  "u < 0.5 holdout, else dev. Selection: per quintile of real F1 over the population, the first %d charts "
+                  "of each set in sha256(salt NUL 'chart' NUL name) order, at most one chart per component in a set" % PER_QUINTILE)
+    plan = dict(version=version, salt=SALT, created=time.strftime("%Y-%m-%d %H:%M"),
+                bench=dict(manifest_sha=BENCH_SHA, ref=BENCH_REF, baseline_key=BASELINE_KEY, split="tune"))
+    if version == "v1":
+        chosen["dev"] = draw("dev")
+    else:
+        v1 = load_plan("v1")
+        if [round(e, 9) for e in v1["quintile_edges"]] != [round(e, 9) for e in edges] or v1["population"] != len(pop):
+            die("the population moved since plan v1 (edges or size): v2 cannot keep v1's dev set")
+        if len(pins) == 0:
+            die("no component is pinned: the named/sentinel scan found nothing")
+        where = {p["chart"]: p for p in pop}
+        for d in v1["dev"]:
+            if where.get(d["chart"], {}).get("set") != "dev":
+                die("v1 dev chart %s is not dev under v2" % d["chart"])
+        chosen["dev"] = [dict(d) for d in v1["dev"]]
+        seen = {p["chart"]: written_records(p["chart"]) for p in chosen["holdout"]}
+        seen = {c: w for c, w in seen.items() if w}
+        if seen and not args.dry_run:
+            die("holdout charts of v2 have sandbox records already (%s): the holdout must be frozen before any is written"
+                % "; ".join("%s: %s" % (c, ", ".join(w)) for c, w in sorted(seen.items())))
+        held = {p["chart"] for p in chosen["holdout"]}
+        plan["supersedes"] = dict(version="v1", sha256=v1["sha256"], why=V2_REASON)
+        split_rule = ("by bucket #5's component (title family + video + song file): a component is dev when any chart of it "
+                      "(any stratum) is named in the docs or the code (bucket #5's flag, or the same scan over this tree at "
+                      "the freeze), is a bucket #5 sentinel, shares a title family, video or song file with a bucket #5 "
+                      "canary, or was read by sandbox development (render_sim.TOUCHED); every other component is holdout "
+                      "(no coin flip: the pins leave too few components to halve). Dev: v1's 20 dev charts, unchanged "
+                      "(every one is pinned, and r1 rendered or queued them before v2). Holdout: "
+                      + split_rule.split("Selection: ", 1)[1].replace("of each set", "of the holdout set")
+                      + " (v1's salt, so v1's order)")
+        plan["pins"] = {c: w for c, w in sorted(pins.items()) if any(p["component"] == c for p in pop)}
+        # each moved chart with the charts of its component that pinned it, and why (or why it was not drawn)
+        plan["v1_holdout_moved"] = {p["chart"]: pins.get(p["component"]) or {"-": ["not drawn under v2 (order or component)"]}
+                                    for p in v1["holdout"] if p["chart"] not in held}
+        plan["v1_holdout_kept"] = sorted(p["chart"] for p in v1["holdout"] if p["chart"] in held)
+        plan["v1_holdout_records_at_freeze"] = {p["chart"]: written_records(p["chart"]) for p in v1["holdout"]
+                                                if written_records(p["chart"])}
+    plan.update(population_rule="bucket #5 manifest v1, stratum truth, split tune; out: identity pending, corrupt footage, "
                                 "a pinned pass missing or changed, no video, no cached field fit, no baseline record",
-                split_rule="by bucket #5's component (title family + video + song file): u = sha256(salt NUL 'component' NUL id)[:8]/2^32; "
-                           "u < 0.5 holdout, else dev. Selection: per quintile of real F1 over the population, the first %d charts "
-                           "of each set in sha256(salt NUL 'chart' NUL name) order, at most one chart per component in a set" % PER_QUINTILE,
+                split_rule=split_rule,
                 real_f1_rule="F1 at 45 ms of the bench baseline record (key %s) under its own alignment, fakes set aside" % BASELINE_KEY,
                 quintile_edges=edges, population=len(pop), excluded=excluded,
                 sets={s: sum(1 for p in pop if p["set"] == s) for s in ("dev", "holdout")},
@@ -1488,9 +1661,17 @@ def cmd_plan(args):
                           failure_scores_zero=True, revisions_max=3, looks_max=3,
                           looks_rule="one held-out look per registered revision, logged in sources/sandbox/runs.jsonl"),
                 synthetic_rule="synthetic numbers are reported in their own column and never enter a ship, a certification or a credit")
+    if version != "v1":
+        plan["gate"].update(real_side="a holdout record counts only if its real side reproduced the bench record "
+                                      "(real_same_as_bench); otherwise the look refuses, or scores it zero when told to",
+                            holdout_output="the look and the holdout report print aggregates only, never a chart")
     plan["sha256"] = digest(plan)
-    print("population %d (dev %d, holdout %d), excluded %d; quintile edges %s" % (
-        len(pop), plan["sets"]["dev"], plan["sets"]["holdout"], len(excluded), [round(e, 4) for e in edges]))
+    print("plan %s: population %d (dev %d, holdout %d), excluded %d; quintile edges %s" % (
+        version, len(pop), plan["sets"]["dev"], plan["sets"]["holdout"], len(excluded), [round(e, 4) for e in edges]))
+    if version != "v1":
+        print("pinned to dev: %d components holding %d population charts; v1 holdout moved %d, kept %d" % (
+            len(plan["pins"]), sum(1 for p in pop if p["component"] in pins), len(plan["v1_holdout_moved"]),
+            len(plan["v1_holdout_kept"])))
     for s in ("dev", "holdout"):
         print("%s: %d charts" % (s, len(chosen[s])))
         for p in chosen[s]:
@@ -1498,8 +1679,13 @@ def cmd_plan(args):
     if args.dry_run:
         return 0
     os.makedirs(PLAN_DIR, exist_ok=True)
-    A.write_json(plan_path(), plan, indent=1, ensure_ascii=False)
-    append_run(dict(kind="freeze", plan=PLAN_VERSION, plan_sha=plan["sha256"], bench=BENCH_SHA))
+    A.write_json(plan_path(version), plan, indent=1, ensure_ascii=False)
+    row = dict(kind="freeze", plan=version, plan_sha=plan["sha256"], bench=BENCH_SHA)
+    if version != "v1":
+        row.update(supersedes="v1", why=V2_REASON, holdout_records_read=0,
+                   v1_holdout_moved=sorted(plan["v1_holdout_moved"]),
+                   v1_holdout_records_at_freeze=sorted(plan["v1_holdout_records_at_freeze"]))
+    append_run(row)
     return 0
 
 
@@ -1537,6 +1723,35 @@ def registered(rev):
     return [r for r in read_runs() if r["kind"] == "register" and r["rev"] == rev]
 
 
+def candidate_stamp(path):
+    """The renderer stamp a candidate module would register with: the module is imported (with this tree's
+    tools on the path) and asked."""
+    import importlib.util
+    name = "render_sim_candidate_" + hashlib.sha1(os.path.abspath(path).encode("utf-8")).hexdigest()[:8]
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[name] = mod            # inspect finds a class's source through its module
+    spec.loader.exec_module(mod)
+    return mod.renderer_stamp()
+
+
+def cmd_candidate(args):
+    """Pin a candidate revision in the ledger before a held-out look, so that what is registered after the
+    look can be checked against what was chosen before it."""
+    if registered(args.rev):
+        die("%s is registered already: a candidate is recorded before its registration" % args.rev)
+    files = {f.replace(os.sep, "/"): sha256_file(f) for f in args.files}
+    row = dict(kind="candidate", rev=args.rev, files=files, note=args.note or "",
+               looks_before=sum(1 for r in read_runs() if r["kind"] == "look"))
+    if args.stamp_module:
+        row["stamp_module"] = args.stamp_module.replace(os.sep, "/")
+        row["stamp_module_sha"] = sha256_file(args.stamp_module)
+        row["stamp"] = candidate_stamp(args.stamp_module)
+    row = append_run(row)
+    print("candidate %s recorded (%d files%s)" % (args.rev, len(files), ", stamp " + row["stamp"] if row.get("stamp") else ""))
+    return 0
+
+
 def cmd_register(args):
     load_plan()
     if registered(args.rev):
@@ -1544,9 +1759,17 @@ def cmd_register(args):
     revs = sorted({r["rev"] for r in read_runs() if r["kind"] == "register"})
     if len(revs) >= load_plan()["gate"]["revisions_max"]:
         die("the plan allows %d renderer revisions and %d are registered" % (load_plan()["gate"]["revisions_max"], len(revs)))
-    row = append_run(dict(kind="register", rev=args.rev, stamp=renderer_stamp(), scorer=scorer_stamp(),
-                          note=args.note or ""))
-    print("registered %s at %s" % (args.rev, row["stamp"]))
+    stamp = renderer_stamp()
+    row = dict(kind="register", rev=args.rev, stamp=stamp, scorer=scorer_stamp(), note=args.note or "")
+    cand = [r for r in read_runs() if r["kind"] == "candidate" and r["rev"] == args.rev and r.get("stamp")]
+    if cand:
+        row.update(candidate=cand[-1]["sha"], as_candidate=cand[-1]["stamp"] == stamp)
+        if not row["as_candidate"] and not args.note:
+            die("the renderer stamps %s, not the candidate's %s (recorded %s): register it with a --note saying what "
+                "changed and on which dev evidence" % (stamp, cand[-1]["stamp"], cand[-1]["at"]))
+    row = append_run(row)
+    print("registered %s at %s%s" % (args.rev, row["stamp"], "" if not cand else
+                                     " (as the candidate)" if row["as_candidate"] else " (NOT as the candidate)"))
     return 0
 
 
@@ -1565,6 +1788,10 @@ def cmd_render(args):
     m = bench_manifest()
     row = next((r for r in m["charts"] if r["chart"] == args.chart), None)
     plan = load_plan()
+    if row is not None and args.chart in (plan.get("v1_holdout_moved") or {}):
+        # a job queued under plan v1 for a holdout chart that v2 moved to dev: nothing to render
+        print("VERDICT: WITHDRAWN (plan %s moved it out of the holdout)" % plan["version"])
+        return 0
     if row is None or args.chart not in {p["chart"] for p in plan["dev"] + plan["holdout"]}:
         die("%s is not a chart of the sandbox plan" % args.chart)
     held = args.chart in {p["chart"] for p in plan["holdout"]}
@@ -1610,14 +1837,32 @@ def spearman(x, y):
     return float(np.corrcoef(rx, ry)[0, 1])
 
 
+def record_status(rec, scorer):
+    """A record's standing at evaluation: OK only if it rendered, its real side reproduced the bench record
+    (a shared cache another loop rewrote would otherwise mix old and new real reads), and it was graded by
+    the scorer its revision registered."""
+    if rec is None:
+        return "MISSING"
+    if rec.get("status") != "OK":
+        return rec.get("status", "FAIL")
+    if rec.get("real_same_as_bench") is not True:
+        return "REAL_DRIFT"
+    if rec.get("scorer") != scorer:
+        return "SCORER_CHANGED"
+    return "OK"
+
+
 def evaluate(rev, stamp, charts):
-    """Per chart real and render F1 (a failed or missing render scores zero), the Spearman, the mix."""
+    """Per chart real and render F1 (a failed, missing, drifted or re-scored render scores zero), the
+    Spearman, the mix."""
+    scorer = registered(rev)[-1]["scorer"]
     per, mix_r, mix_s = [], collections.Counter(), collections.Counter()
     for p in charts:
         rec = load_record(rev, stamp, p["chart"])
-        ok = rec is not None and rec.get("status") == "OK"
+        status = record_status(rec, scorer)
+        ok = status == "OK"
         rf = rec["render"]["f1"] if ok else 0.0
-        per.append(dict(chart=p["chart"], real_f1=p["real_f1"], render_f1=rf, status=(rec or {}).get("status", "MISSING"),
+        per.append(dict(chart=p["chart"], real_f1=p["real_f1"], render_f1=rf, status=status,
                         real_classes=(rec or {}).get("real", {}).get("classes"), render_classes=rec["render"]["classes"] if ok else None,
                         diag=(rec or {}).get("diag"), calib=(rec or {}).get("calib"), same=(rec or {}).get("real_same_as_bench")))
         if ok:
@@ -1643,12 +1888,17 @@ def verdict(plan, rho, shares, per):
     return ("PASS" if not fails else "FAIL"), fails
 
 
-def print_eval(per, rho, shares, counts, show_names=True):
-    for x in sorted(per, key=lambda x: x["real_f1"]):
-        d = x.get("diag") or {}
-        print("  %-44s real %.4f  render %.4f  %s%s" % (x["chart"][:44] if show_names else "-", x["real_f1"], x["render_f1"], x["status"],
-              "  frame-recall %.3f/%.3f q %.3f/%.3f" % (d["real"]["frame_recall"], d["render"]["frame_recall"],
-                                                      d["real"]["q_median"] or 0, d["render"]["q_median"] or 0) if d else ""))
+def print_eval(per, rho, shares, counts, per_chart=True):
+    """per_chart=False (every holdout print): aggregates only - no chart, and no per-chart line whose real
+    F1 would name it through the plan."""
+    if per_chart:
+        for x in sorted(per, key=lambda x: x["real_f1"]):
+            d = x.get("diag") or {}
+            print("  %-44s real %.4f  render %.4f  %s%s" % (x["chart"][:44], x["real_f1"], x["render_f1"], x["status"],
+                  "  frame-recall %.3f/%.3f q %.3f/%.3f" % (d["real"]["frame_recall"], d["render"]["frame_recall"],
+                                                          d["real"]["q_median"] or 0, d["render"]["q_median"] or 0) if d else ""))
+    else:
+        print("  records: %s" % ", ".join("%s %d" % kv for kv in sorted(collections.Counter(x["status"] for x in per).items())))
     print("  Spearman %.3f over %d charts" % (rho, len(per)))
     for b in BINS:
         print("  %-11s real %.3f  render %.3f" % (b, shares[b]["real"], shares[b]["render"]))
@@ -1658,13 +1908,18 @@ def print_eval(per, rho, shares, counts, show_names=True):
 def cmd_report(args):
     plan = load_plan()
     stamp = stamp_of(args.rev)
-    if args.set == "holdout" and not any(r["kind"] == "look" and r["rev"] == args.rev for r in read_runs()):
+    held = args.set == "holdout"
+    if held and not any(r["kind"] == "look" and r["rev"] == args.rev for r in read_runs()):
         die("the holdout set is reported only after its look (`render_sim.py look --rev %s`)" % args.rev)
     per, rho, shares, counts = evaluate(args.rev, stamp, plan[args.set])
-    print("%s %s (stamp %s): %d charts, %d rendered" % (args.rev, args.set, stamp, len(per), sum(1 for x in per if x["status"] == "OK")))
-    print_eval(per, rho, shares, counts)
+    print("%s %s (stamp %s): %d charts, %d counted" % (args.rev, args.set, stamp, len(per), sum(1 for x in per if x["status"] == "OK")))
+    print_eval(per, rho, shares, counts, per_chart=not held)
     if args.json:
-        A.write_json(args.json, dict(rev=args.rev, stamp=stamp, set=args.set, per=per, spearman=rho, shares=shares, counts=counts), indent=1)
+        out = dict(rev=args.rev, stamp=stamp, set=args.set, spearman=rho, shares=shares, counts=counts,
+                   statuses=dict(collections.Counter(x["status"] for x in per)))
+        if not held:
+            out["per"] = per
+        A.write_json(args.json, out, indent=1)
     return 0
 
 
@@ -1679,13 +1934,23 @@ def cmd_look(args):
     missing = [p["chart"] for p in plan["holdout"] if load_record(args.rev, stamp, p["chart"]) is None]
     if missing:
         die("%d holdout charts have no record under %s yet (a failed render is a record and scores zero; a missing one is not run)" % (len(missing), args.rev))
+    scorer = registered(args.rev)[-1]["scorer"]
+    st = {p["chart"]: record_status(load_record(args.rev, stamp, p["chart"]), scorer) for p in plan["holdout"]}
+    rescored = sorted(c for c, s in st.items() if s == "SCORER_CHANGED")
+    if rescored:
+        die("%d holdout records were graded by another scorer than %s registered (%s): re-render them" % (
+            len(rescored), args.rev, ", ".join(rescored)))
+    drift = sorted(c for c, s in st.items() if s == "REAL_DRIFT")
+    if drift and not args.drift_scores_zero:
+        die("%d holdout records' real side did not reproduce the bench record - a shared cache changed under them (%s): "
+            "re-render them, or take the look with --drift-scores-zero to score them zero" % (len(drift), ", ".join(drift)))
     per, rho, shares, counts = evaluate(args.rev, stamp, plan["holdout"])
     v, fails = verdict(plan, rho, shares, per)
-    append_run(dict(kind="look", rev=args.rev, stamp=stamp, set="holdout", n=len(per), spearman=round(rho, 4),
+    append_run(dict(kind="look", rev=args.rev, stamp=stamp, set="holdout", plan=plan["version"], n=len(per), spearman=round(rho, 4),
                     shares={b: {k: round(x, 4) for k, x in s.items()} for b, s in shares.items()},
-                    failed=sum(1 for x in per if x["status"] != "OK"), verdict=v, fails=fails))
-    print("%s holdout look: %s" % (args.rev, v))
-    print_eval(per, rho, shares, counts)
+                    failed=sum(1 for x in per if x["status"] != "OK"), drift_scored_zero=len(drift), verdict=v, fails=fails))
+    print("%s holdout look (plan %s): %s" % (args.rev, plan["version"], v))
+    print_eval(per, rho, shares, counts, per_chart=False)
     for f in fails:
         print("  FAIL: " + f)
     return 0
@@ -1695,7 +1960,13 @@ def main():
     ap = argparse.ArgumentParser(description="the synthetic render sandbox (loop bucket #7)")
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("plan")
+    p.add_argument("--version", choices=("v1", "v2"))
     p.add_argument("--dry-run", action="store_true")
+    p = sub.add_parser("candidate")
+    p.add_argument("--rev", required=True)
+    p.add_argument("--files", nargs="+", required=True)
+    p.add_argument("--stamp-module")
+    p.add_argument("--note")
     p = sub.add_parser("register")
     p.add_argument("--rev", required=True)
     p.add_argument("--note")
@@ -1713,10 +1984,11 @@ def main():
     p.add_argument("--json")
     p = sub.add_parser("look")
     p.add_argument("--rev", required=True)
+    p.add_argument("--drift-scores-zero", action="store_true")
     sub.add_parser("chain")
     args = ap.parse_args()
-    return dict(plan=cmd_plan, register=cmd_register, render=cmd_render, jobs=cmd_jobs, report=cmd_report,
-                look=cmd_look, chain=cmd_chain)[args.cmd](args)
+    return dict(plan=cmd_plan, candidate=cmd_candidate, register=cmd_register, render=cmd_render, jobs=cmd_jobs,
+                report=cmd_report, look=cmd_look, chain=cmd_chain)[args.cmd](args)
 
 
 if __name__ == "__main__":
