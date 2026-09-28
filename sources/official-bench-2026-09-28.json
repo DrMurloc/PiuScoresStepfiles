@@ -148,6 +148,7 @@
    "stage": null,
    "code_hash": null,
    "manifest_sha256": "fb05201b0fa0bb2aee354ea36847b09b89c6092ad3937718773abf131870dc2e",
+   "cls": null,
    "at": "2026-09-28T00:19:23-0400",
    "hash": "9cd373e42f196e82"
   },
@@ -157,6 +158,7 @@
    "stage": null,
    "code_hash": null,
    "manifest_sha256": null,
+   "cls": null,
    "at": "2026-09-28T00:30:27-0400",
    "hash": "7203fd0828559ab3"
   },
@@ -166,6 +168,7 @@
    "stage": "baseline",
    "code_hash": "fec5169daa458587",
    "manifest_sha256": null,
+   "cls": null,
    "at": "2026-09-28T00:30:28-0400",
    "hash": "98b76138a6f508bf"
   },
@@ -175,6 +178,7 @@
    "stage": "v1",
    "code_hash": "8858a27a7fe3e7bb",
    "manifest_sha256": null,
+   "cls": null,
    "at": "2026-09-28T00:43:00-0400",
    "hash": "5a6d153114880880"
   },
@@ -184,6 +188,7 @@
    "stage": null,
    "code_hash": null,
    "manifest_sha256": "6b00248f5c8c85009fa956aebc0159b9f103182d0e95a7a80e43ab10e4e2ab7c",
+   "cls": null,
    "at": "2026-09-28T01:06:11-0400",
    "hash": "4a86bfd235d8ce41"
   },
@@ -193,8 +198,79 @@
    "stage": "v1",
    "code_hash": "a9250a8f0b8e55f5",
    "manifest_sha256": null,
+   "cls": null,
    "at": "2026-09-28T01:20:36-0400",
    "hash": "12895c3a5b75a6ba"
+  },
+  {
+   "n": 7,
+   "kind": "exposure",
+   "stage": null,
+   "code_hash": null,
+   "manifest_sha256": null,
+   "cls": "tempo_refused",
+   "at": "2026-09-28T01:59:37-0400",
+   "hash": "101f8642bcc1e367"
+  },
+  {
+   "n": 8,
+   "kind": "exposure",
+   "stage": null,
+   "code_hash": null,
+   "manifest_sha256": null,
+   "cls": "truth_contested",
+   "at": "2026-09-28T01:59:37-0400",
+   "hash": "a52c84870d99da79"
+  },
+  {
+   "n": 9,
+   "kind": "retire",
+   "stage": "v1",
+   "code_hash": "8858a27a7fe3e7bb",
+   "manifest_sha256": null,
+   "cls": null,
+   "at": "2026-09-28T01:59:51-0400",
+   "hash": "6351ad90d26a53bd"
+  },
+  {
+   "n": 10,
+   "kind": "retire",
+   "stage": "v1",
+   "code_hash": "a9250a8f0b8e55f5",
+   "manifest_sha256": null,
+   "cls": null,
+   "at": "2026-09-28T01:59:52-0400",
+   "hash": "e4f5c9342210b075"
+  },
+  {
+   "n": 11,
+   "kind": "retire",
+   "stage": "baseline",
+   "code_hash": "fec5169daa458587",
+   "manifest_sha256": null,
+   "cls": null,
+   "at": "2026-09-28T01:59:52-0400",
+   "hash": "cb1a0efe2d746976"
+  },
+  {
+   "n": 12,
+   "kind": "register",
+   "stage": "baseline",
+   "code_hash": "e5bc7a644cd63c92",
+   "manifest_sha256": null,
+   "cls": null,
+   "at": "2026-09-28T01:59:53-0400",
+   "hash": "0c4239ac7c441e42"
+  },
+  {
+   "n": 13,
+   "kind": "register",
+   "stage": "v1",
+   "code_hash": "0ade3d16812eef40",
+   "manifest_sha256": null,
+   "cls": null,
+   "at": "2026-09-28T01:59:53-0400",
+   "hash": "14881510b53306df"
   }
  ],
  "dev_anchor": {
@@ -257,29 +333,99 @@
    "what": "tune decodes: counter scan + sprite pass per video",
    "jobs": 155,
    "slot": true,
-   "parallel": 3
+   "parallel": 3,
+   "state": "running (left running through round 1: a decode depends on its namespace, not the stage)"
+  },
+  {
+   "run": "official-1-baseline2-tune",
+   "what": "stage baseline, code e5bc7a644cd63c92 (row 12, import closure), one author per chart + grade --wait",
+   "jobs": 156,
+   "slot": false,
+   "parallel": 2
+  },
+  {
+   "run": "official-1-v1c-tune",
+   "what": "stage v1 r3, code 0ade3d16812eef40 (row 13, import closure), one author per chart + grade --wait",
+   "jobs": 156,
+   "slot": false,
+   "parallel": 2
   },
   {
    "run": "official-1-baseline-tune",
-   "what": "stage baseline, code fec5169daa458587, one author per chart + grade --wait",
+   "what": "stage baseline, code fec5169daa458587 (retired, row 11)",
    "jobs": 156,
    "slot": false,
-   "parallel": 2
+   "state": "stopped at 5 charts in round 1; retired, never graded"
   },
   {
    "run": "official-1-v1b-tune",
-   "what": "stage v1 r2, code a9250a8f0b8e55f5, one author per chart + grade --wait",
+   "what": "stage v1 r2, code a9250a8f0b8e55f5 (retired, row 10)",
    "jobs": 156,
    "slot": false,
-   "parallel": 2
+   "state": "stopped at 4 charts in round 1; retired, never graded"
   },
   {
    "run": "official-1-v1-tune",
-   "what": "stage v1 r1, stopped after 2 charts (superseded by r2)",
+   "what": "stage v1 r1, code 8858a27a7fe3e7bb (retired, row 9)",
    "jobs": 156,
    "slot": false,
-   "parallel": 2
+   "state": "stopped after 3 charts (superseded by r2); never graded"
   }
  ],
- "baseline": "pending: recorded (official_bench.py grade --run official-1-baseline-tune --stage baseline --split tune --record) once every tune chart is authored"
+ "baseline": "pending: recorded (official_bench.py grade --run official-1-baseline2-tune --stage baseline --split tune --record) once every tune chart is authored; --record refuses anything less",
+ "round1": {
+  "date": "2026-09-28",
+  "what": "verification round 1: the code hash is the stage's import closure; --record needs one registered code, every chart authored inside its closure, no namespace move and no file loaded twice; a final-jump region is not closure-free until the owner rules; the decode namespace is enforced; cv2's native readers are guarded; the held-out exposure is in the chain",
+  "registered": {
+   "baseline": {
+    "code_hash": "e5bc7a644cd63c92",
+    "files": 14,
+    "row": 12
+   },
+   "v1": {
+    "code_hash": "0ade3d16812eef40",
+    "files": 23,
+    "row": 13,
+    "added_by_closure": [
+     "author_ticks.py",
+     "extract_repair.py",
+     "gitcommit.py",
+     "guards.py",
+     "lattice_reauthor.py",
+     "tick_model.py",
+     "tick_repair.py"
+    ]
+   }
+  },
+  "retired": {
+   "8858a27a7fe3e7bb": "v1 r1, row 9",
+   "a9250a8f0b8e55f5": "v1 r2, row 10",
+   "fec5169daa458587": "baseline, row 11"
+  },
+  "exposure_rows": [
+   7,
+   8
+  ],
+  "d27_reauthored": {
+   "baseline": {
+    "implied": 1446,
+    "authored_sha256": "cc5bee06b571eff488c04ab6ae77f0ae3ac9760df03b1fe47f072b72d45bd626",
+    "same_as_stopped_run": true,
+    "closure_ok": true,
+    "modules_loaded": 14
+   },
+   "v1": {
+    "implied": 1461,
+    "authored_sha256": "de92b4816e7b8bfaee8677562b63074d1dd3c26989d00fd1cd2e30372e65e04c",
+    "same_as_stopped_run": true,
+    "closure_ok": true,
+    "modules_loaded": 21
+   }
+  },
+  "errata": [
+   "The first report said no tune chart could exercise the lifted single-BPM path. Wrong: tempo_refused is derived from the file, and the extraction's own tempo can fail author_new's rule on a tune chart - Phoenix Opening - SHORT CUT - D20 (tune) went down the piecewise path in official-1-v1b-tune and was refused (2 tempo segments, no boundary on a 48th in the gap).",
+   "The same chart's counter final read 553 on 24 plateau reads against the file's 993: a misread, consistent with bucket #3's finding that atlas-combo cannot read a 9 (an inference from the digits).",
+   "The first report said a replay under a moved namespace is refused; it was only recorded. It is enforced now (NS_MOVED, exit 87, run STOP)."
+  ]
+ }
 }

@@ -640,8 +640,13 @@ until bucket #4's side ledger exists - is 154 / 53 / 55.
 `truth_contested` 16 (7), `repo_edited_notes` 1 (1: Digitalis D24, whose note rows are The
 Resistance's v1.01 fix transplanted on 2026-09-21 - an upstream edit, not a footage one),
 `repo_edited_timing` 0. Every other benchmark file is byte-identical to the import. All 11
-tempo-refused charts fell on validate or sealed by the salted split, so author_new's single-BPM
-limit has no tune chart to be developed on.
+charts of the file-derived `tempo_refused` class fell on validate or sealed by the salted split.
+That does not keep the lifted tempo off tune, as the first report said it did: the class reads the
+FILE's note rows, while the lift runs on the extraction's own row times, and Phoenix Opening -
+SHORT CUT - D20 (tune) went down the lifted path in the v1 r2 run and was refused there (two tempo
+segments, no boundary that lands the next segment's lattice on a 48th of a beat inside the gap
+between them; the baseline refused it too, "no single tempo explains this chart"). Corrected in
+verification round 1, below.
 
 **The blind author** reads nothing but its video, its caches, the tools and its own folder, under an
 audit hook that aborts it otherwise (checked against simfiles/, sources/, the video map, the truth
@@ -659,15 +664,64 @@ research found misfit on most Phoenix 1 official doubles, which bucket #4 is ref
 it (1309, more than 25% off the counter's 1850). SONIC BOOM D25: author_new writes a hold through a
 later arrow in its own column and the converter refuses the file, so the baseline FAILs (scores
 zero); `v1` r2 (`clip_through`, ledger row 6, code `a9250a8f0b8e55f5`) clips 7 such holds and
-derives 1375 against 1500 with 22 of 62 regions priced.
+derives 1375 against 1500 with 22 of 62 regions priced. Phoenix Opening - SHORT CUT - D20 (tune):
+its counter's final reads 553, on 24 plateau reads, against the file's 993 - a misread, and
+consistent with bucket #3's finding that the current `atlas-combo` cannot read a 9 (both 9s of 993
+read as 5s; an inference from the digits, not a check of the frames). Every Phoenix 1 target and
+tick price in this benchmark inherits that confound until bucket #3's atlas lands, and the grade's
+`counter_final_right` count shows how often it bites.
 
 **The baseline is not measured yet.** The first decode of the 155 tune videos (combo scan plus sprite
 pass, through the production code into the shared keyed caches) runs under `supervise.py` as
 `official-1-dec-tune`: under tonight's contention a Phoenix 1 h264 scan runs about 12 frames a
 second and a Phoenix 2 AV1 scan about 4, so each video costs roughly 20-60 slot-minutes and the
 run on three slots is a day and a half or more. The baseline and `v1` author runs
-(`official-1-baseline-tune`, and `official-1-v1b-tune` for v1 r2 - the first v1 run was stopped after two charts) wait on it chart by chart, each ending in a
-`grade --wait`; the baseline is recorded in the ledger by hand once they finish.
+(`official-1-baseline2-tune` and `official-1-v1c-tune`, since verification round 1; the first
+three author runs were stopped, below) wait on it chart by chart, each ending in a `grade --wait`;
+the baseline is recorded in the ledger by hand once they finish, and `--record` now refuses it
+unless every chart is authored, by one registered code, inside that code's closure.
+
+**Verification round 1 (2026-09-28).** An independent verifier re-derived the manifest, the split,
+the classes and every graded number and found them right, and found the registration did not pin
+the code. What changed:
+- **The code hash is the stage's import closure** (docs/TOOLS.md). v1's hand-kept list had left
+  out `tick_repair`, `extract_repair`, `lattice_reauthor`, `author_ticks`, `guards`, `gitcommit`
+  and `tick_model` - most of its pricing - so the pricing could have changed under a constant hash;
+  baseline's list was its whole closure. The three list-hashed registrations are retired (ledger
+  rows 9-11) and both stages re-registered over their closures: baseline `e5bc7a644cd63c92` over 14
+  files (row 12), v1 `0ade3d16812eef40` over 23 (row 13). Every `author.json` now records what its
+  process really loaded (tools modules, tools data files, converter modules, by sha256) and whether
+  that sat inside the hashed closure, and `grade --record` refuses a run with a chart MISSING, a
+  moved namespace, more than one code hash, an unregistered or retired one, an output outside its
+  closure or without that record, or a file loaded with two contents. Checked: on a copy of the
+  stopped baseline run it refuses (150 MISSING, 5 outputs with no closure record) where the old
+  check would have taken it, and it refuses two hashes, a stage mismatch and a file conflict on a
+  synthetic run; the ledger did not move.
+- **The authoring did not change.** Under the new code the D27 authors byte-identical files to
+  the stopped runs' (baseline 1446, v1 1461; both `authored.ssc` sha256 equal), every loaded
+  module inside its closure. The stopped runs (`official-1-baseline-tune`, 5 charts;
+  `official-1-v1b-tune`, 4) are retired, not graded - a run straddling the change would carry two
+  hashes - and the decode run was left running: a decode depends on its namespace, not the stage.
+- **A final-jump region is not closure-free until the owner rules.** gate-v1 says "no anchor on
+  the final counter", and pricing the last region from the value the video ends on reads that
+  counter: `price_ticks` marks it `final_anchor`, the grader does not count it closure-free, and
+  the summary reports apart the charts it would add (`exact_if_final_jump_read`). No chart authored
+  so far used it.
+- **The decode namespace is enforced**: `author-one` hands the author its video's recorded
+  namespace; a moved one authors nothing (`NS_MOVED`, exit 87) and stops the run, where it used to
+  score a silent zero.
+- **The audit hook's limits are written down, and cv2's readers are guarded**: a `cv2.imread` of a
+  path outside the allowed places returned quietly before; now it, `VideoCapture` and `FileStorage`
+  exit 86 in both modes. `os.stat`/`os.path.exists` still raise no event (a path's existence and
+  size are visible, never its contents), and the 15-minute pricing cap is soft (checked between
+  clusters; the job's 3600 s timeout is the hard stop).
+- **Held-out exposure, now in the chain** (rows 7-8): while testing the piecewise split, after v1
+  r1 was registered, the bucket printed the names, splits and file-derived tempo stats of the 11
+  `tempo_refused` charts (validate 3, sealed 8), and at some point the names of the 16
+  `truth_contested` charts (11 held out). No authoring or grading output of a held-out chart was
+  seen, and row 7 checks mechanically that the lift's tempo functions are unchanged since the file
+  row 4 registered - r2 added `clip_through` and a refusal only. A held-out result on either class
+  is to be read with that in mind.
 
 ## Beyond the census (sized 2026-09-06, listed in full 2026-09-08)
 
