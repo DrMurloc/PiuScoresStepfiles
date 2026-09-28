@@ -1,0 +1,763 @@
+# The official-footage blind authoring benchmark (loop bucket #6, work/loop-buckets-2026-09-26.txt):
+# author a chart from an Andamiro autoplay upload ALONE, then grade it against the count-exact file
+# the repo already holds. The owner's main use case - Andamiro post an autoplay video of a chart the
+# day it ships - graded on the 565 charts whose file we already know is right, so the answer key
+# never goes stale.
+#
+# THIS FILE IS THE GRADER. It reads the answer key (the pinned stepfile blobs, the catalog counts,
+# the chart and video maps) and never authors anything. The authoring runs in a separate process,
+# tools/official_author.py, under an audit hook that aborts on any read outside the video, its
+# decode caches, the tools and its own output folder - so nothing the grader knows can reach it.
+#
+# THE MANIFEST (sources/official-bench/manifest-<v>.json) is frozen before any baseline and never
+# rewritten. Per chart: the upload (video, title, mix, how many charts it carries, band), the chart
+# (name, chartId, level, columns), its truth PINNED BY GIT BLOB - the .ssc blob at the freeze's HEAD,
+# copied content-addressed to work/official-bench/truth/<blob>.ssc and re-hashed on every read (the
+# stale p2-082626 chartstructs are never read) - the catalog count of the upload's own mix and what
+# the pinned converter derives from the blob, the features the hard classes are defined on, the
+# classes themselves, and its split. A chart is in the benchmark when its file derives the catalog
+# count exactly (the "565"); the rest of the official slots are listed as excluded with the reason.
+#
+# THE SPLIT is three-way by component: charts joined by title family (the same rule as
+# tools/bench.py's family_of), by video and by song file, so no song is on two sides. A component
+# holding a pinned chart is tune: the L (PIU Edit) D27 dev anchor, the songs the 2026-09-26 research
+# ran the extractor on, bucket #5's official canaries, and every chart named in the docs, the code
+# or the loop plan (cross-cutting rule: canaries and every chart named in docs or code are
+# tune-only). The rest go by u = sha256(salt NUL component id): tune < 1/3 <= validate < 2/3 <= sealed.
+#
+# THE HARD CLASSES are computed from the pinned files and the videos alone, at the freeze, before any
+# baseline exists, with fixed definitions and thresholds recorded in the manifest - so no chart is
+# ever put in a class after it failed.
+#
+# THE LEDGER (sources/official-bench/runs.jsonl) is hash-chained: the freeze, every stage registered
+# by code hash before it is graded, every held-out look (capped) and every recorded baseline.
+#
+#   python -X utf8 -B tools/official_bench.py freeze [--version v1] [--dry-run]
+#   python -X utf8 -B tools/official_bench.py jobs --run R --kind decode|author [--stage S] [--split tune] [--phase 1]
+#   python -X utf8 -B tools/official_bench.py register --stage S
+#   python -X utf8 -B tools/official_bench.py grade --run R --stage S --split tune [--record]
+#   python -X utf8 -B tools/official_bench.py chain | show
+import argparse
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+import unicodedata
+from collections import Counter, defaultdict
+
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import atomicio as A  # noqa: E402
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TOOLS = os.path.join(ROOT, "tools")
+SRC_DIR = os.path.join(ROOT, "sources", "official-bench")
+LEDGER = os.path.join(SRC_DIR, "runs.jsonl")
+WORK = os.path.join(ROOT, "work", "official-bench")
+TRUTH_DIR = os.path.join(WORK, "truth")
+WALK = os.path.expanduser(os.path.join("~", ".piu-score-tracker", "video-backfill", "walks", "official.tsv"))
+SALT = "official-bench-v1-2026-09-27"
+BENCH = "official-bench"
+
+# The dev anchor: The Resistance's L (PIU Edit) D27, the one chart author_new was built on. It is not
+# in work/corpus-video-map.json (downloaded a day after the map was made) and has no catalog count
+# (a v1.01 song); its file converts to 1500, which is the video's own final counter. So it rides
+# along as a tune-only anchor, outside the 565 denominators.
+ANCHOR = dict(chart="L (PIU Edit) D27", vid="st6xLWHcnGA", ssc_rel="17 - PHOENIX 2/19245 - L (PIU Edit)/L (PIU Edit).ssc",
+              mix="P2", upload_title="(not in the channel walk) L (PIU Edit) D27", ref_src="the video's final counter "
+              "(1500, read with atlas-combo-p2, 2026-09-26 research) - no catalog count exists for a v1.01 song")
+# The songs whose official uploads the 2026-09-26 research ran the extractor on (its offscore.py: BLAZOR
+# D18, QUATTUORUX D24, OVERNIGHT FLOWER D26, Do the Dance S17, Punishment Restaurant S8 - the five
+# Phoenix 2 songs - and Dead End D28 and INFiNiTE ENERZY -Overdoze- S23 by the same probe). The plan says
+# "the 5 dev-touched songs"; the seven cover either reading of that.
+DEV_TOUCHED = ("BLAZOR", "QUATTUORUX", "OVERNIGHT FLOWER", "Do the Dance", "Punishment Restaurant", "Dead End",
+               "INFiNiTE ENERZY -Overdoze-")
+# What "named in the docs or the code" is read from: the same set tools/bench.py scans, plus the plan's
+# full record (its research surveys name the official charts whose counters and extractions were looked at)
+DOC_GLOBS = ("docs", "README.md", "CLAUDE.md", "tools", "work/loop-buckets-2026-09-26.txt",
+             "work/loop-buckets-2026-09-26.full.json")
+DOC_SKIP = ("official_bench.py", "official_author.py", "price_ticks.py")
+CANARIES = os.path.join(ROOT, "work", "bench", "canary", "chosen.json")     # bucket #5's official canaries
+
+# hard-class thresholds that are not quantiles
+VIS_SPEED_TOL = 0.02     # visible scroll (BPM x SCROLL) varying more than this across the note rows
+TICK_OFF = 0.20          # a hold region whose tick rate is this far off the chart's median rate
+TICK_SHARE = 0.20        # ... carrying this share of the chart's hold ticks makes it tick-heterogeneous
+SHORT_HOLD = 0.25        # s
+JACK_GAP = 0.20          # s: a note this soon after the previous one in its column is a jack
+NPS_WINDOW = 2.0         # s
+QUANTILE = 0.75          # the dense / jack / short-hold classes: the top quarter of the benchmark
+
+
+def die(msg, code=2):
+    print("official_bench: " + msg, file=sys.stderr)
+    sys.exit(code)
+
+
+def digest(obj, n=None):
+    h = hashlib.sha256(json.dumps(obj, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
+    return h[:n] if n else h
+
+
+def git(*args, binary=False):
+    r = subprocess.run(["git", *args], cwd=ROOT, capture_output=True)
+    if r.returncode != 0:
+        raise RuntimeError("git %s: %s" % (" ".join(args), r.stderr.decode("utf-8", "replace").strip()))
+    return r.stdout if binary else r.stdout.decode("utf-8").strip()
+
+
+def manifest_path(version):
+    return os.path.join(SRC_DIR, "manifest-%s.json" % version)
+
+
+def load_manifest(version=None):
+    vs = sorted(f[len("manifest-"):-5] for f in os.listdir(SRC_DIR) if f.startswith("manifest-") and f.endswith(".json")) \
+        if os.path.isdir(SRC_DIR) else []
+    if not vs:
+        die("no frozen manifest: run `official_bench.py freeze` first")
+    v = version or vs[-1]
+    m = A.load_json(manifest_path(v))
+    if m is None:
+        die("manifest-%s.json does not load" % v)
+    body = {k: x for k, x in m.items() if k != "sha256"}
+    if digest(body) != m["sha256"]:
+        die("manifest-%s.json does not hash to its own sha256 - it was edited after the freeze" % v)
+    return m
+
+
+# ---------------------------------------------------------------- the hash-chained ledger
+
+def ledger_rows():
+    if not os.path.exists(LEDGER):
+        return []
+    rows = []
+    with open(LEDGER, encoding="utf-8") as f:
+        for i, line in enumerate(f, 1):
+            if line.strip():
+                rows.append(json.loads(line))
+    return rows
+
+
+def append_ledger(row):
+    rows = ledger_rows()
+    prev = rows[-1]["hash"] if rows else "0" * 64
+    body = dict(row, n=len(rows) + 1, at=time.strftime("%Y-%m-%dT%H:%M:%S%z"), prev=prev)
+    body["hash"] = digest(body)
+    os.makedirs(SRC_DIR, exist_ok=True)
+    text = "".join(json.dumps(r, sort_keys=True, ensure_ascii=False) + "\n" for r in rows + [body])
+    A.write_text(LEDGER, text, encoding="utf-8")
+    return body
+
+
+def verify_chain():
+    prev = "0" * 64
+    for i, r in enumerate(ledger_rows(), 1):
+        h = r.get("hash")
+        body = {k: v for k, v in r.items() if k != "hash"}
+        if r.get("prev") != prev or digest(body) != h or r.get("n") != i:
+            return False, "row %d breaks the chain" % i
+        prev = h
+    return True, "%d rows, head %s" % (len(ledger_rows()), prev[:12])
+
+
+# ---------------------------------------------------------------- truth, pinned by blob
+
+def truth_path(blob):
+    return os.path.join(TRUTH_DIR, blob + ".ssc")
+
+
+def pin_blob(rev, ssc_rel):
+    """(blob sha, path of its content-addressed copy) for simfiles/<ssc_rel> at `rev`."""
+    blob = git("rev-parse", "%s:simfiles/%s" % (rev, ssc_rel))
+    p = truth_path(blob)
+    if not (os.path.exists(p) and blob_of_file(p) == blob):
+        data = git("cat-file", "blob", blob, binary=True)
+        os.makedirs(TRUTH_DIR, exist_ok=True)
+        A.write_bytes(p, data)
+    return blob, p
+
+
+def blob_of_file(p):
+    data = open(p, "rb").read()
+    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+
+
+def truth_file(row):
+    """The chart's pinned truth, re-hashed: refuses a copy that is not the blob the manifest pinned."""
+    p = truth_path(row["blob"])
+    if not os.path.exists(p) or blob_of_file(p) != row["blob"]:
+        data = git("cat-file", "blob", row["blob"], binary=True)
+        A.write_bytes(p, data)
+        if blob_of_file(p) != row["blob"]:
+            die("truth for %s does not hash to its pinned blob %s" % (row["chart"], row["blob"]))
+    return p
+
+
+# ---------------------------------------------------------------- the file's structure, for the classes
+
+def _pairs(val, n=2):
+    out = []
+    for part in val.replace("\n", "").replace("\r", "").split(","):
+        f = [x.strip() for x in part.split("=")]
+        if len(f) >= n and f[0]:
+            try:
+                out.append(tuple(float(x) for x in f[:n]))
+            except ValueError:
+                pass
+    return out
+
+
+def _step_at(entries, beat, default):
+    v = default
+    for b, x in entries:
+        if b <= beat + 1e-9:
+            v = x
+        else:
+            break
+    return v
+
+
+def _alignment(t, grid):
+    """author_new.alignment over a whole grid of tempi at once (the same number, vectorised)."""
+    t = np.asarray(t, dtype=float)
+    out = np.empty(len(grid))
+    for i in range(0, len(grid), 256):
+        g = np.asarray(grid[i:i + 256], dtype=float)
+        out[i:i + 256] = np.abs(np.exp(2j * np.pi * np.outer(g * 12.0 / 60.0, t)).mean(axis=1))
+    return out
+
+
+def _tempo(t, lo=100.0, hi=200.0):
+    """author_new.tempo, vectorised: (bpm, alignment, best alignment elsewhere)."""
+    grid = np.arange(lo, hi, 0.01)
+    scores = _alignment(t, grid)
+    b0 = float(grid[int(np.argmax(scores))])
+    fine = np.arange(b0 - 0.02, b0 + 0.02, 0.0005)
+    fs = _alignment(t, fine)
+    b1 = float(fine[int(np.argmax(fs))])
+    rest = scores[np.abs(grid - b0) > 0.5]
+    return b1, float(_alignment(t, [b1])[0]), float(rest.max()) if len(rest) else 0.0
+
+
+def tempo_admission(t):
+    """author_new.main's own single-tempo rule on these row times: a tempo that aligns the rows to a
+    twelfth-of-a-beat lattice at 0.5 or better (100-200 bpm, else 60-300), and two halves that agree
+    within 0.1 bpm. (admitted, bpm, alignment, halves)."""
+    t = np.asarray(sorted(t), dtype=float)
+    if len(t) < 8:
+        return False, 0.0, 0.0, (0.0, 0.0)
+    bpm, al, other = _tempo(t)
+    if al < 0.5:
+        bpm, al, other = _tempo(t, 60.0, 300.0)
+    half = float(np.median(t))
+    b_a = _tempo(t[t < half], bpm - 0.2, bpm + 0.2)[0]
+    b_b = _tempo(t[t >= half], bpm - 0.2, bpm + 0.2)[0]
+    return (al >= 0.5 and abs(b_a - b_b) <= 0.1), round(bpm, 4), round(al, 4), (round(b_a, 4), round(b_b, 4))
+
+
+def structure(path, tag):
+    """What the hard classes are defined on, from the pinned file through the pinned converter."""
+    import guards as G
+    import extract_repair as E
+    blk = E.load_block(path, tag)
+    if blk is None or "error" in blk:
+        return dict(error=(blk or {}).get("error", "block not found"))
+    data = open(path, "rb").read()
+    header, blocks = G.split_blocks(data)
+    idx = G.block_index(data, tag)
+    kv = dict(G._kv(header))
+    kv.update(G._kv(blocks[idx]) if idx is not None else {})      # a block's own timing wins (SSC split timing)
+    tags = {k: kv.get(k, "") for k in ("BPMS", "TICKCOUNTS", "SCROLLS", "SPEEDS", "WARPS", "FAKES", "STOPS", "DELAYS")}
+    bpms = sorted(_pairs(tags["BPMS"]))
+    ticks = sorted(_pairs(tags["TICKCOUNTS"]))
+    scrolls = sorted(_pairs(tags["SCROLLS"]))
+    speeds = [p for p in _pairs(tags["SPEEDS"], 2)]
+    warps = [p for p in _pairs(tags["WARPS"]) if p[1] > 0]
+    fakes = [p for p in _pairs(tags["FAKES"]) if p[1] > 0]
+    stops = [p for p in _pairs(tags["STOPS"]) if p[1] != 0] + [p for p in _pairs(tags["DELAYS"]) if p[1] != 0]
+    rows, ncols = blk["rows"], blk["ncols"]
+    notes, holds = E.file_events(rows, ncols)
+    arrows = sorted((t, c) for c, v in notes.items() for (t, b, ch) in v)
+    row_times = sorted({round(r["t"], 4) for r in rows if any(ch in "12" for ch in r["line"][:ncols])})
+    # the visible scroll: BPM x SCROLL at every note row (SPEEDS are ramps a chart eases through, left out)
+    vis = []
+    for r in rows:
+        if any(ch in "12" for ch in r["line"][:ncols]):
+            vis.append(_step_at(bpms, r["b"], bpms[0][1] if bpms else 0.0) * _step_at(scrolls, r["b"], 1.0))
+    vis = [v for v in vis if v > 0]
+    vis_var = (max(vis) / min(vis) - 1.0) if vis else 0.0
+    admitted, t_bpm, t_al, t_halves = tempo_admission(row_times)
+    # hold regions: tick rate spread
+    regs = [(a, b, k) for a, b, k in blk["regions"] if b - a >= 1.0]
+    rates = sorted(k / (b - a) for a, b, k in regs)
+    med = rates[len(rates) // 2] if rates else 0.0
+    off_ticks = sum(k for a, b, k in regs if med and abs(k / (b - a) - med) > TICK_OFF * med)
+    all_ticks = sum(k for a, b, k in blk["regions"])
+    # jacks, short holds, density
+    jacks = 0
+    for c, v in notes.items():
+        ts = [t for t, b, ch in v]
+        jacks += sum(1 for x, y in zip(ts, ts[1:]) if y - x <= JACK_GAP)
+    lens = [h["tail"] - h["head"] for h in holds]
+    peak = 0
+    j = 0
+    at = [t for t, c in arrows]
+    for i in range(len(at)):
+        while at[i] - at[j] > NPS_WINDOW:
+            j += 1
+        peak = max(peak, i - j + 1)
+    return dict(taps=blk["taps"], ticks=blk["ticks"], implied=blk["implied"], ncols=ncols, width=blk["width"],
+                arrows=len(arrows), rows=len(row_times), holds=len(holds), regions=len(blk["regions"]),
+                span=round(at[-1] - at[0], 3) if at else 0.0,
+                bpm_values=len({round(v, 3) for b, v in bpms}), tick_values=len({round(v, 3) for b, v in ticks}),
+                scroll_values=len({round(v, 3) for b, v in scrolls} | ({1.0} if not scrolls or scrolls[0][0] > 0 else set())),
+                speeds=sum(1 for p in speeds if abs(p[1] - 1.0) > 1e-6), warps=len(warps), fakes=len(fakes), stops=len(stops),
+                visible_speed_var=round(vis_var, 4), tempo_admitted=admitted, tempo_bpm=t_bpm, tempo_alignment=t_al,
+                tempo_halves=list(t_halves), tick_off_share=round(off_ticks / all_ticks, 4) if all_ticks else 0.0,
+                jack_share=round(jacks / len(arrows), 4) if arrows else 0.0,
+                short_hold_share=round(sum(1 for x in lens if x < SHORT_HOLD) / len(lens), 4) if lens else 0.0,
+                peak_nps=round(peak / NPS_WINDOW, 2))
+
+
+def video_info(vid):
+    import cv2
+    import combo_reader
+    p = combo_reader.video_path(vid)
+    if not p:
+        return None
+    cap = cv2.VideoCapture(p)
+    fcc = int(cap.get(cv2.CAP_PROP_FOURCC))
+    fps = cap.get(cv2.CAP_PROP_FPS) or 60.0
+    out = dict(file=os.path.basename(p), codec="".join(chr((fcc >> 8 * i) & 255) for i in range(4)).strip("\x00"),
+               w=int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)), h=int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT)), fps=round(fps, 3),
+               frames=int(cap.get(cv2.CAP_PROP_FRAME_COUNT)))
+    out["dur"] = round(out["frames"] / fps, 4) if fps else 0.0
+    cap.release()
+    return out
+
+
+# ---------------------------------------------------------------- split helpers
+
+def family_of(chart):
+    """tools/bench.py's rule, verbatim: the song title without its chart token, its SHORT CUT / FULL
+    SONG / REMIX and PIU Edit markers, folded to ASCII, cut to its first two words."""
+    title = chart.rsplit(" ", 1)[0]
+    t = unicodedata.normalize("NFKD", title).encode("ascii", "ignore").decode().lower()
+    t = re.sub(r"-\s*(short cut|full song|remix)\s*-", " ", t)
+    t = re.sub(r"\(\s*piu edit\s*\)", " ", t)
+    toks = re.findall(r"[a-z0-9]+", t)
+    return " ".join(toks[:2]) if toks else title
+
+
+def named_in_docs(names):
+    """Chart names that appear, whole, in the docs, the code or the loop plan."""
+    text = []
+    for g in DOC_GLOBS:
+        p = os.path.join(ROOT, g)
+        if os.path.isfile(p):
+            text.append(open(p, encoding="utf-8", errors="replace").read())
+        elif os.path.isdir(p):
+            for base, dirs, files in os.walk(p):
+                dirs[:] = [d for d in dirs if d not in ("__pycache__",) and not d.startswith("atlas")]
+                for f in files:
+                    if f.endswith((".md", ".py", ".txt", ".json")) and f not in DOC_SKIP:
+                        text.append(open(os.path.join(base, f), encoding="utf-8", errors="replace").read())
+    blob = "\n".join(text).replace("\\\"", "\"")
+    out = []
+    for n in names:
+        if n in blob and re.search(r"(?<![\w])" + re.escape(n) + r"(?![\w])", blob):
+            out.append(n)
+    return sorted(set(out))
+
+
+def song_of(chart):
+    return chart.rsplit(" ", 1)[0]
+
+
+# ---------------------------------------------------------------- freeze
+
+def converter_pin():
+    import supervise as S
+    fz = S.frozen_converter_pin(S.converter_dir())
+    if not fz.get("ok"):
+        die("the converter is not the frozen pin: %s" % fz.get("why"))
+    return json.load(open(os.path.join(ROOT, "sources", "oracle-manifest.json"), encoding="utf-8"))["converter"]["pin"]
+
+
+def walk_titles():
+    out = {}
+    if os.path.exists(WALK):
+        for line in open(WALK, encoding="utf-8"):
+            p = line.rstrip("\n").split("\t")
+            if len(p) >= 3:
+                out[p[0]] = p[2]
+    return out
+
+
+def mix_of(title):
+    return "P2" if "PHOENIX 2" in title else ("P1" if "PHOENIX" in title else ("?" if not title else "older"))
+
+
+def _branch_file(ref, path):
+    try:
+        data = git("show", "%s:%s" % (ref, path), binary=True)
+    except RuntimeError:
+        return None, None
+    return json.loads(data.decode("utf-8")), hashlib.sha256(data).hexdigest()
+
+
+def cmd_freeze(args):
+    import corpus_map
+    import guards as G
+    import tick_verify
+    version = args.version
+    dest = manifest_path(version)
+    if os.path.exists(dest) and not args.dry_run:
+        die("%s exists: a frozen manifest is never rewritten - freeze a new version" % os.path.relpath(dest, ROOT))
+    if any(r.get("kind") in ("baseline", "look") for r in ledger_rows()):
+        die("the ledger already holds a baseline or a look: a freeze after results is not a freeze")
+    pin = converter_pin()
+    oracle = json.load(open(os.path.join(ROOT, "sources", "oracle-manifest.json"), encoding="utf-8"))["oracle_hash"]
+    head = git("rev-parse", "HEAD")
+    cm = A.load_json(os.path.join(ROOT, "work", "corpus-video-map.json"))
+    if cm is None:
+        die("work/corpus-video-map.json does not load")
+    smap = corpus_map.chart_map()
+    tail = {r["chartId"]: r for r in json.load(open(os.path.join(ROOT, "sources", "tail-2026-09-08.json"), encoding="utf-8"))["charts"]}
+    walk = walk_titles()
+    quarantine = {c["chart"] for c in json.load(open(os.path.join(ROOT, "sources", "quarantine.json"), encoding="utf-8"))["charts"]}
+    conflict = {c["chart"] for c in json.load(open(os.path.join(ROOT, "sources", "oracle-conflict.json"), encoding="utf-8"))["charts"]}
+    rdiff = {c["chart"]: c for c in json.load(open(os.path.join(ROOT, "sources", "resistance-diff-2026-09-21.json"), encoding="utf-8"))["charts"]}
+    ov, ov_sha = _branch_file("loops/identity-1", "sources/identity-overlay-2026-09-27.json")
+    oc, oc_sha = _branch_file("loops/identity-1", "sources/oracle-conflict-2026-09-27.json")
+    ident_prop = defaultdict(list)
+    for r in (ov or {}).get("rows", []):
+        ident_prop[r.get("chart")].append("identity-1 overlay (proposed): %s" % r.get("kind", "row"))
+    for c in (oc or {}).get("charts", []):
+        ident_prop[c.get("chart")].append("identity-1 ORACLE_CONFLICT (proposed)")
+    rows, seen_video = [], {}
+    import combo_reader
+    for e in cm:
+        if "Official" not in (e.get("channel") or ""):
+            continue
+        vid = e["vid"]
+        cached = combo_reader.video_path(vid) is not None
+        title = walk.get(vid, "")
+        for c in e.get("charts") or []:
+            name = c["chart"]
+            r = dict(chart=name, chartId=c.get("chartId"), vid=vid, upload_title=title, mix=mix_of(title),
+                     n_charts=len(e["charts"]), map_side=c.get("side") or "", cached=cached, anchor=False)
+            r["ncols"] = 10 if name.split()[-1][:1] == "D" else 5
+            m = re.match(r"^[SD]P?(\d+)$", name.split()[-1])
+            r["level"] = int(m.group(1)) if m else None
+            r["band"] = "C" if r["n_charts"] == 1 else {"Left": "L", "Right": "R"}.get(r["map_side"], "?")
+            t = tail.get(c.get("chartId")) or {}
+            r["pack"] = t.get("pack")
+            r["ref"] = t.get("p2nc") if r["mix"] == "P2" else t.get("p1nc")
+            r["ref_src"] = ("catalog p2nc" if r["mix"] == "P2" else "catalog p1nc") + " (sources/tail-2026-09-08.json)"
+            o = smap.get(name)
+            if o:
+                r.update(ssc_rel=o["ssc_rel"], key=o["key"], tag=tick_verify.block_of(o["key"]))
+            rows.append(r)
+    # the dev anchor
+    a = dict(ANCHOR, chartId=None, n_charts=1, map_side="", cached=True, anchor=True, ncols=10, level=27, band="C",
+             pack="PHOENIX 2 (v1.01)", ref=None, key=None, tag="D27_ARCADE")
+    rows.append(a)
+    # pin every mapped file by blob and derive its count under the pinned converter
+    for r in rows:
+        why = []
+        if not r.get("ssc_rel"):
+            why.append("no stepfile mapped")
+        else:
+            try:
+                r["blob"], p = pin_blob(head, r["ssc_rel"])
+                data = open(p, "rb").read()
+                r["block_sha"] = G.block_sha_text(data, r["tag"])
+                r["header_sha"] = G.header_sha_text(data)
+                s = structure(p, r["tag"])
+                if "error" in s:
+                    why.append("truth: " + s["error"])
+                r["truth"] = s
+            except Exception as ex:           # a map that names a block the file lacks
+                why.append("truth: %s" % str(ex)[:120])
+        if r["anchor"] and "truth" in r:
+            r["ref"] = r["truth"].get("implied")
+        r["implied"] = (r.get("truth") or {}).get("implied")
+        r["exact"] = r["implied"] is not None and r["ref"] is not None and r["implied"] == r["ref"]
+        if not r["cached"]:
+            why.append("video not cached")
+        elif G.footage_corrupt_reason(r["vid"], r["band"]):
+            why.append("footage-corrupt")
+        if not r["exact"]:
+            why.append("not count-exact (file %s, %s %s)" % (r["implied"], r["ref_src"].split(" (")[0], r["ref"]))
+        if r["chart"] in quarantine:
+            why.append("quarantine")
+        if r["chart"] in conflict:
+            why.append("ORACLE_CONFLICT")
+        if G.is_owner_revisit(r["chart"]):
+            why.append("owner-revisit")
+        r["excluded_why"] = why
+        r["stratum"] = ("anchor" if r["anchor"] else "truth") if not why else "excluded"
+        r["in_565"] = (not r["anchor"]) and r["cached"] and r["exact"]
+        flags = list(ident_prop.get(r["chart"], []))
+        d = rdiff.get(r["chart"])
+        if d and d.get("kind") in ("notes", "notes+timing", "timing"):
+            flags.append("The Resistance's file differs (%s, %s; verdict %s)" % (d["kind"], d.get("events_changed"), d.get("verdict")))
+        r["flags"] = flags
+        r["phase"] = 1 if (r["ncols"] == 10 and r["band"] == "C") else 2
+        r["id"] = "ob-" + hashlib.sha256(("%s\0%s" % (r["vid"], r["chart"])).encode()).hexdigest()[:10]
+    # video facts, once per video
+    vinfo = {}
+    for r in rows:
+        if r["cached"] and r["vid"] not in vinfo:
+            vinfo[r["vid"]] = video_info(r["vid"])
+        r["video"] = vinfo.get(r["vid"])
+    # ---- the hard classes, from the files and videos alone, before any baseline
+    bench = [r for r in rows if r["stratum"] in ("truth", "anchor")]
+
+    def q(key):
+        vals = sorted(r["truth"][key] for r in bench if r.get("truth") and key in r["truth"])
+        return vals[int(QUANTILE * (len(vals) - 1))] if vals else 0.0
+    thr = dict(peak_nps=q("peak_nps"), jack_share=q("jack_share"), short_hold_share=q("short_hold_share"))
+    classes = dict(
+        tempo_refused="author_new's own single-tempo rule, run on the file's note-row times, refuses it (alignment under 0.5 "
+                      "or halves more than 0.1 bpm apart): the single-BPM limit's class",
+        visible_speed_change="BPM x SCROLL at the note rows varies more than %.0f%% (a real tempo ramp or a scroll gimmick)" % (
+            100 * VIS_SPEED_TOL),
+        gimmick="any WARP, FAKE, STOP/DELAY or non-unit SPEED",
+        tick_heterogeneous="more than %.0f%% of the hold ticks sit on regions of 1 s+ whose rate is %.0f%%+ off the chart's median rate" % (
+            100 * TICK_SHARE, 100 * TICK_OFF),
+        dense="peak arrows per %.0f s >= the benchmark's top-quarter cut (%.2f/s)" % (NPS_WINDOW, thr["peak_nps"]),
+        jack_dense="share of arrows <= %.2f s after the previous one in their column >= the top-quarter cut (%.4f)" % (JACK_GAP, thr["jack_share"]),
+        short_hold_dense="share of holds under %.2f s >= the top-quarter cut (%.4f), with 10+ holds" % (SHORT_HOLD, thr["short_hold_share"]),
+        level_24plus="meter 24 or higher",
+        av1="the upload is AV1 (slower decode, softer detail)",
+        p2_upload="a PHOENIX 2 upload (the P2 counter font; gated on its own)",
+        split_screen="two charts on one video (phase 2: needs bucket #4's side ledger)",
+        truth_contested="The Resistance's file differs from ours in notes or timing, or bucket #2 proposes an identity change")
+
+    def classes_of(r):
+        s, out = r.get("truth") or {}, []
+        if not s or "error" in s:
+            return out
+        if not s["tempo_admitted"]:
+            out.append("tempo_refused")
+        if s["visible_speed_var"] > VIS_SPEED_TOL:
+            out.append("visible_speed_change")
+        if s["warps"] or s["fakes"] or s["stops"] or s["speeds"]:
+            out.append("gimmick")
+        if s["tick_off_share"] > TICK_SHARE:
+            out.append("tick_heterogeneous")
+        if s["peak_nps"] >= thr["peak_nps"]:
+            out.append("dense")
+        if s["jack_share"] >= thr["jack_share"]:
+            out.append("jack_dense")
+        if s["holds"] >= 10 and s["short_hold_share"] >= thr["short_hold_share"]:
+            out.append("short_hold_dense")
+        if (r.get("level") or 0) >= 24:
+            out.append("level_24plus")
+        if (r.get("video") or {}).get("codec", "").lower().startswith("av01"):
+            out.append("av1")
+        if r["mix"] == "P2":
+            out.append("p2_upload")
+        if r["n_charts"] >= 2:
+            out.append("split_screen")
+        if r["flags"]:
+            out.append("truth_contested")
+        return out
+    for r in rows:
+        r["classes"] = classes_of(r)
+    # ---- the split
+    names = [r["chart"] for r in rows]
+    named = set(named_in_docs(sorted(set(names))))
+    canary, canary_sha = [], None
+    if os.path.exists(CANARIES):
+        raw = open(CANARIES, "rb").read()
+        canary_sha = hashlib.sha256(raw).hexdigest()
+        canary = [c["chart"] for c in json.loads(raw.decode("utf-8")).get("chosen", [])]
+    for r in rows:
+        pins = []
+        if r["anchor"]:
+            pins.append("dev anchor")
+        if song_of(r["chart"]) in DEV_TOUCHED:
+            pins.append("dev-touched song")
+        if r["chart"] in canary:
+            pins.append("bucket #5 official canary")
+        if r["chart"] in named:
+            pins.append("named in docs/code/plan")
+        r["pins"] = pins
+    parent = {r["id"]: r["id"] for r in rows}
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+    for key in ("family", "vid", "ssc_rel"):
+        first = {}
+        for r in rows:
+            k = family_of(r["chart"]) if key == "family" else r.get(key)
+            if k is None:
+                continue
+            if k in first:
+                parent[find(r["id"])] = find(first[k])
+            else:
+                first[k] = r["id"]
+    comp = defaultdict(list)
+    for r in rows:
+        r["family"] = family_of(r["chart"])
+        comp[find(r["id"])].append(r)
+    for members in comp.values():
+        cid = digest(sorted({m["family"] for m in members}), 16)
+        pinned = sorted({m["chart"] for m in members if m["pins"]})
+        u = int(hashlib.sha256(("%s\0%s" % (SALT, cid)).encode()).hexdigest()[:12], 16) / float(16 ** 12)
+        split = "tune" if pinned or u < 1 / 3.0 else ("validate" if u < 2 / 3.0 else "sealed")
+        for m in members:
+            m["component"], m["split"], m["u"] = cid, split, round(u, 6)
+            m["split_pinned"] = ("tune-only: " + ", ".join(pinned[:3]) + (" ..." if len(pinned) > 3 else "")) if pinned else None
+    # ---- summary
+    in565 = [r for r in rows if r["in_565"]]
+    scope = [r for r in rows if r["stratum"] in ("truth", "anchor")]
+    counts = dict(
+        official_slots=sum(1 for r in rows if not r["anchor"]),
+        official_videos=len({r["vid"] for r in rows if not r["anchor"]}),
+        cached_slots=sum(1 for r in rows if r["cached"] and not r["anchor"]),
+        exact_on_cached=len(in565), videos_565=len({r["vid"] for r in in565}), songs_565=len({song_of(r["chart"]) for r in in565}),
+        truth=sum(1 for r in rows if r["stratum"] == "truth"), excluded=sum(1 for r in rows if r["stratum"] == "excluded"),
+        doubles_565=sum(1 for r in in565 if r["ncols"] == 10),
+        phase1_truth=sum(1 for r in scope if r["phase"] == 1 and not r["anchor"]),
+        by_mix=dict(Counter(r["mix"] for r in in565)), by_pack=dict(Counter(r["pack"] for r in in565)),
+        multi_bpm=sum(1 for r in in565 if r["truth"]["bpm_values"] > 1),
+        tick_changes=sum(1 for r in in565 if r["truth"]["tick_values"] > 1),
+        splits={s: dict(all=sum(1 for r in scope if r["split"] == s and not r["anchor"]),
+                        phase1=sum(1 for r in scope if r["split"] == s and r["phase"] == 1 and not r["anchor"]),
+                        songs=len({song_of(r["chart"]) for r in scope if r["split"] == s}))
+                for s in ("tune", "validate", "sealed")},
+        pinned=dict(Counter(p for r in scope for p in r["pins"])),
+        classes={k: dict(all=sum(1 for r in scope if k in r["classes"] and not r["anchor"]),
+                         phase1=sum(1 for r in scope if k in r["classes"] and r["phase"] == 1 and not r["anchor"]))
+                 for k in classes},
+        excluded_why=dict(Counter(w.split(" (")[0] for r in rows for w in r["excluded_why"])))
+    body = dict(bench=BENCH, version=version, frozen=time.strftime("%Y-%m-%d %H:%M"), head=head, converter_pin=pin,
+                oracle_hash=oracle, salt=SALT, truth_rule="the .ssc blob at the freeze's HEAD, pinned by git blob sha; "
+                "a chart is in the benchmark when that blob's block derives, under the pinned converter, the catalog count "
+                "of the upload's own mix (p2nc for a PHOENIX 2 upload, else p1nc)",
+                split_rule="components joined by title family (family_of), video and song file; a component holding a "
+                           "pinned chart is tune; the rest by u = sha256(salt NUL component id): tune < 1/3 <= validate < 2/3 <= sealed",
+                pins=dict(anchor=ANCHOR["chart"], dev_touched=list(DEV_TOUCHED), canaries=dict(file="work/bench/canary/chosen.json",
+                                                                                                  sha256=canary_sha, charts=canary),
+                          named_globs=list(DOC_GLOBS), named=sorted(n for n in named if n in {r["chart"] for r in scope})),
+                identity_proposals=dict(overlay_sha256=ov_sha, conflict_sha256=oc_sha, ref="loops/identity-1"),
+                phase1="doubles (10 columns) on a single-chart upload, band C - until bucket #4's side ledger exists",
+                classes=dict(definitions=classes, thresholds=dict(thr, VIS_SPEED_TOL=VIS_SPEED_TOL, TICK_OFF=TICK_OFF,
+                                                                  TICK_SHARE=TICK_SHARE, SHORT_HOLD=SHORT_HOLD,
+                                                                  JACK_GAP=JACK_GAP, NPS_WINDOW=NPS_WINDOW, QUANTILE=QUANTILE)),
+                counts=counts, charts=sorted(rows, key=lambda r: (r["chart"], r["vid"])))
+    body["split_sha"] = digest(sorted((r["id"], r["split"]) for r in rows))
+    body["classes_sha"] = digest(sorted((r["id"], r["classes"]) for r in rows))
+    manifest = dict(body, sha256=digest(body))
+    print(json.dumps(counts, indent=1, ensure_ascii=False))
+    print("manifest sha256 %s, split %s, classes %s" % (manifest["sha256"][:16], body["split_sha"][:16], body["classes_sha"][:16]))
+    if args.dry_run:
+        return 0
+    os.makedirs(SRC_DIR, exist_ok=True)
+    A.write_json(dest, manifest, indent=1, sort_keys=True, ensure_ascii=False)
+    append_ledger(dict(kind="freeze", version=version, manifest_sha256=manifest["sha256"], split_sha=body["split_sha"],
+                       classes_sha=body["classes_sha"], salt=SALT, head=head, converter_pin=pin, oracle_hash=oracle,
+                       note="manifest, split and hard classes frozen and hashed before any baseline"))
+    print("wrote %s and a freeze row in %s" % (os.path.relpath(dest, ROOT), os.path.relpath(LEDGER, ROOT)))
+    return 0
+
+
+# ---------------------------------------------------------------- jobs for tools/supervise.py
+
+def atlas_for(row):
+    """The counter font, from the upload's own title: Phoenix 2 redrew the digits."""
+    return "atlas-combo-p2" if row["mix"] == "P2" else "atlas-combo"
+
+
+def scope_rows(m, split=None, phase=1, anchor=True):
+    out = []
+    for r in m["charts"]:
+        if r["stratum"] not in ("truth", "anchor"):
+            continue
+        if r["anchor"] and not anchor:
+            continue
+        if phase and r["phase"] != phase:
+            continue
+        if split and r["split"] not in split.split(","):
+            continue
+        out.append(r)
+    return out
+
+
+def blind_args(r):
+    """Everything the blind author is told about a chart: what the upload itself says."""
+    return ["--band", r["band"], "--cols", str(r["ncols"]), "--side", "1p", "--atlas", atlas_for(r),
+            "--title", song_of(r["chart"]), "--level", str(r["level"])]
+
+
+def decode_dir(vid):
+    return os.path.join(WORK, "decode", vid)
+
+
+def run_dir(run):
+    return os.path.join(WORK, "runs", run)
+
+
+def cmd_jobs(args):
+    m = load_manifest()
+    rows = scope_rows(m, args.split, args.phase)
+    rows.sort(key=lambda r: (not r["anchor"], hashlib.sha256(("%s\0order\0%s" % (SALT, r["id"])).encode()).hexdigest()))
+    jobs, seen = [], set()
+    for r in rows:
+        if args.kind == "decode":
+            if r["vid"] in seen:
+                continue
+            seen.add(r["vid"])
+            cmd = ["{py}", "{tools}/official_author.py", "decode", r["vid"], "--out", decode_dir(r["vid"])] + blind_args(r)[:8]
+            jobs.append(dict(id="dec-" + r["vid"], cmd=cmd, slot=True, timeout=args.timeout,
+                             meta=dict(chart=r["chart"], vid=r["vid"], split=r["split"], codec=(r.get("video") or {}).get("codec"),
+                                       dur=(r.get("video") or {}).get("dur"))))
+        else:
+            out = os.path.join(run_dir(args.run), r["id"])
+            cmd = ["{py}", "{tools}/official_author.py", "author", r["vid"], "--out", out, "--stage", args.stage] + blind_args(r)
+            jobs.append(dict(id=r["id"], cmd=cmd, slot=False, timeout=args.timeout, meta=dict(vid=r["vid"], split=r["split"])))
+    dest = os.path.join(run_dir(args.run), "jobs.jsonl")
+    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    A.write_text(dest, "".join(json.dumps(j, ensure_ascii=False) + "\n" for j in jobs), encoding="utf-8")
+    print("%d %s jobs -> %s" % (len(jobs), args.kind, os.path.relpath(dest, ROOT)))
+    return 0
+
+
+def main():
+    p = argparse.ArgumentParser(prog="official_bench.py")
+    sub = p.add_subparsers(dest="cmd", required=True)
+    f = sub.add_parser("freeze")
+    f.add_argument("--version", default="v1")
+    f.add_argument("--dry-run", action="store_true")
+    sub.add_parser("chain")
+    j = sub.add_parser("jobs")
+    j.add_argument("--run", required=True)
+    j.add_argument("--kind", choices=("decode", "author"), required=True)
+    j.add_argument("--stage", default="baseline")
+    j.add_argument("--split", default="tune")
+    j.add_argument("--phase", type=int, default=1)
+    j.add_argument("--timeout", type=int, default=10800)
+    args = p.parse_args()
+    if args.cmd == "jobs":
+        return cmd_jobs(args)
+    if args.cmd == "freeze":
+        return cmd_freeze(args)
+    if args.cmd == "chain":
+        ok, why = verify_chain()
+        print(("OK " if ok else "BROKEN ") + why)
+        return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

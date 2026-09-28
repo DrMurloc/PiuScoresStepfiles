@@ -1223,6 +1223,66 @@ and printing the difference; it does not tune `#TICKCOUNTS`. **piu-annotate's co
 `#OFFSET`**: a converted row's time counts from beat 0, so add the offset back before laying a
 converted file against the counter.
 
+## The official-footage benchmark (loop bucket #6)
+
+The owner's main use case graded on charts the repo already holds: author a chart from an
+Andamiro autoplay upload alone, then score it against the count-exact file. Two tools, split so
+the answer key cannot reach the author.
+
+**`official_bench.py freeze [--version v1] [--dry-run]`** / **`jobs --run R --kind decode|author [--stage S] [--split tune] [--phase 1]`** / **`chain`**
+The grader. `freeze` writes `sources/official-bench/manifest-<v>.json` (never rewritten; a new
+freeze is a new version, and it refuses once the ledger holds a baseline or a look) and a first row
+in the hash-chained `sources/official-bench/runs.jsonl`. The population is every chart slot on an
+official-channel video in `work/corpus-video-map.json`; a slot is in the benchmark when its video is
+cached and its file derives, under the pinned converter, the catalog count of the upload's OWN mix
+(`p2nc` for a PHOENIX 2 upload, else `p1nc`, from `sources/tail-2026-09-08.json`; the mix comes
+from the upload title in the channel walk). Truth is pinned by **git blob**: the `.ssc` blob at the
+freeze's HEAD, copied content-addressed to `work/official-bench/truth/<blob>.ssc` and re-hashed on
+every read, so a later edit to `simfiles/` cannot move the answer key and the stale `p2-082626`
+chartstructs are never read. The quarantine, ORACLE_CONFLICT and owner-revisit lists exclude a chart;
+bucket #2's proposed identity rows (read from `loops/identity-1`) and a Resistance file that differs
+from ours only flag it (`truth_contested`). The L (PIU Edit) D27 rides along as a tune-only dev
+anchor outside the denominators (no catalog count exists for a v1.01 song; its file derives the
+video's own final counter, 1500). The split is three-way by component - charts joined by title
+family (`bench.py`'s `family_of`, verbatim), video and song file - with every component holding a
+pinned chart on tune: the anchor, the seven songs the 2026-09-26 research ran the extractor on,
+bucket #5's official canaries (`work/bench/canary/chosen.json`, hashed into the manifest) and every
+chart named in the docs, the code or the loop plan (`work/loop-buckets-2026-09-26.txt` and its
+`.full.json`); the rest go by `u = sha256(salt NUL component)` into thirds. The **hard classes** are
+computed at the freeze from the pinned files and the videos alone, with their definitions and
+thresholds written into the manifest, before any baseline: `tempo_refused` (author_new's own
+single-tempo rule, run on the file's note-row times, refuses it - the single-BPM limit's class),
+`visible_speed_change`, `gimmick`, `tick_heterogeneous`, `dense`, `jack_dense`, `short_hold_dense`
+(top quarter of the benchmark each), `level_24plus`, `av1`, `p2_upload`, `split_screen` and
+`truth_contested`. Phase 1 is the doubles on single-chart uploads (band C) until bucket #4's side
+ledger exists. `jobs` writes a `supervise.py` jobs file: one slot-holding decode per video, or one
+slot-free author per chart, in a salted order with the anchor first. The blind author is told only
+what the upload itself says: the video, the band, the columns, the counter font (P2 atlas for a
+PHOENIX 2 upload), the song title and the level. First freeze (2026-09-28): 585 official slots on 480
+videos; 565 in the benchmark on 466 videos (123 songs; 464 P1 and 101 P2 uploads; 528 multi-BPM,
+476 with TICKCOUNTS changes), 262 doubles; tune 333 / validate 108 / sealed 124, phase 1 154 / 53 /
+55.
+
+**`official_author.py decode <vid> --out DIR ...`** / **`author <vid> --out DIR --stage S --title T --level N ...`**
+The blind author. Before it imports anything but `os` and `sys` it installs an audit hook that
+**aborts the process** (`os._exit(86)`, which no `except` can swallow) on any file read outside the
+tools, the Python installation, piu-annotate's `piu_annotate` package (never its artifacts, where
+the chartstructs live), this video's own files (`videos/<vid>.*`, `work/spritepass|receptor|combo/<vid>.*`,
+never `<vid>.anchors.json`) and its own output folder; on any listing or glob elsewhere; on any
+write outside its folder (and, when decoding, this video's caches); and on any subprocess or socket.
+Checked 2026-09-28: a read of `simfiles/`, `sources/`, `work/corpus-video-map.json`,
+`work/official-bench/truth/`, piu-annotate's `artifacts/` or an anchors file each exits 86.
+`decode` is the one decode per video, through the production code into its own keyed caches: the
+counter scan when the band has none, then the sprite pass; `DIR/decode.json` records both files
+and their sha256 and the decode namespace (a hash of the pass, field-fit and scan code stamps and
+the atlas digest - a replay under a moved namespace needs a budgeted re-decode). `author` never
+decodes: a frame read raises and the chart FAILs. It reads the counter's final value blind - the
+confident reads' longest non-decreasing run, believed only with 8 or more reads on its last value -
+and ABSTAINS without one (the total target is the video's own counter, and a failure, refusal or
+abstain scores zero). Stage `baseline` is `author_new.py` exactly as it stands, written to
+`--out`, so the D27 artifact in `work/authored-new/` is never touched; on the D27 it reproduces
+1102 + 344 = 1446 against the file's 1500.
+
 ## Verifying
 
 **`tick_verify.py "<chart>" [expected]`**
