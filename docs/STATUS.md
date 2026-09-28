@@ -646,10 +646,13 @@ and a record counts only if its real side reproduced the bench record. Populatio
 and gate numbers are v1's.
 
 
-**The real side is main's production path, checked every time.** The post-decode step is
-`note_extract._read` itself with its decode swapped for the render (bucket #5's `post_decode()`
-is not merged). Over every chart rendered, `_read` on the real cached pass returned the bench
-baseline record's notes exactly (key 21672f3b, the original extractor).
+**The real side is the pre-merge production path, checked every time.** The post-decode step is
+`note_extract._read` itself with its decode swapped for the render. `loops/sandbox-1` branched at
+f27b6ef, before merge round 1 took bucket #5's `post_decode()` and its two rules into main
+(94b24bc), so every revision of plan v2 reads back through the pre-merge path, the one the bench
+baseline (key 21672f3b, the original extractor) was made on; the branch does not take main while it
+renders against that baseline. Over every chart rendered, `_read` on the real cached pass returned
+the bench baseline record's notes exactly.
 
 **The position model.** The .ssc's own timing (`Timing` reproduces the converter's row times to
 6e-12 s on all 313 tune charts), SCROLLS and SPEEDS as StepMania draws them, one scroll speed and
@@ -731,6 +734,25 @@ about 20% faster, with byte-identical frames on a synthetic check.
 video twice: harvest, then render). Tonight the pool was held by longer queues; a run whose job ends
 relaunches in the same step, so a slot rarely returns to the pool while another run has a long queue,
 and r1 got one slot at a time and none for over an hour after its 19th dev chart.
+
+**Verification round 2 (2026-09-28, 09:15-09:30).** Merge round 1 deleted `loops/bench-1`, the
+only place this branch could read bucket #5's manifest and canary list from, and `render` reads the
+manifest before anything else, so every queued sandbox job (3 in `sandbox-1-r1`, 17 in
+`sandbox-1-r1h2`, and the WITHDRAWN answers) would have exited at startup. They now fall back to
+`main` (sha-checked: main's manifest hashes to a887d2be, its canary list to 557f0280). The file was
+swapped in whole before any of those jobs took a slot: at 09:20 and 09:28 `sandbox-1-r1` stood at
+25/40 (RENDERED 21, WITHDRAWN 4) and `sandbox-1-r1h2` at 0/17, both waiting for a slot, none failed,
+so nothing needed re-queuing. The renderer stamp (553a93d55eea7311:a6f19679) and the scorer stamp
+(37d8aa275d014d87) are unchanged; `plan --dry-run` still re-derives plan v1 and plan v2 (dev and
+holdout identical); a WITHDRAWN job still answers; no doc or code names a v2 holdout chart; the r2
+candidate's four patches still apply and give its pinned stamp b322050079d3b242:a6f19679. Two rules
+were added outside the stamped code: `render` and `register` refuse a tree whose extractor has
+`post_decode` (the real side would drift from baseline 21672f3b), and a held-out look that is not
+the plan's last refuses until the next revision's design is fixed, or logs that it is not. A
+self-test on a throwaway ledger copy exercised both: r1's look ran with the r2 candidate pinned and
+refused without it; an r2 registered after that look recorded one look before its design, and its
+own look refused until `--next-adaptive` and then said it was adaptively informed. The real ledger
+was not touched (4 rows, head 4b45514d).
 
 ## Beyond the census (sized 2026-09-06, listed in full 2026-09-08)
 

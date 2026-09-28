@@ -23,9 +23,13 @@
 #
 # WHAT IT READS BACK THROUGH. The render is handed to note_extract.sprite_frames as its video (a
 # VideoCapture stand-in that serves rendered frames, with the real capture's own timestamps), and the
-# pass it produces goes through the extractor's post-decode step. bucket #5's post_decode() is not on
-# main yet, so this is the CURRENT PRODUCTION PATH: note_extract._read itself, with only its decode
-# swapped for the render (and its one shared-cache write, receptors.save_scan, stubbed out).
+# pass it produces goes through the extractor's post-decode step AS THIS TREE HAS IT. This branch
+# predates merge round 1, so that is the pre-merge production path: note_extract._read itself, with
+# only its decode swapped for the render (and its one shared-cache write, receptors.save_scan, stubbed
+# out). bucket #5's post_decode() has been on main since 94b24bc, with two rules the baseline below
+# never ran; a tree that has it would not reproduce the baseline on the real side, so read_path()
+# refuses to render or register on one. Every revision of this plan (r1, r2, r3) reads back through
+# the pre-merge path; the branch does not take main until the sandbox is done with the baseline.
 #
 # WHAT IT IS GRADED AGAINST. Per chart, F1 at 45 ms under the extraction's own alignment (the same
 # arithmetic bucket #5's bench scores its records with), against the real F1 of the same chart from
@@ -95,7 +99,12 @@ SANDBOX = os.path.join(ROOT, "work", "sandbox")
 PLAN_DIR = os.path.join(ROOT, "sources", "sandbox")
 RUNS = os.path.join(PLAN_DIR, "runs.jsonl")
 BENCH_MANIFEST = "sources/benchmark/manifest-v1.json"
-BENCH_REF = "loops/bench-1"          # where bucket #5's manifest v1 lives until it is merged
+BENCH_REF = "loops/bench-1"          # the branch bucket #5's manifest v1 was frozen on (the plans record it)
+# Where bucket #5's frozen files are read from when this tree does not hold them, in order. Merge round
+# 1 took bucket #5 into main (94b24bc) and deleted loops/bench-1; this branch predates the merge and
+# must not take it (main's note_extract runs post_decode, so the real side would stop reproducing the
+# baseline). Every file read this way is checked against the sha256 it was frozen at.
+BENCH_REFS = (BENCH_REF, "main")
 BENCH_SHA = "a887d2be48da9f1b03b32157ff88def7f6ebf14c1ebe566e34c417b2d6a9d26e"
 BASELINE_KEY = "21672f3b79026df3"    # bench records of the original extractor (= main's _read)
 TOL = 0.045
@@ -165,17 +174,23 @@ def chart_id(chart):
 
 # ---------------------------------------------------------------- bucket #5's manifest (read-only)
 
-def bench_manifest():
-    """Bucket #5's frozen manifest v1: from this tree once it is merged, else from its branch. Checked
-    against the sha256 it was frozen at, exactly as bench.py checks it."""
-    path = os.path.join(ROOT, *BENCH_MANIFEST.split("/"))
+def bench_file(rel, what):
+    """One of bucket #5's frozen files: from this tree, else from the first of BENCH_REFS that has it.
+    The caller checks it against the sha256 it was frozen at."""
+    path = os.path.join(ROOT, *rel.split("/"))
     if os.path.exists(path):
-        m = json.load(open(path, encoding="utf-8"))
-    else:
-        r = subprocess.run(["git", "show", "%s:%s" % (BENCH_REF, BENCH_MANIFEST)], cwd=ROOT, capture_output=True)
-        if r.returncode != 0:
-            die("bucket #5's manifest is neither in this tree nor on %s" % BENCH_REF)
-        m = json.loads(r.stdout.decode("utf-8"))
+        return json.load(open(path, encoding="utf-8"))
+    for ref in BENCH_REFS:
+        r = subprocess.run(["git", "show", "%s:%s" % (ref, rel)], cwd=ROOT, capture_output=True)
+        if r.returncode == 0:
+            return json.loads(r.stdout.decode("utf-8"))
+    die("bucket #5's %s is neither in this tree nor on %s" % (what, " or ".join(BENCH_REFS)))
+
+
+def bench_manifest():
+    """Bucket #5's frozen manifest v1 (bench_file), checked against the sha256 it was frozen at, exactly
+    as bench.py checks it."""
+    m = bench_file(BENCH_MANIFEST, "manifest")
     body = dict(m)
     body.pop("sha256", None)
     if digest(body) != m.get("sha256") or m.get("sha256") != BENCH_SHA:
@@ -1503,15 +1518,8 @@ def named_in_docs(names):
 
 
 def bench_canaries():
-    """Bucket #5's frozen canary list, checked against the sha256 it was frozen at."""
-    path = os.path.join(ROOT, *CANARY_FILE.split("/"))
-    if os.path.exists(path):
-        c = json.load(open(path, encoding="utf-8"))
-    else:
-        r = subprocess.run(["git", "show", "%s:%s" % (BENCH_REF, CANARY_FILE)], cwd=ROOT, capture_output=True)
-        if r.returncode != 0:
-            die("bucket #5's canary list is neither in this tree nor on %s" % BENCH_REF)
-        c = json.loads(r.stdout.decode("utf-8"))
+    """Bucket #5's frozen canary list (bench_file), checked against the sha256 it was frozen at."""
+    c = bench_file(CANARY_FILE, "canary list")
     body = dict(c)
     body.pop("sha256", None)
     if digest(body) != c.get("sha256") or c.get("sha256") != CANARY_SHA:
@@ -1738,6 +1746,25 @@ def candidate_stamp(path):
     return mod.renderer_stamp()
 
 
+def read_path():
+    """The extractor path renders read back through, which the real side's baseline must match: BASELINE_KEY's
+    bench records were made by the original extractor, note_extract._read without bucket #5's post_decode."""
+    if hasattr(NX, "post_decode"):
+        die("this tree's note_extract has bucket #5's post_decode (main since 94b24bc): its real side would not "
+            "reproduce baseline %s, made by the original extractor, so every record would be REAL_DRIFT. Render "
+            "from a tree without it, or re-key the baseline to bench records made on the post_decode path first" % BASELINE_KEY)
+    return "note_extract._read, pre-merge (no post_decode)"
+
+
+def looks_taken(runs=None):
+    return sum(1 for r in (runs if runs is not None else read_runs()) if r["kind"] == "look")
+
+
+def next_rev(rev):
+    m = re.fullmatch(r"r(\d+)", rev)
+    return "r%d" % (int(m.group(1)) + 1) if m else None
+
+
 def cmd_candidate(args):
     """Pin a candidate revision in the ledger before a held-out look, so that what is registered after the
     look can be checked against what was chosen before it."""
@@ -1763,13 +1790,17 @@ def cmd_register(args):
     if len(revs) >= load_plan()["gate"]["revisions_max"]:
         die("the plan allows %d renderer revisions and %d are registered" % (load_plan()["gate"]["revisions_max"], len(revs)))
     stamp = renderer_stamp()
-    row = dict(kind="register", rev=args.rev, stamp=stamp, scorer=scorer_stamp(), note=args.note or "")
+    row = dict(kind="register", rev=args.rev, stamp=stamp, scorer=scorer_stamp(), note=args.note or "",
+               read_path=read_path(), baseline_key=BASELINE_KEY)
     cand = [r for r in read_runs() if r["kind"] == "candidate" and r["rev"] == args.rev and r.get("stamp")]
     if cand:
         row.update(candidate=cand[-1]["sha"], as_candidate=cand[-1]["stamp"] == stamp)
         if not row["as_candidate"] and not args.note:
             die("the renderer stamps %s, not the candidate's %s (recorded %s): register it with a --note saying what "
                 "changed and on which dev evidence" % (stamp, cand[-1]["stamp"], cand[-1]["at"]))
+    # how many held-out looks the design was fixed after: the pinned candidate's count when it registers as
+    # the candidate, else every look taken so far (a design changed after a look is informed by it)
+    row["designed_after_looks"] = cand[-1].get("looks_before", 0) if cand and row["as_candidate"] else looks_taken()
     row = append_run(row)
     print("registered %s at %s%s" % (args.rev, row["stamp"], "" if not cand else
                                      " (as the candidate)" if row["as_candidate"] else " (NOT as the candidate)"))
@@ -1788,6 +1819,7 @@ def stamp_of(rev):
 def cmd_render(args):
     load_plan()
     stamp = stamp_of(args.rev)
+    read_path()
     m = bench_manifest()
     row = next((r for r in m["charts"] if r["chart"] == args.chart), None)
     plan = load_plan()
@@ -1947,12 +1979,35 @@ def cmd_look(args):
     if drift and not args.drift_scores_zero:
         die("%d holdout records' real side did not reproduce the bench record - a shared cache changed under them (%s): "
             "re-render them, or take the look with --drift-scores-zero to score them zero" % (len(drift), ", ".join(drift)))
+    # The next revision's design is fixed before this look, or it is logged as informed by it: one holdout
+    # serves every revision, so a design chosen after a look is chosen knowing that look's aggregates.
+    looks = looks_taken(runs)
+    revs = sorted({r["rev"] for r in runs if r["kind"] == "register"})
+    final = len(revs) >= plan["gate"]["revisions_max"] or looks + 1 >= plan["gate"]["looks_max"]
+    nxt = next_rev(args.rev)
+    if final or nxt is None:
+        next_design = "none (the last look the plan allows)" if final else "none (%s names no next revision)" % args.rev
+    elif registered(nxt):
+        next_design = "%s registered before this look" % nxt
+    else:
+        pin = [r for r in runs if r["kind"] == "candidate" and r["rev"] == nxt and r.get("stamp") and r.get("looks_before", 0) == looks]
+        if pin:
+            next_design = "%s candidate %s pinned before this look" % (nxt, pin[-1]["sha"][:16])
+        elif args.next_adaptive:
+            next_design = "ADAPTIVE: %s is designed after this look and its own look is informed by it" % nxt
+        else:
+            die("%s's design is not fixed: pin its candidate first (`render_sim.py candidate --rev %s --files ... --stamp-module M`), "
+                "or take the look with --next-adaptive to log that %s will be designed knowing it" % (nxt, nxt, nxt))
+    designed = registered(args.rev)[-1].get("designed_after_looks", 0)
     per, rho, shares, counts = evaluate(args.rev, stamp, plan["holdout"])
     v, fails = verdict(plan, rho, shares, per)
     append_run(dict(kind="look", rev=args.rev, stamp=stamp, set="holdout", plan=plan["version"], n=len(per), spearman=round(rho, 4),
                     shares={b: {k: round(x, 4) for k, x in s.items()} for b, s in shares.items()},
-                    failed=sum(1 for x in per if x["status"] != "OK"), drift_scored_zero=len(drift), verdict=v, fails=fails))
+                    failed=sum(1 for x in per if x["status"] != "OK"), drift_scored_zero=len(drift), verdict=v, fails=fails,
+                    designed_after_looks=designed, next_design=next_design))
     print("%s holdout look (plan %s): %s" % (args.rev, plan["version"], v))
+    print("  %s was designed after %d held-out look(s)%s; next revision: %s" % (
+        args.rev, designed, "" if not designed else " - this look is adaptively informed", next_design))
     print_eval(per, rho, shares, counts, per_chart=False)
     for f in fails:
         print("  FAIL: " + f)
@@ -1988,6 +2043,7 @@ def main():
     p = sub.add_parser("look")
     p.add_argument("--rev", required=True)
     p.add_argument("--drift-scores-zero", action="store_true")
+    p.add_argument("--next-adaptive", action="store_true")
     sub.add_parser("chain")
     args = ap.parse_args()
     return dict(plan=cmd_plan, candidate=cmd_candidate, register=cmd_register, render=cmd_render, jobs=cmd_jobs,

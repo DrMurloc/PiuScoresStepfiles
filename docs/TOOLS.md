@@ -927,7 +927,7 @@ lattice_reauthor all check it). `footage_corrupt_reason(vid, band)` reads
 **`render_sim.py plan [--version v1|v2] [--dry-run]`** / **`register --rev R [--note T]`** /
 **`candidate --rev R --files F.. [--stamp-module M] [--note T]`** / **`render --rev R --chart C`** /
 **`jobs --rev R --set dev|holdout --out F`** / **`report --rev R [--set dev|holdout] [--json F]`** /
-**`look --rev R [--drift-scores-zero]`** / **`chain`**
+**`look --rev R [--drift-scores-zero] [--next-adaptive]`** / **`chain`**
 Draws a chart the repo already has into real frames of the video it was certified on, and reads the
 render back through the extractor, so a question no count can settle - where a hold's tail is, which
 column a jump arrow is in, whether a dense stretch was read note for note - has a truth that is
@@ -950,9 +950,18 @@ synthetic ones drawn in their place:
   against the cleaned background (`solve_affine`). Notes are cut where the real pass found them.
 - the render reaches the extractor as its video: `note_extract._read` runs as production does, with
   `sprite_frames` handed a `RenderCap` (the real capture's timestamps, rendered frames) and
-  `receptors.save_scan` stubbed. Until bucket #5's `post_decode()` is merged this IS the post-decode
-  path. The real side is checked every time: `_read` over the real pass must return the bench
-  record's notes exactly (`real_same_as_bench`).
+  `receptors.save_scan` stubbed. That is the post-decode path of the tree the render runs in:
+  `loops/sandbox-1` predates merge round 1, so it is the pre-merge path, the one the bench baseline
+  (key 21672f3b) was made on. Bucket #5's `post_decode()` has been on main since 94b24bc with two
+  rules the baseline never ran, so `render` and `register` refuse a tree whose `note_extract` has it
+  (`read_path()`: every record would be `REAL_DRIFT`), and every revision of plan v2 reads back
+  through the pre-merge path; `register` writes the path and the baseline key into its ledger row.
+  The real side is checked every time: `_read` over the real pass must return the bench record's
+  notes exactly (`real_same_as_bench`).
+
+Bucket #5's frozen manifest and canary list are read from the tree, else from `loops/bench-1`, else
+from `main` (`bench_file`), and each is checked against the sha256 it was frozen at, so a sandbox
+branch that predates the merge still reads them after `loops/bench-1` is gone.
 
 `plan` freezes `sources/sandbox/plan-<v>.json` before anything is graded: bucket #5's manifest v1,
 its tune split only (sprites and backgrounds come from "dev videos", read as bucket #5's tune
@@ -983,7 +992,13 @@ holdout chart but its verdict, and answers `VERDICT: WITHDRAWN` for a chart the 
 out of the holdout. A record counts only if it rendered, its real side reproduced the bench record
 (else `REAL_DRIFT`: a shared cache another loop rewrote would mix old and new real reads) and it was
 graded by the scorer its revision registered (else `SCORER_CHANGED`); `look` refuses either (with
-`--drift-scores-zero` it scores drift zero, and the ledger row counts them). `report` prints dev
+`--drift-scores-zero` it scores drift zero, and the ledger row counts them). One holdout serves
+every revision, so `look` also refuses, unless it is the last look the plan allows, while the next
+revision's design is not fixed: a candidate pinned since the last look, or the next revision already
+registered. `--next-adaptive` takes the look anyway and logs that the next revision will be designed
+knowing it. `register` writes how many held-out looks the design was fixed after (the pinned
+candidate's count when it registers as the candidate, else every look so far), and the look prints
+it and saves it in its row: a revision designed after a look has an adaptively informed look. `report` prints dev
 chart by chart; the holdout it prints only after `look`, and like `look` as aggregates only (the
 record counts, the Spearman, the class shares - never a chart, whose real F1 would name it through
 the plan). Every freeze, candidate, registration and look is a row of `sources/sandbox/runs.jsonl`
