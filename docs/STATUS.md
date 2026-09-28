@@ -691,7 +691,9 @@ the code. What changed:
   rows 9-11) and both stages re-registered over their closures: baseline `e5bc7a644cd63c92` over 14
   files (row 12), v1 `0ade3d16812eef40` over 23 (row 13). Every `author.json` now records what its
   process really loaded (tools modules, tools data files, converter modules, by sha256) and whether
-  that sat inside the hashed closure, and `grade --record` refuses a run with a chart MISSING, a
+  that sat inside the hashed closure (supervise's start-up harness, `tools/childsite`, is the one
+  allowed exception: it loads in every supervised job before the guard, and the first supervised
+  outputs carried it), and `grade --record` refuses a run with a chart MISSING, a
   moved namespace, more than one code hash, an unregistered or retired one, an output outside its
   closure or without that record, or a file loaded with two contents. Checked: on a copy of the
   stopped baseline run it refuses (150 MISSING, 5 outputs with no closure record) where the old

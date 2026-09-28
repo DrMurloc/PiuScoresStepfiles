@@ -1311,7 +1311,11 @@ LF-normalised. The first registrations listed files by hand, and v1's list left 
 records what the process really ran: every `tools/` module in `sys.modules`, every other file it
 read under `tools/` (the atlas glyphs) and the converter's modules, each by sha256, with
 `closure_ok` false when a module outside the hashed closure loaded (a computed import the walk
-cannot see) or one changed on disk after the hash was taken.
+cannot see) or one changed on disk after the hash was taken. That flag is strict; the grader
+re-derives the verdict from the recorded modules and allows exactly one thing outside a closure:
+supervise's start-up harness, `tools/childsite/sitecustomize.py`, which the interpreter runs in
+every supervised job before the guard is installed (it caps OpenCV's threads) - the rails' own
+owner-only code and no stage's logic, still recorded by sha256 and held to one content per run.
 
 **`official_bench.py gate`** / **`register --stage S`** / **`retire --stage S --code-hash H --reason T`** / **`exposure --class C --fields F --after-row N --note T [--unchanged-since REV --functions tools/x.py:f,g]`** / **`grade --run R --stage S --split tune|validate|sealed [--look] [--record]`**
 `gate` writes `sources/official-bench/gate-v1.json` (the metrics, the zero rule, the chart-pass
@@ -1326,8 +1330,8 @@ manifest (only their count is printed), and `--unchanged-since` compares the nam
 source between that revision, HEAD and the working tree and refuses if any moved. **`--record`
 records one result of one registered code on one decode, or nothing**: it refuses a run with any
 chart MISSING (no `author.json`), any `NS_MOVED`, an output made for another stage, outputs of more
-than one code hash or of an unregistered or retired one, any output that is not `closure_ok` or
-carries no record of it (an `author.json` from before the closure fix), or any file loaded with two
+than one code hash or of an unregistered or retired one, any output that loaded `tools/` code
+outside its closure (the harness excepted, above) or carries no record of it (an `author.json` from before the closure fix), or any file loaded with two
 contents across the run (a `tools/` module, a `tools/` data file, a converter module). A plain grade
 prints the same verdict on its last line (`record: ready` or the reasons). `grade` scores every chart of the split's
 phase against its pinned truth, with the fixed denominator (a chart with no usable authored file

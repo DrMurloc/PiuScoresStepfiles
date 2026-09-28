@@ -1013,7 +1013,7 @@ def grade_chart(row, out_dir):
     rec["why"] = (aj or {}).get("why")
     rec["counter_final"] = ((aj or {}).get("counter") or {}).get("final")
     rec["code_hash"] = (aj or {}).get("code_hash")
-    rec["closure_ok"] = (aj or {}).get("closure_ok")
+    rec["closure_ok"] = inside_closure(aj) if aj else None
     rec["ns"] = (aj or {}).get("ns")
     blk = None
     ap = os.path.join(out_dir, "authored.ssc") if out_dir else None
@@ -1171,6 +1171,26 @@ def summarize(recs):
     return s
 
 
+# The one tools/ code a chart's process may load outside its stage's closure: supervise's start-up
+# harness, tools/childsite/sitecustomize.py, which the interpreter runs in every supervised job (the
+# supervisor puts childsite first on PYTHONPATH) before official_author installs its guard, to cap
+# OpenCV's threads. It is the rails' own owner-only code and no stage's logic; author.json's
+# closure_ok is strict and counts it outside, so the grader re-derives the verdict from the
+# recorded modules. It is still recorded by sha256 and held to one content per run like every file.
+HARNESS = ("childsite/",)
+
+
+def inside_closure(aj):
+    """True when every tools/ module the chart's process loaded is in its hashed closure (or is the
+    supervisor's harness) and none changed on disk after the hash was taken; False without a record."""
+    mods = (aj or {}).get("tools_modules")
+    if mods is None or not aj.get("guarded"):
+        return False
+    files = {k.lower() for k in (aj.get("code_files") or {})}
+    outside = [f for f in mods if f.lower() not in files and not f.lower().startswith(HARNESS)]
+    return not outside and not aj.get("closure_moved")
+
+
 def run_integrity(rows, rd, stage):
     """What would keep a run's grade from being ONE result of ONE registered code on ONE decode: a
     chart with no author.json (MISSING), a replay refused under a moved decode namespace (NS_MOVED),
@@ -1191,7 +1211,7 @@ def run_integrity(rows, rd, stage):
         if aj.get("stage") != stage:
             p["stage_mismatch"].append(r["id"])
         p["hashes"][aj.get("code_hash")] += 1
-        if aj.get("closure_ok") is not True:
+        if not inside_closure(aj):
             p["closure"].append(r["id"])
         for group in ("tools_modules", "tools_data", "converter"):
             for f, h in (aj.get(group) or {}).items():
