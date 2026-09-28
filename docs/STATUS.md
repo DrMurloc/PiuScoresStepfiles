@@ -718,7 +718,7 @@ overlay: a change to gate code, landed the same way.
 
 ## The second pad (2026-09-28, loop bucket #2, second checkpoint: in progress)
 
-What is measured so far; nothing is certified yet. Tools: `identity.py pad-targets`, `pad-jobs`,
+What is measured so far; nothing is committed as a certification yet. Tools: `identity.py pad-targets`, `pad-jobs`,
 `decode-pad`, `pad-packets`, `pad-reads`, `pad-settle` (docs/TOOLS.md "The second pad"). A second-pad
 certification needs three independent references - the count, a blind seeded ball read, and the pad's
 own notes after one decode - and lands as `certify` rows in `sources/second-pad-2026-09-28.json`, an
@@ -749,11 +749,15 @@ evidence, and all 80 pads read their target's type and Phoenix 1 level: 80 of 80
 ball reference passes for all 80; each waits on its pad's decode. The reads verify; nothing is fitted to
 them.
 
-**Blind batch p2** (built, not yet read): the other 73 pads, 19 sheets - 16 of 4 videos (8 crops, 4
+**Blind batch p2** (read 2026-09-28): the other 73 pads, 19 sheets - 16 of 4 videos (8 crops, 4
 seeds) and 3 of 3 (6 crops, 3 seeds) - with `--balanced` (the first build, never sent, filled sheets in
 turn and left FnYLV1xxiOM alone without a second seed; it is kept in `work/identity-1-scratch/p2-unsent/`).
 Every p2 certified side can seed (the 15 whose levels differ were all in p1); no video is in both
-batches. The predictions were written with the packets.
+batches. The predictions were written with the packets. **Read** (`work/identity/reads-p2.json`,
+answers in `work/blind-answers/identity-1/p2.json`): all 38 readers valid - every seed answered right,
+nothing opened outside a packet - and both readers of each sheet gave the same answer on all 73 items
+and all 73 seeds (one reader said "likely" rather than "sure" on 3 items and 4 seeds; no two answers
+differ). 73 of 73 predictions hit. With p1, the ball reference passes for all 153 ready pads; none contradicts its count.
 
 **Guard 1's null, measured** (`work/identity/cross-song-2026-09-28.json`, run `identity-1-crosssong3`,
 CPU only): 40 cached passes of exact charts on their own block (own F1 0.866 to 0.999, median 0.974),
@@ -777,6 +781,15 @@ whose job just finished asks for the freed slot in the same step, before any pro
 can, so the runs that held slots first keep them until their queues drain (an in-process
 `decode_slot` tool waited over 35 minutes for one). A first-come-first-served pool is staged for the
 owner (`work/identity-1-scratch/owner/supervise-slot-fairness.patch`, with a selftest case).
+`identity-1-pad-dash` decoded its three pads in 3 to 5 minutes each once it held a slot (02:21 to
+02:36); at 02:42 the main run had 10 of 159 done (7 decoded, the 3 dash ids failed as expected) and one
+launch in the 16 minutes before - the pace is the pool's, not the decode's.
+
+**Interim settle** (02:40, both reads, `pad-settle` without `--out`): 4 pads pass all three references
+and would be `certify` rows, each exact on acceptance - Cutie Song S15 (-1ObS9u0zz4 1p, 615; F1 0.948,
+runner-up 0.259), Kugutsu S23 (-gyVSwblR50 1p, 1,452; 0.975, 0.287), Chicken Wing S20 (-m6ktKDrK1w 1p,
+1,170; 0.991, 0.300) and XX OPENING - SHORT CUT - S3 (0-ihickoY9M 1p, 56; 1.000, 0.310); 149 wait on
+their decode, none has failed a reference yet.
 
 **The six mis-leveled pads, settled by their notes** (`work/identity/decide-2026-09-28.json`; each map
 row already carries the played chart's chartId, whose catalog count is the certified total). Four
@@ -811,6 +824,21 @@ synthetic row plus two faulty probes: the population without an overlay is uncha
 749 exact, 629 PROTECTED), with it 1,643 certified and 891 exact (+142, all PROTECTED: each block was
 exact at the import), every target ENTERED and nothing else moved, and both probes applied nothing. That
 is the ceiling if every pad passed; the real rows are whatever the three references let through.
+
+**The landing, re-drilled on merge round 1's combined rails patch** (`work/identity-1-scratch/drill3/`,
+run `identity-1-drill3`, CPU only, gates 14 s each from the cache). Clone of `loops/merge-r1` +
+`merge-r1-combined.patch`, then the owner's round-1 steps (skins freeze, Phantom S18 / Vook S10 review,
+09-27 acceptance, `conflicts --write`): 1,506 certified, 779 exact, 659 PROTECTED, oracle
+a90d9a0628b7 - the orchestrator's numbers. Merging this branch there (one conflict each in
+`corpus_map.py`, the overlay list beside the combined comment, and STATUS) with the 4 interim rows as
+a stand-in second-pad file: every grade refuses, since `check_lists` finds three overlays in corpus_map
+and one in the rails. With `identity-round2.on-combined.patch` (ORACLE_IDENTITY names both new files;
+`freeze --accept-identity` takes names): the merge gates 779 -> 779 (inert), the grade's population
+equals corpus_map's, all three files are owner-only, `freeze` changes nothing, a bad name is refused;
+review (Final Audition 3 S5, Solitary S6) PASS +0; the 09-28 overlay by name PASS 779 -> 783 (4
+GAINED); the second-pad file by name PASS 783 -> 787 (4 ENTERED-EXACT); `conflicts --write` 13 -> 11,
+PASS +0; the round whole from the review commit PASS +8; from before the review the gate halts on the
+two conflict charts, by design. No ship was audited: every block that became exact is the import's.
 
 **The verifier's three minors from the first checkpoint, fixed.** (1) Guard 1 (a title for every re-key)
 is not applied to the note-driven re-keys, and why is now measured, not argued: `identity.py cross-song`

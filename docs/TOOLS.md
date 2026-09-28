@@ -1047,12 +1047,21 @@ refused.
 
 `IDENTITY_OVERLAYS` lists three files since 2026-09-28: `identity-overlay-2026-09-27.json`,
 `identity-overlay-2026-09-28.json` (rows the second checkpoint settled) and `second-pad-2026-09-28.json`
-(below). Each is accepted on its own: the follow-up patch
-(`work/identity-1-scratch/owner/identity-second-pad-corpus_grade.patch`, on top of the identity patch)
-makes it `freeze --accept-identity [PATH ...]` - every overlay present, or only the ones named - and
-makes only the *accepted* overlays owner-only in `loopcommit`. Without that second change no loop could
-ever commit a new overlay file once `IDENTITY_OVERLAYS` names it, although an unaccepted overlay is
-inert everywhere and changes nothing the gate judges.
+(below). Merge round 1's combined rails patch (`work/owner-list/merge-r1-combined.patch`) supersedes
+both identity patches: its `ORACLE_IDENTITY` must name exactly corpus_map's list (`check_lists` refuses
+to grade otherwise), and every file it names is owner-only in `loopcommit` whether or not the manifest
+lists it yet. So the round that merges these two files needs the rails to name them, and from then on
+no loop commits to them - the second-pad file must be final on this branch before that merge. The
+staged `work/identity-1-scratch/owner/identity-round2.on-combined.patch` (corpus_grade only) adds both
+to `ORACLE_IDENTITY` and lets `freeze --accept-identity [PATH ...]` take names - every overlay present
+when none is named, as before - so each file is accepted on its own evidence. Drilled on
+merge-r1 + the combined patch + this branch (`work/identity-1-scratch/drill3/drill3.py`, 2026-09-28,
+a stand-in second-pad file of the 4 rows then passing): without the patch every grade refuses (corpus_map
+names three overlays, the rails one); with it the merge gates 779 -> 779, the population the grade
+reads equals corpus_map's (1,506), all three files are owner-only, a bad name is refused; the review
+(Final Audition 3 S5, Solitary S6 out of ORACLE_CONFLICT), the 09-28 acceptance (+4 GAINED) and the
+second-pad acceptance (+4 ENTERED-EXACT) each pass as oracle passes, 779 -> 787, and from before the
+review the gate halts on those two conflict charts, as it must.
 
 **Guard 1 and the note-driven re-keys** (`identity.py cross-song --report R --out F [--passes N]
 [--songs K]`). The bucket's guard 1 limits a re-key to charts of the song whose title is on screen,
