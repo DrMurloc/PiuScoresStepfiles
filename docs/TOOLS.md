@@ -922,6 +922,52 @@ reason a worklist logs when it skips one (extract_repair, tick_repair, batch_rep
 lattice_reauthor all check it). `footage_corrupt_reason(vid, band)` reads
 `sources/footage-corrupt.json`. `tag_of(key)` is `extract_repair.block_tag`'s rule.
 
+## The synthetic render sandbox (bucket #7)
+
+**`render_sim.py plan [--dry-run]`** / **`register --rev R [--note T]`** / **`render --rev R --chart C`** /
+**`jobs --rev R --set dev|holdout --out F`** / **`report --rev R [--set dev|holdout] [--json F]`** /
+**`look --rev R`** / **`chain`**
+Draws a chart the repo already has into real frames of the video it was certified on, and reads the
+render back through the extractor, so a question no count can settle - where a hold's tail is, which
+column a jump arrow is in, whether a dense stretch was read note for note - has a truth that is
+exact by construction. A render is the video's own frames with the chart's own objects taken out and
+synthetic ones drawn in their place:
+- **positions** follow the `.ssc` as StepMania draws it: the song beat from BPMS/STOPS/DELAYS/WARPS
+  (the converter's own arithmetic - `Timing` reproduces its row times to 6e-12 s on all 313 tune
+  charts), the displayed beat from SCROLLS, SPEEDS tweened in time. One scroll speed (pixels per
+  displayed beat) and one clock are fitted to the real sprite pass's peaks, plus a per-frame clock
+  correction from the same peaks, because a recording that duplicates a frame and later drops one
+  runs a whole frame off any straight line in between (1949 D22, 49.5-57.7 s). A note's centre is on
+  the receptor's at its chart time.
+- the **background** is the real frame; every pixel the chart's own notes, bodies, tail ends and
+  receptor responses cover (by the same model, with a margin) is the same pixel in the nearest
+  clear frames before and after, interpolated in time (`Pipe`). Everything else - BGA, judgement
+  words, the counter, the screens outside the chart - is untouched.
+- the **sprites** are harvested from the same video (`harvest`): each column's note, tail end and
+  hold body (scrolling and held), and the receptor's response to a hit, a held hold and a release,
+  each a per-pixel affine appearance `C = P + g * B` solved by least squares over real instances
+  against the cleaned background (`solve_affine`). Notes are cut where the real pass found them.
+- the render reaches the extractor as its video: `note_extract._read` runs as production does, with
+  `sprite_frames` handed a `RenderCap` (the real capture's timestamps, rendered frames) and
+  `receptors.save_scan` stubbed. Until bucket #5's `post_decode()` is merged this IS the post-decode
+  path. The real side is checked every time: `_read` over the real pass must return the bench
+  record's notes exactly (`real_same_as_bench`).
+
+`plan` freezes `sources/sandbox/plan-v1.json` before anything is graded: bucket #5's manifest v1
+(its tune split only - sprites and backgrounds come from dev videos, and a chart is only ever drawn
+into its own video), a salted split by the bench's component into dev and holdout, 20 charts of each
+(four per quintile of real F1, one per component), and the gate: on the holdout, Spearman of
+per-chart render F1 against real F1 >= 0.7, and each of the tail-cap, seen-twice and >45 ms shares
+of extras within 0.10 of real's; a failed render scores zero; at most three renderer revisions and
+one held-out look each. `register` stamps a revision (every renderer function and constant);
+records live under `work/sandbox/<rev>.<stamp>/` and a changed renderer never reads an old one.
+`render` is one chart, one supervised job (it decodes the video twice: harvest, render; a slot);
+it runs under `forbid_writes` into its own record folder. `report` prints dev freely and holdout
+only after `look`, which is logged in `sources/sandbox/runs.jsonl` (hash-chained; `chain` checks it).
+
+**Synthetic numbers never enter a ship, a certification or a credit.** They are reported in their
+own column, and no tool reads a render record except this one.
+
 ## Reading footage
 
 **`combo_reader.py --scan <vid> side=<L|R|C> [atlas=tools/atlas-combo-p2]`**

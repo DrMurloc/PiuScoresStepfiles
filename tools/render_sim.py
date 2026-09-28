@@ -85,18 +85,29 @@ BENCH_SHA = "a887d2be48da9f1b03b32157ff88def7f6ebf14c1ebe566e34c417b2d6a9d26e"
 BASELINE_KEY = "21672f3b79026df3"    # bench records of the original extractor (= main's _read)
 TOL = 0.045
 
-LOOK = 60             # frames of lookahead the background keeps (a masked pixel is interpolated
-                      # between its last clean value and its next one within this many frames)
+LOOK = 60             # frames: the background's next clear frame is looked for LOOK to 2*LOOK ahead
 MARGIN = 6            # px around every real object the background removes, plus the model's p95 error
-EV_TAP = (-6, 14)     # frames around a judged note's hit the receptor response is modelled over
-EV_TAIL = (-2, 12)    # and around a release
-HELD_FROM = 15        # frames after a hold's head is hit from which the receptor is "held"
-ISO_OWN = 20          # frames: a harvested hit has no other event in its column this close
-ISO_NEXT = 6          # nor in a neighbouring column this close (explosion spill)
-CAP_NOTE = 160        # instances kept per column for a sprite
-CAP_EVENT = 24        # instances kept per (kind, panel, frame offset) for a receptor response
-MIN_EVENT = 8         # fewer than this and the model falls back (all panels, then a tap's, then none)
+REAL_REACH = 80       # px: a real pass peak this close to a note the model places is that note, removed too
+# The receptor's response to a hit, measured on the real scans of dev charts (the flash level around
+# isolated taps): it rises 2-4 frames after the hit, holds a plateau to about +16, drops, bumps again
+# around +20..+26 and is back at rest by about +30. The window covers all of it.
+EV_TAP = (-6, 32)     # frames around a judged note's hit the receptor response is modelled over
+EV_TAIL = (-2, 32)    # and around a release
+TRACK_OWN = 38        # frames: a harvested response has no other event in its column this close
+TRACK_NEXT = (6, 20)  # nor one in a neighbouring column from 6 frames before to 20 after (spill)
+CAP_TRACK = 12        # response tracks kept per (kind, panel)
+MIN_TRACKS = 4        # fewer than this and the panel falls back to every panel's tracks
+CAP_NOTE = 60         # instances kept per (column, field band, beat phase) for a note
+MIN_NOTE = 12         # fewer than this and the note model falls back (any phase, then any band)
+# Where in the field a note is changes how it reads: on the dev charts' real passes a note's best
+# correlation drops from 0.83-0.94 near the receptor and at the bottom to 0.49-0.81 in the rows
+# where the judgement word and the combo are drawn over it. And a note's picture can move with the
+# beat (Set Me Up S14: median correlation 0.67-0.92 by eighth of a beat). So the note is modelled
+# per band of the field and per quarter beat.
+NOTE_BANDS = (60, 210)  # box-top strip rows splitting the field into near / middle / far
+PHASES = 4            # beat-phase bins
 BODY_SLAB = 12        # rows of hold body per harvested instance
+CAP_BODY = 160        # instances kept per column and state for a hold body, and for a tail end
 
 
 def die(msg, code=2):
@@ -372,6 +383,7 @@ class Model:
         self.rx0 = max(0, self.xs[0] - int(self.pitch))
         self.rx1 = self.xs[-1] + int(self.pitch)
         self.peaks = pass_peaks(scored)
+        self.real_peaks = self.peaks
         self.dt = np.zeros(len(self.ts))
         self.calib = self.calibrate()
         self.dt = self.frame_clock(self.calib["astar"], self.calib["ppb"])
@@ -396,6 +408,7 @@ class Model:
         dt = np.concatenate([self.dt, np.full(extra, self.dt[-1] if len(self.dt) else 0.0)])
         self.tstar = self.astar + self.b * tt + dt
         bs = self.timing.beat_of_time(self.tstar)
+        self.Bs = bs
         self.Ds = self.timing.displayed(bs)
         self.SP = self.timing.speed(bs, self.tstar)
         # a judged object's hit frame: the first frame whose chart time reaches it
@@ -505,12 +518,15 @@ class Model:
                 prefix + "res_med": float(np.median(near)) if len(near) else None,
                 prefix + "res_p95": float(np.percentile(near, 95)) if len(near) else None}
 
-    def frame_clock(self, astar, ppb, win=31, reach=24.0):
+    def frame_clock(self, astar, ppb, win=31, reach=24.0, spread=0.008, cap=0.04):
         """The footage's own clock, frame by frame: a recording that duplicates a frame and later drops
         one runs a whole frame off any straight line in between (1949 D22 sits 15.6 px - one frame at
         its scroll speed - off from 49.5 s to 57.7 s). Each frame's residual against the model (the
         median over the notes on screen, nearest peak within `reach` px) becomes a time correction,
-        a running median over `win` frames, held across frames with no notes."""
+        a running median over `win` frames, held across frames with no notes. Only a frame whose notes
+        AGREE on it counts (interquartile spread under `spread` s, two notes or more): a clock error
+        moves every note by the same time, a visual effect the model does not know (Galaxy Collapse
+        D24 after its SPEEDS 999, 35 px off) moves them by different amounts and is not a clock."""
         n = len(self.ts)
         ii, nn, AA = self._pairs(astar, ppb, self.K, margin=4)
         d, obs = self._nearest(ii, nn, AA)
@@ -528,8 +544,11 @@ class Model:
         fr, dt_pair = fr[order], dt_pair[order]
         bounds = np.searchsorted(fr, np.arange(n + 1))
         for i in range(n):
-            if bounds[i + 1] > bounds[i]:
-                per[i] = np.median(dt_pair[bounds[i]:bounds[i + 1]])
+            if bounds[i + 1] - bounds[i] >= 2:
+                v = dt_pair[bounds[i]:bounds[i + 1]]
+                q1, q3 = np.percentile(v, [25, 75])
+                if q3 - q1 < spread:
+                    per[i] = np.median(v)
         have = np.nonzero(~np.isnan(per))[0]
         if not len(have):
             return np.zeros(n)
@@ -538,7 +557,7 @@ class Model:
         pad = np.concatenate([np.full(half, filled[0]), filled, np.full(half, filled[-1])])
         from numpy.lib.stride_tricks import sliding_window_view
         sm = np.median(sliding_window_view(pad, win), axis=1)
-        return np.clip(-sm, -0.1, 0.1)
+        return np.clip(-sm, -cap, cap)
 
     def _g(self, nn, tt):
         bs = self.timing.beat_of_time(tt)
@@ -557,42 +576,45 @@ class Model:
             ev[c].sort()
         self.events = dict(ev)
         self.ev_frames = {c: [e[0] for e in v] for c, v in ev.items()}
+        hc = collections.defaultdict(list)
+        for h in range(len(self.h_col)):
+            hc[int(self.h_col[h])].append((int(self.h_hit[h]), int(self.h_rel[h]), h))
+        self.col_holds = {c: sorted(v) for c, v in hc.items()}
+        self.col_hold_hits = {c: [x[0] for x in v] for c, v in self.col_holds.items()}
 
-    def event_at(self, i, c):
-        """The receptor's state in column c at frame i: (kind, k, event frame) with k frames since the
-        event (a hit, a held hold, a release), or None. The latest event already under way wins; else
-        the nearest one to come."""
+    def active(self, i, c):
+        """The receptor's state in column c at frame i, oldest first: a hold held past its head's
+        response ("held"), then every hit or release whose response window covers frame i, each as
+        (kind, k frames since it, its frame, hold index)."""
+        out = []
+        hits = self.col_hold_hits.get(c)
+        if hits:
+            j = bisect.bisect_right(hits, i - EV_TAP[1] - 1) - 1
+            if j >= 0:
+                hit, rel, h = self.col_holds[c][j]
+                if i < rel + EV_TAIL[0]:
+                    out.append(("held", i - hit, hit, h))
         v = self.events.get(c)
-        if not v:
-            return None
-        fr = self.ev_frames[c]
-        j = bisect.bisect_right(fr, i - min(EV_TAP[0], EV_TAIL[0]))
-        ahead = None
-        for q in range(j - 1, -1, -1):
-            f, kind, h = v[q]
-            k = i - f
-            lo, hi = EV_TAIL if kind == "tail" else EV_TAP
-            if kind == "head" and k > hi:
-                if i < self.h_rel[h] + EV_TAIL[0]:
-                    return ("held", k, f)
-                break
-            if lo <= k <= hi:
-                if k >= 0:
-                    return (kind, k, f)
-                if ahead is None or k > ahead[1]:
-                    ahead = (kind, k, f)
-            elif k > hi:
-                break
-        return ahead
+        if v:
+            fr = self.ev_frames[c]
+            for q in range(bisect.bisect_left(fr, i - max(EV_TAP[1], EV_TAIL[1])),
+                           bisect.bisect_right(fr, i - min(EV_TAP[0], EV_TAIL[0]))):
+                f, kind, h = v[q]
+                lo, hi = EV_TAIL if kind == "tail" else EV_TAP
+                if lo <= i - f <= hi:
+                    out.append((kind, i - f, f, h))
+        return out
 
-    def isolated(self, c, f, own=ISO_OWN, nxt=ISO_NEXT, allow=()):
-        """No other event within `own` frames of frame f in column c, nor within `nxt` in a
-        neighbouring column. `allow` names frames in column c that do not count (the hold's own)."""
-        for cc, win in ((c, own), (c - 1, nxt), (c + 1, nxt)):
+    def quiet(self, c, f, own, nxt, nxt_lo=0):
+        """No other event in column c within `own` frames of frame f, and none in a neighbouring
+        column from f - nxt_lo to f + nxt."""
+        fr = self.ev_frames.get(c) or []
+        for j in range(bisect.bisect_left(fr, f - own), bisect.bisect_right(fr, f + own)):
+            if fr[j] != f:
+                return False
+        for cc in (c - 1, c + 1):
             fr = self.ev_frames.get(cc) or []
-            for j in range(bisect.bisect_left(fr, f - win), bisect.bisect_right(fr, f + win)):
-                if cc == c and (fr[j] == f or fr[j] in allow):
-                    continue
+            if bisect.bisect_right(fr, f + nxt) > bisect.bisect_left(fr, f - nxt_lo):
                 return False
         return True
 
@@ -616,10 +638,10 @@ class Model:
                 holds.append((int(self.h_col[h]), float(ah), float(At[h]), bool(held)))
                 if held and self.h_note[h] >= 0:
                     vis[self.h_note[h]] = False
-        notes = [(int(self.n_col[k]), float(A[k])) for k in np.nonzero(vis)[0]]
+        notes = [(int(self.n_col[k]), float(A[k]), int(k)) for k in np.nonzero(vis)[0]]
         for c, ah, at, held in holds:
             if held:
-                notes.append((c, ah))
+                notes.append((c, ah, -1))
         return notes, holds
 
     def roi_row(self, s):
@@ -637,16 +659,27 @@ class Model:
             c0, c1 = max(0, int(c0)), min(W, int(c1))
             if r1 > r0 and c1 > c0:
                 m[r0:r1, c0:c1] = True
-        for c, a in notes:
+        near = collections.defaultdict(list)
+        for c, a, _k in notes:
             r = self.roi_row(a)
             cx = self.x0[c] - self.rx0
             box(r - margin, r + self.th + margin, cx - margin, cx + self.tw + margin)
+            near[c].append(a)
+        # where the model and the footage part ways (a visual effect it does not know), the real note
+        # is wherever the real pass found it: every real peak near a note the model places is removed too
+        if i < len(self.real_peaks):
+            for c, lst in near.items():
+                cx = self.x0[c] - self.rx0
+                for a in self.real_peaks[i, c]:
+                    if a == a and any(abs(a - b) <= REAL_REACH for b in lst):
+                        r = self.roi_row(float(a))
+                        box(r - margin, r + self.th + margin, cx - margin, cx + self.tw + margin)
         for c, ah, at, held in holds:
             cx = self.x0[c] - self.rx0
             box(self.roi_row(min(ah, at)) - margin, self.roi_row(max(ah, at)) + 1.5 * self.th + margin,
                 cx - margin, cx + self.tw + margin)
         for c in range(self.ncols):
-            if self.event_at(i, c) is not None:
+            if self.active(i, c):
                 cx = self.xs[c] - self.rx0
                 box(0, self.s0 - self.ry0 + 8, cx - self.rw - margin, cx + self.rw + margin)
         return m
@@ -666,11 +699,12 @@ class Pipe:
     def __init__(self, cap, M, margin):
         self.cap, self.M, self.margin = cap, M, margin
         H, W = M.ry1 - M.ry0, M.rx1 - M.rx0
-        n = LOOK + 1
+        n = 2 * LOOK
         self.ring = np.zeros((n, H, W, 3), np.uint8)
         self.ringm = np.zeros((n, H, W), bool)
         self.ringt = np.zeros(n)
         self.meta = collections.deque()
+        self.nxt = {}
         self.n_read, self.eof = 0, False
         self.last_val = np.zeros((H, W, 3), np.uint8)
         self.last_t = np.zeros((H, W))
@@ -679,7 +713,7 @@ class Pipe:
 
     def _fill(self):
         M = self.M
-        while not self.eof and len(self.meta) < LOOK + 1:
+        while not self.eof and len(self.meta) < 2 * LOOK:
             pos = self.cap.get(cv2.CAP_PROP_POS_MSEC)
             ok, f = self.cap.read()
             if not ok or f is None:
@@ -687,49 +721,71 @@ class Pipe:
                 break
             i = self.n_read
             self.n_read += 1
-            s = i % (LOOK + 1)
+            s = i % (2 * LOOK)
             self.ring[s] = f[M.ry0:M.ry1, M.rx0:M.rx1]
             self.ringm[s] = M.real_mask(i, self.margin)
             self.ringt[s] = M.frame_t(i)
             self.meta.append((pos, i, f, s))
 
+    def _sweep(self):
+        """Each pixel's next clear frame, for the first LOOK buffered frames: one backward pass over
+        the buffer (LOOK to 2*LOOK frames ahead of each of them)."""
+        cur = np.full(self.ringm.shape[1] * self.ringm.shape[2], -1, np.int16)
+        keep = len(self.meta) if self.eof else LOOK
+        entries = list(self.meta)
+        for k in range(len(entries) - 1, -1, -1):
+            s = entries[k][3]
+            if k < keep:
+                self.nxt[s] = cur.copy()
+            cur = np.where(self.ringm[s].ravel(), cur, np.int16(s))
+
     def peek_pos(self):
-        self._fill()
+        if not self.meta:
+            self._fill()
         return self.meta[0][0] if self.meta else None
 
-    def next(self):
-        self._fill()
+    def head_index(self):
         if not self.meta:
-            return None
+            self._fill()
+        return self.meta[0][1] if self.meta else None
+
+    def next(self, want_clean=True):
+        if not self.meta or self.meta[0][3] not in self.nxt:
+            self._fill()
+            if not self.meta:
+                return None
+            self.nxt.clear()
+            self._sweep()
         pos, i, f, s = self.meta.popleft()
+        nxt = self.nxt.pop(s)
         roi, m, t = self.ring[s].copy(), self.ringm[s], self.ringt[s]
         un = ~m
-        self.last_val[un] = roi[un]
-        self.last_t[un] = t
+        np.copyto(self.last_val, roi, where=un[..., None])
+        np.copyto(self.last_t, t, where=un)
         self.have |= un
+        if not want_clean:
+            return pos, i, f, roi, None
         clean = roi.copy()
-        if m.any():
-            ys, xs = np.nonzero(m)
-            self.masked_px += len(ys)
-            val = roi[ys, xs].astype(np.float32)
-            hl = self.have[ys, xs]
-            lv = self.last_val[ys, xs].astype(np.float32)
-            lt = self.last_t[ys, xs]
-            slots = [e[3] for e in self.meta]
-            if slots:
-                free = ~np.stack([self.ringm[q][ys, xs] for q in slots])
-                has = free.any(axis=0)
-                sl = np.asarray(slots)[free.argmax(axis=0)]
-                nv = self.ring[sl, ys, xs].astype(np.float32)
-                nt = self.ringt[sl]
-            else:
-                has = np.zeros(len(ys), bool)
-                nv, nt = val, np.full(len(ys), t)
+        fi = np.flatnonzero(m)
+        if len(fi):
+            n = len(fi)
+            self.masked_px += n
+            nslots = self.ring.shape[0]
+            val = roi.reshape(-1, 3)[fi].astype(np.float32)
+            hl = self.have.ravel()[fi]
+            lv = self.last_val.reshape(-1, 3)[fi].astype(np.float32)
+            lt = self.last_t.ravel()[fi]
+            # the next frame in which each masked pixel is clear (the block sweep's answer)
+            nsl = nxt.take(fi).astype(np.intp)
+            has = nsl >= 0
+            nsl = np.where(has, nsl, 0)
+            nv = self.ring.reshape(nslots, -1, 3)[nsl, fi].astype(np.float32)
+            nt = self.ringt[nsl]
             both = hl & has
             w = np.clip((t - lt) / np.maximum(nt - lt, 1e-6), 0.0, 1.0)[:, None]
             interp = lv + w * (nv - lv)
             val = np.where(both[:, None], interp, np.where(hl[:, None], lv, np.where(has[:, None], nv, val)))
-            clean[ys, xs] = np.clip(np.rint(val), 0, 255).astype(np.uint8)
+            clean.reshape(-1, 3)[fi] = np.clip(np.rint(val), 0, 255).astype(np.uint8)
         return pos, i, f, roi, clean
 
 
@@ -784,16 +840,35 @@ def paste(canvas, r, c, P, g):
 
 
 class Look:
-    """What the chart's objects look like on this video: each column's note, tail end and hold body
-    (scrolling and held), and the receptor's response to a hit, a held hold and a release."""
+    """What the chart's objects look like on this video: each column's note (per band of the field and
+    quarter beat), tail end and hold body (scrolling and held), and the receptor's response to a hit,
+    a held hold and a release - a mean response per frame of the window plus real instances of it
+    (tracks), one of which each rendered event takes its deviation from."""
 
     def __init__(self, M):
         self.M = M
-        self.note, self.tail, self.body, self.ev = {}, {}, {}, {}
+        self.note, self.tail, self.body, self.ev, self.tracks = {}, {}, {}, {}, {}
+        self.note_res = {}
+        self.ones_note = np.ones((M.th, M.tw), np.float32)
         self.counts = {}
         self.fallbacks = collections.Counter()
-        h, w = M.s0 - M.y0, 2 * M.rw
-        self.ident = (np.zeros((h, w, 3), np.float32), np.ones((h, w), np.float32))
+
+    @staticmethod
+    def band(a):
+        return 0 if a < NOTE_BANDS[0] else (1 if a < NOTE_BANDS[1] else 2)
+
+    def phase(self, i):
+        return int(np.floor((self.M.Bs[i] % 1.0) * PHASES)) % PHASES
+
+    def note_model(self, c, a, i):
+        b, p = self.band(a), self.phase(i)
+        other = c + 5 if c < 5 else c - 5
+        for cc in (c, other):
+            for key in ((cc, b, p), (cc, b, None), (cc, None, None)):
+                s = self.note.get(key)
+                if s is not None:
+                    return key, s
+        return None, None
 
     def draw(self, canvas, i, r_off=0, c_off=0):
         """Hold bodies, tail ends, then notes, onto a canvas whose [0, 0] is ROI (r_off, c_off)."""
@@ -815,118 +890,152 @@ class Look:
             t = self.tail.get(c)
             if t is not None:
                 paste(canvas, M.roi_row(at - M.th / 2.0) - r_off, M.x0[c] - M.rx0 - c_off, *t)
-        for c, a in sorted(notes, key=lambda x: -x[1]):
-            s = self.note.get(c)
-            if s is not None:
-                paste(canvas, M.roi_row(a) - r_off, M.x0[c] - M.rx0 - c_off, *s)
+        for c, a, ident in sorted(notes, key=lambda x: -x[1]):
+            key, s = self.note_model(c, a, i)
+            if s is None:
+                continue
+            r, cc = M.roi_row(a) - r_off, M.x0[c] - M.rx0 - c_off
+            paste(canvas, r, cc, *s)
+            res = self.note_res.get(key)
+            if res is not None and len(res) and ident >= 0:
+                R_ = res[(ident * 7919 + self.band(a) * 131) % len(res)]
+                paste(canvas, r, cc, R_.astype(np.float32), self.ones_note)
 
-    def event_model(self, ev, c):
-        kind, k, _f = ev
+    def event_model(self, kind, k, c):
         p = c % 5
-        if kind == "held":
-            chain = [("held", p, 0), ("held", -1, 0)]
-        elif kind == "head":
-            chain = [("head", p, k), ("head", -1, k), ("tap", p, k), ("tap", -1, k)]
-        else:
-            chain = [(kind, p, k), (kind, -1, k)]
+        chain = [(kind, p), (kind, -1)] + ([("tap", p), ("tap", -1)] if kind == "head" else [])
         for key in chain:
-            if key in self.ev:
-                return self.ev[key]
-        self.fallbacks["identity"] += 1
-        return self.ident
+            m = self.ev.get(key + (0 if kind == "held" else k,))
+            if m is not None:
+                return key, m
+        return None, None
 
     def receptors(self, canvas, i, r_off=0, c_off=0):
+        """Every response under way in each column, oldest first: the mean response at its frame of
+        the window, plus the deviation one real instance of it showed there."""
         M = self.M
         for c in range(M.ncols):
-            ev = M.event_at(i, c)
-            if ev is not None:
-                paste(canvas, M.y0 - M.ry0 - r_off, M.xs[c] - M.rw - M.rx0 - c_off, *self.event_model(ev, c))
+            for kind, k, f, h in M.active(i, c):
+                key, m = self.event_model(kind, k, c)
+                if m is None:
+                    self.fallbacks["none:" + kind] += 1
+                    continue
+                P, g = m
+                r, cc = M.y0 - M.ry0 - r_off, M.xs[c] - M.rw - M.rx0 - c_off
+                paste(canvas, r, cc, P, g)
+                tr = self.tracks.get(key)
+                if tr:
+                    res = tr[(f * 7919 + c * 104729) % len(tr)]
+                    kk = k - (EV_TAIL[0] if kind == "tail" else EV_TAP[0]) if kind != "held" else (k % len(res))
+                    if 0 <= kk < len(res) and res[kk] is not None:
+                        paste(canvas, r, cc, res[kk].astype(np.float32), np.ones(res[kk].shape[:2], np.float32))
 
 
 def harvest(M, margin, path, log=None):
     """One decode: every instance of every object the model can place cleanly, cut from the real
     frame and from the background with the chart taken out, then the appearance solved per pixel."""
-    M_ = M
     res = Reservoir()
     cap = _REAL_CAP[0](path)
-    pipe = Pipe(cap, M_, margin)
-    last = int(min(len(M_.ts), max([0] + [int(x) for x in M_.h_rel] + [int(x) for x in M_.n_hit]) + 40))
-    th, tw = M_.th, M_.tw
-    tap_idx = np.nonzero(M_.n_judged & ~M_.n_isHead)[0]
+    pipe = Pipe(cap, M, margin)
+    last = int(min(len(M.ts), max([0] + [int(x) for x in M.h_rel] + [int(x) for x in M.n_hit]) + EV_TAP[1] + 8))
+    th, tw = M.th, M.tw
+    tap_idx = np.nonzero(M.n_judged & ~M.n_isHead)[0]
+    r0, r1 = M.y0 - M.ry0, M.s0 - M.ry0
+    # response tracks: an event whose whole window is clear of other events in its column
+    starts = collections.defaultdict(list)
+    for c, v in M.events.items():
+        for f, kind, h in v:
+            lo, hi = EV_TAIL if kind == "tail" else EV_TAP
+            if M.quiet(c, f, TRACK_OWN, TRACK_NEXT[1], TRACK_NEXT[0]):
+                starts[f + lo].append((c, f, kind, lo, hi))
+    open_tracks = []
     t0 = time.time()
     while True:
-        got = pipe.next()
-        if got is None:
+        hi_ = pipe.head_index()
+        if hi_ is None or hi_ >= last:
             break
-        pos, i, f, roi, clean = got
-        if i >= last:
-            break
-        t = M_.tstar[i]
-        A = M_.A(M_.n_D, i)
-        notes, holds = M_.objects(i)
+        sampled = hi_ % 3 == 0
+        want = sampled or bool(open_tracks) or hi_ in starts
+        got = pipe.next(want_clean=want)
+        pos, i, f_, roi, clean = got
+        if not want:
+            continue
+        t = M.tstar[i]
+        A = M.A(M.n_D, i)
+        notes, holds = M.objects(i)
         bycol = collections.defaultdict(list)
-        for c, a in notes:
+        for c, a, _k in notes:
             bycol[c].append((a, a + th))
         for c, ah, at, held in holds:
             bycol[c].append((min(ah, at) + th / 2.0, max(ah, at) + 1.5 * th))
+        ph = int(np.floor((M.Bs[i] % 1.0) * PHASES)) % PHASES
         # notes: judged taps, clear of everything else in their column, cut where the real pass found them
         at_ = A[tap_idx]
-        sel = tap_idx[(t < M_.n_t[tap_idx]) & (at_ >= 4) & (at_ <= M_.strip_h - th - 4) & ((i - M_.n_hit[tap_idx]) % 3 == 0)]
+        sel = tap_idx[(t < M.n_t[tap_idx]) & (at_ >= 4) & (at_ <= M.strip_h - th - 4)] if sampled else tap_idx[:0]
         for k in sel:
             a = A[k]
-            c = int(M_.n_col[k])
+            c = int(M.n_col[k])
             if sum(1 for lo, hi in bycol[c] if hi > a - 8 and lo < a + th + 8) > 1:
                 continue
-            pk = M_.peaks[i, c] if i < len(M_.peaks) else np.array([np.nan])
+            pk = M.peaks[i, c] if i < len(M.peaks) else np.array([np.nan])
             d = np.abs(pk - a)
             if not np.any(d <= 5):
                 continue
             row = int(pk[int(np.nanargmin(d))])
-            r = M_.roi_row(row)
-            cx = M_.x0[c] - M_.rx0
-            res.add(("note", c), CAP_NOTE, (roi[r:r + th, cx:cx + tw].copy(), clean[r:r + th, cx:cx + tw].copy()))
+            r = M.roi_row(row)
+            cx = M.x0[c] - M.rx0
+            res.add(("note", c, Look.band(a), ph), CAP_NOTE, (roi[r:r + th, cx:cx + tw].copy(), clean[r:r + th, cx:cx + tw].copy()))
         # tail ends and hold bodies of judged holds
         for c, ah, at, held in holds:
-            cx = M_.x0[c] - M_.rx0
-            if i % 4 == 0:
+            cx = M.x0[c] - M.rx0
+            if sampled:
                 tr = at - th / 2.0
-                if tr >= 0 and tr + 2 * th <= M_.strip_h and min(ah, at) + th + 8 < tr and \
+                if tr >= 0 and tr + 2 * th <= M.strip_h and min(ah, at) + th + 8 < tr and \
                         sum(1 for lo, hi in bycol[c] if hi > tr - 8 and lo < tr + 2 * th + 8) <= 1:
-                    r = int(round(M_.roi_row(tr)))
-                    res.add(("tail", c), CAP_NOTE, (roi[r:r + 2 * th, cx:cx + tw].copy(), clean[r:r + 2 * th, cx:cx + tw].copy()))
+                    r = int(round(M.roi_row(tr)))
+                    res.add(("tail", c), CAP_BODY, (roi[r:r + 2 * th, cx:cx + tw].copy(), clean[r:r + 2 * th, cx:cx + tw].copy()))
                 lo_ = max(min(ah, at) + th + 4, 0.0)
-                hi_ = min(max(ah, at) - th / 2.0 - 4, M_.strip_h - 1.0)
+                hi_ = min(max(ah, at) - th / 2.0 - 4, M.strip_h - 1.0)
                 if hi_ - lo_ >= BODY_SLAB and sum(1 for lo, hi in bycol[c] if hi > lo_ and lo < hi_) <= 1:
-                    r = int(round(M_.roi_row((lo_ + hi_) / 2.0 - BODY_SLAB / 2.0)))
-                    res.add(("body", c, held), CAP_NOTE,
+                    r = int(round(M.roi_row((lo_ + hi_) / 2.0 - BODY_SLAB / 2.0)))
+                    res.add(("body", c, held), CAP_BODY,
                             (roi[r:r + BODY_SLAB, cx:cx + tw].copy(), clean[r:r + BODY_SLAB, cx:cx + tw].copy()))
-        # the receptor's response, from isolated events
-        r0, r1 = M_.y0 - M_.ry0, M_.s0 - M_.ry0
-        for c in range(M_.ncols):
-            ev = M_.event_at(i, c)
-            if ev is None:
-                continue
-            kind, k, fev = ev
-            if kind == "held":
-                if i % 3 or not M_.isolated(c, i, own=0):
-                    continue
-                key = ("held", c % 5, 0)
+        # the receptor: response tracks, and the steady state of a held hold
+        for c, f, kind, lo, hi in starts.get(i, ()):
+            cx = M.xs[c] - M.rw - M.rx0
+            if 0 <= cx and cx + 2 * M.rw <= roi.shape[1]:
+                open_tracks.append(dict(c=c, f=f, kind=kind, end=f + hi, cx=cx, frames=[]))
+        still = []
+        for tr_ in open_tracks:
+            cx = tr_["cx"]
+            tr_["frames"].append((roi[r0:r1, cx:cx + 2 * M.rw].copy(), clean[r0:r1, cx:cx + 2 * M.rw].copy(), i))
+            if i >= tr_["end"]:
+                res.add(("track", tr_["kind"], tr_["c"] % 5), CAP_TRACK, (tr_["c"], tr_["f"], tr_["frames"]))
             else:
-                allow = ()
-                if kind == "tail":
-                    h = [q for q in range(len(M_.h_col)) if M_.h_col[q] == c and M_.h_rel[q] == fev]
-                    allow = tuple(int(M_.h_hit[q]) for q in h)
-                if not M_.isolated(c, fev, allow=allow):
-                    continue
-                key = (kind, c % 5, k)
-            cx = M_.xs[c] - M_.rw - M_.rx0
-            if cx < 0 or cx + 2 * M_.rw > roi.shape[1]:
-                continue
-            res.add(("ev",) + key, CAP_EVENT, (roi[r0:r1, cx:cx + 2 * M_.rw].copy(), clean[r0:r1, cx:cx + 2 * M_.rw].copy(), i, c))
+                still.append(tr_)
+        open_tracks = still
+        if sampled:
+            for c in range(M.ncols):
+                act = M.active(i, c)
+                if len(act) == 1 and act[0][0] == "held" and M.quiet(c, i, 0, ISO_HELD, ISO_HELD):
+                    cx = M.xs[c] - M.rw - M.rx0
+                    if 0 <= cx and cx + 2 * M.rw <= roi.shape[1]:
+                        res.add(("held", c % 5), CAP_BODY, (roi[r0:r1, cx:cx + 2 * M.rw].copy(), clean[r0:r1, cx:cx + 2 * M.rw].copy(), i, c))
         if log and i % 1800 == 0:
             log("  harvest frame %d/%d (%.0fs)" % (i, last, time.time() - t0))
     cap.release()
-    return solve_look(M_, res, log), res.seen, pipe.masked_px / max(1, pipe.n_read)
+    return solve_look(M, res, log), res.seen, pipe.masked_px / max(1, pipe.n_read)
+
+
+ISO_HELD = 6          # frames: a held-hold sample has no event in a neighbouring column this close
+
+
+def residuals(pairs, P, g):
+    """What each real instance showed beyond the model (an occluding word, the note's own frame of
+    animation, the codec), as int8: a drawn note takes one of these, so it varies as real notes do."""
+    C = np.stack([x[0] for x in pairs]).astype(np.float32)
+    B = np.stack([x[1] for x in pairs]).astype(np.float32)
+    return np.clip(np.rint(C - (P + g[..., None] * B)), -128, 127).astype(np.int8)
 
 
 def solve_look(M, res, log=None):
@@ -934,40 +1043,81 @@ def solve_look(M, res, log=None):
     items = res.items
     counts = {}
     for c in range(M.ncols):
-        for kind, cap_min, g0 in (("note", 12, 0.5), ("tail", 12, 0.5)):
-            got = items.get((kind, c)) or items.get((kind, c + 5 if c < 5 else c - 5)) or []
-            counts["%s%d" % (kind, c)] = len(items.get((kind, c)) or [])
-            if len(got) >= cap_min:
-                P, g = solve_affine([x[0] for x in got], [x[1] for x in got], g0)
-                (L.note if kind == "note" else L.tail)[c] = (P, g)
-            elif kind == "note":
-                L.fallbacks["note%d" % c] += 1
+        allc = []
+        for b in range(3):
+            band = []
+            for p in range(PHASES):
+                got = items.get(("note", c, b, p)) or []
+                counts["note%d.%d.%d" % (c, b, p)] = len(got)
+                band += got
+                if len(got) >= MIN_NOTE:
+                    L.note[(c, b, p)] = solve_affine([x[0] for x in got], [x[1] for x in got], 0.5)
+                    L.note_res[(c, b, p)] = residuals(got, *L.note[(c, b, p)])
+            if len(band) >= MIN_NOTE:
+                L.note[(c, b, None)] = solve_affine([x[0] for x in band], [x[1] for x in band], 0.5)
+                L.note_res[(c, b, None)] = residuals(band, *L.note[(c, b, None)])
+            allc += band
+        if len(allc) >= MIN_NOTE:
+            L.note[(c, None, None)] = solve_affine([x[0] for x in allc], [x[1] for x in allc], 0.5)
+        else:
+            L.fallbacks["note%d" % c] += 1
+        other = c + 5 if c < 5 else c - 5
+        got = items.get(("tail", c)) or items.get(("tail", other)) or []
+        counts["tail%d" % c] = len(items.get(("tail", c)) or [])
+        if len(got) >= MIN_NOTE:
+            L.tail[c] = solve_affine([x[0] for x in got], [x[1] for x in got], 0.5)
         for held in (False, True):
-            got = items.get(("body", c, held)) or items.get(("body", c + 5 if c < 5 else c - 5, held)) \
-                or items.get(("body", c, not held)) or []
+            got = items.get(("body", c, held)) or items.get(("body", other, held)) or items.get(("body", c, not held)) or []
             counts["body%d%s" % (c, "h" if held else "s")] = len(items.get(("body", c, held)) or [])
             if len(got) >= 8:
                 P, g = solve_affine([x[0] for x in got], [x[1] for x in got], 0.5)
                 L.body[(c, held)] = (P.mean(axis=0), g.mean(axis=0))
-    # the receptor's response over the background WITH what the renderer draws there (notes, bodies)
+    # the receptor's response over what the renderer draws there (the background, notes, bodies)
     r_off = M.y0 - M.ry0
-    pooled = collections.defaultdict(list)
+
+    def with_objects(C_, B_, i, c):
+        canvas = B_.astype(np.float32)
+        L.draw(canvas, i, r_off, M.xs[c] - M.rw - M.rx0)
+        return C_, np.clip(np.rint(canvas), 0, 255).astype(np.uint8)
+    by_kind = collections.defaultdict(list)
     for key, lst in items.items():
-        if key[0] != "ev":
-            continue
-        kind, p, k = key[1:]
-        pairs = []
-        for C_, B_, i, c in lst:
-            canvas = B_.astype(np.float32)
-            L.draw(canvas, i, r_off, M.xs[c] - M.rw - M.rx0)
-            pairs.append((C_, canvas))
-        pooled[(kind, -1, k)] += pairs
-        counts["ev:%s:%d:%d" % (kind, p, k)] = len(pairs)
-        if len(pairs) >= MIN_EVENT:
-            L.ev[(kind, p, k)] = solve_affine([x[0] for x in pairs], [x[1] for x in pairs], 1.0)
-    for key, pairs in pooled.items():
-        if len(pairs) >= MIN_EVENT:
-            L.ev[key] = solve_affine([x[0] for x in pairs], [x[1] for x in pairs], 1.0)
+        if key[0] == "track":
+            by_kind[key[1]] += [(key[2], x) for x in lst]
+            counts["tracks:%s:%d" % key[1:]] = len(lst)
+    for kind, tracks in by_kind.items():
+        lo, hi = EV_TAIL if kind == "tail" else EV_TAP
+        prepared = [(p, c, f, [with_objects(C_, B_, i, c) for C_, B_, i in frames]) for p, (c, f, frames) in tracks]
+        groups = {p: [t for t in prepared if t[0] == p] for p in range(5)}
+        short = any(len(groups[p]) < MIN_TRACKS for p in range(5) if any(M.n_col[k] % 5 == p for k in range(len(M.n_col))))
+        groups[-1] = prepared
+        for p, grp in groups.items():
+            if len(grp) < (MIN_TRACKS if p >= 0 else 1):
+                continue
+            n = min(len(t[3]) for t in grp)
+            keep_resid = p >= 0 or short
+            resid = [[None] * n for _ in grp] if keep_resid else None
+            for kk in range(n):
+                Cs = np.stack([t[3][kk][0] for t in grp]).astype(np.float32)
+                Bs = np.stack([t[3][kk][1] for t in grp]).astype(np.float32)
+                P, g = solve_affine(Cs, Bs, 1.0)
+                L.ev[(kind, p, lo + kk)] = (P, g)
+                if keep_resid:
+                    R_ = np.clip(Cs - (P + g[..., None] * Bs), -128, 127).astype(np.int8)
+                    for j in range(len(grp)):
+                        resid[j][kk] = R_[j]
+            if keep_resid:
+                L.tracks[(kind, p)] = resid
+        del prepared, groups
+    held = collections.defaultdict(list)
+    for key, lst in items.items():
+        if key[0] == "held":
+            pairs = [with_objects(C_, B_, i, c) for C_, B_, i, c in lst]
+            held[key[1]] += pairs
+            held[-1] += pairs
+            counts["held:%d" % key[1]] = len(lst)
+    for p, pairs in held.items():
+        if len(pairs) >= MIN_NOTE:
+            L.ev[("held", p, 0)] = solve_affine([x[0] for x in pairs], [x[1] for x in pairs], 1.0)
     L.counts = counts
     return L
 
@@ -1126,10 +1276,11 @@ def grade(notes, fn, holds, fakes, ncols, align=None):
 def renderer_stamp():
     """The renderer as it stands: every function and class that decides what a render holds, and the
     constants they read. A record is keyed by it, so a changed renderer never reads an old render."""
-    consts = dict(LOOK=LOOK, MARGIN=MARGIN, EV_TAP=EV_TAP, EV_TAIL=EV_TAIL, HELD_FROM=HELD_FROM, ISO_OWN=ISO_OWN,
-                  ISO_NEXT=ISO_NEXT, CAP_NOTE=CAP_NOTE, CAP_EVENT=CAP_EVENT, MIN_EVENT=MIN_EVENT, BODY_SLAB=BODY_SLAB)
+    consts = dict(LOOK=LOOK, MARGIN=MARGIN, REAL_REACH=REAL_REACH, EV_TAP=EV_TAP, EV_TAIL=EV_TAIL, TRACK_OWN=TRACK_OWN, TRACK_NEXT=TRACK_NEXT,
+                  CAP_TRACK=CAP_TRACK, MIN_TRACKS=MIN_TRACKS, CAP_NOTE=CAP_NOTE, MIN_NOTE=MIN_NOTE, NOTE_BANDS=NOTE_BANDS,
+                  PHASES=PHASES, BODY_SLAB=BODY_SLAB, CAP_BODY=CAP_BODY, ISO_HELD=ISO_HELD)
     return code_stamp(Timing, chart_objects, pass_peaks, Model, Pipe, solve_affine, Reservoir, paste, Look, harvest,
-                      solve_look, RenderCap, read_through, render_chart) + ":" + digest(consts, 8)
+                      residuals, solve_look, RenderCap, read_through, render_chart) + ":" + digest(consts, 8)
 
 
 def scorer_stamp():
@@ -1177,8 +1328,9 @@ def render_chart(row, rev, stamp, log=print):
         path = os.path.join(ROOT, "videos", row["vid"] + ".mp4")
         look, seen, masked = harvest(M, margin, path, log)
         rec["look"] = dict(counts=look.counts, fallbacks=dict(look.fallbacks), masked_px_per_frame=masked,
-                           notes=sorted(look.note), tails=sorted(look.tail), bodies=sorted("%d%s" % (c, "h" if h else "s") for c, h in look.body),
-                           events=len(look.ev))
+                           notes=sorted(str(k) for k in look.note), tails=sorted(look.tail),
+                           bodies=sorted("%d%s" % (c, "h" if h else "s") for c, h in look.body), events=len(look.ev),
+                           tracks={"%s:%d" % k: len(v) for k, v in look.tracks.items()})
         log("  harvested: notes %d/%d columns, tails %d, bodies %d, receptor models %d (%.0fs)" % (
             len(look.note), M.ncols, len(look.tail), len(look.body), len(look.ev), time.time() - t0))
         holder = {}
@@ -1214,7 +1366,7 @@ def render_chart(row, rev, stamp, log=print):
         rows_r, qs_r = pass_peaks(rp[1], with_q=True)
         rows_0, qs_0 = pass_peaks(got[1], with_q=True)
         diag = {}
-        for name, rows_, qs_ in (("real", rows_0, qs_0), ("render", rows_r, qs_r)):
+        for name, rows_, qs_ in (("real", rows_0, qs_0), ("render", rows_r, qs_r)) if len(rows_r) == len(rows_0) else ():
             M.peaks = rows_
             ii, nn, AA = M._pairs(M.astar, M.ppb, M.K, margin=4)
             d, _ = M._nearest(ii, nn, AA)
@@ -1226,10 +1378,11 @@ def render_chart(row, rev, stamp, log=print):
                               q_median=float(np.nanmedian(q[hit])) if hit.any() else None,
                               peaks_per_frame=float(np.sum(~np.isnan(rows_)) / max(1, len(rows_))))
         rec["diag"] = diag
+        if not rec["ts_equal"]:
+            raise RuntimeError("the render's frames are not the real pass's (%d against %d)" % tuple(rec["frames"]))
         rec["status"] = "OK"
-        log("  render F1 %.4f  frames %s  ts %s  frame recall real %.3f render %.3f (%.0fs)" % (
-            rec["render"]["f1"], rec["frames"], "equal" if rec["ts_equal"] else "DIFFER", diag["real"]["frame_recall"],
-            diag["render"]["frame_recall"], time.time() - t0))
+        log("  render F1 %.4f  frames %s  frame recall real %.3f render %.3f (%.0fs)" % (
+            rec["render"]["f1"], rec["frames"], diag["real"]["frame_recall"], diag["render"]["frame_recall"], time.time() - t0))
     except Exception as ex:
         import traceback
         rec["why"] = "%s: %s" % (type(ex).__name__, str(ex)[:300])
