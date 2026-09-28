@@ -1122,6 +1122,67 @@ the parent, the four processes a loop may run outside the supervisor), at BelowN
   original path. Computes nothing.
 - `look --rule R --half validate|sealed|both --kind look|correction --what W --result X`: appends to
   the hash-chained looks ledger; a partition correction is logged there as `kind: correction`.
+- `promotecheck --scratch D [--against F..] [--plans P..] [--decode]`: once `receptors.field()` carries
+  the rule, the identity check through the promoted `field()` and `field_key()` themselves, in an empty
+  scratch folder under `atomicio.forbid_writes` (nothing shared is written): every census row with a
+  cached `.inset` fit has its file copied in and is asked for; a fit the rule leaves must come back as
+  the `.inset` lanes with `field_key` "" and the file's bytes untouched, an accepted re-fit as the lanes
+  rule 1 handed out before the promotion (its outputs and the lanef1 plans) with a `field_key` naming the
+  rule. `--decode` also fits the eight preflight videos from a fresh decode into an empty folder, whose
+  `.inset` bytes must equal the shared ones.
+- `libeffect [--out F]`: the library side of the sensitivity check - the receptor library rebuilt
+  without the band-sample videos that carry a held-out song family (after a rebuild with nothing left
+  out that reproduces the frozen library, else exit 1), and rule 1's tune-side singles verdicts graded
+  once with each library: verdict counts, the verdicts that flip, NCC changes, and the re-fits within
+  0.02 of the 0.80 acceptance. The rule's code and parameters are the registered ones. Never writes a
+  library or a band.
+
+**`lanef1.py plan|extract|score|selfcheck|register`**
+The held-out gate of a lane rule (bucket #4): per-chart F1 of the extraction through the rule's lanes
+against the count-exact file, as rule 1's registration pre-registered it, and the pad sides of the
+official split screens. The extractor is `note_extract._read` itself, unmodified (its floors, its
+contrast scaling, its floor choice by the receptor flashes); only the lanes are injected, in the
+scoring process: `receptors.field` returns the lane set being scored (never fits, never writes a
+`.inset` fit), `field_key` names it (`lanes-1:<rule>:<derived key>`), `geometry` returns nothing so
+`_read` never shares a scan, and `sprites.anchors` is memoised - its 96-seek median of the band does not
+depend on the lanes, so it is taken once per video and cut per lane set exactly as
+`sprites._anchor_templates` cuts it. A scoring process runs under `atomicio.forbid_writes`, allowed
+to write only its own cache folder: `work/lanes/f1/` (tune and seen) or `work/lanes/heldout/f1/` (the
+halves, never a development input). Matching is the extraction loop's own: `extract_repair.align`
+(the file's own notes fix the clock, then a line) and `extract_repair.match` (one-to-one per column
+within 45 ms); F1 = 2 matched / (file notes + extracted notes), the file converted by the pinned
+converter from `simfiles/` at the checkout's HEAD; a failed extraction scores 0 and no chart leaves
+its half. An official singles upload shows two fields and the map's stored side is never read: a
+chart is scored on the field the video's summed-F1-maximal assignment gives it, made separately
+through each lane set (a one-chart video takes its better field). The same matrix decides a side
+when every assigned F1 is >= 0.60 and beats every off-diagonal entry by >= 0.30.
+- `plan --half seen|validate|sealed [--charts 'A|B'] [--heldout-look WHAT]`: per scorable chart of the
+  half, its census rows, the BEFORE fit recomputed from the median-band cache and the lanes rule 1
+  hands out (its registered code path, `_w_rule1`), as lane sets keyed by their derived key; writes
+  `plan.json` and a supervise `jobs.jsonl` (one job per video, one decode slot). A held-out half is
+  planned whole, only with `--heldout-look` (logged in `heldout-looks.jsonl`: the rule's verdict
+  counts) and only once the scorer is registered.
+- `extract --plan P --vid V`: the supervised job - every lane set of V through the extractor, cached.
+- `score --plan P [--look WHAT] [--partial] [--verbose]`: the per-chart F1 through both lane sets, the
+  gate (rises against falls among changed charts with a one-sided sign test, rescued raises excluded
+  and reported; the median change over re-fitted charts; no chart whose lanes the rule left unchanged
+  may change) and the side matrices, written beside the plan. A held-out half is scored once, whole,
+  with `--look` (refused if a lane set is missing, if the scorer or the extractor changed since the
+  plan, or if the half has been scored), and the look is logged with counts only, no chart named.
+- `selfcheck --vid V --band B --ncols N --side S`: on a tune or seen row whose BEFORE fit equals its
+  cached `.inset` bytes - (1) the memoised anchors equal `sprites._anchor_templates` array for array,
+  (2) the extraction through the injected lanes equals `note_extract._read`'s own through
+  `receptors.field` (which reads that `.inset` fit), (3) a second extraction is identical. Decodes:
+  run it under `supervise.py`.
+- `register`: appends the scorer's code stamp and definition to `sources/lanes/rules.jsonl`; a held-out
+  plan refuses an unregistered scorer.
+- `plan-sides [--limit N]` then `sides --plans P.. --scores S.. [--write]`: the pad sides. `plan-sides`
+  plans both fields of every official singles upload that carries no held-out chart (a held-out
+  video's matrix comes from its half's score), through the lanes the rule hands out, two-chart videos
+  first; its jobs run like `extract`'s. `sides` reads those extractions and the halves' `score.json`
+  side matrices and writes `sources/official-sides.json`: per video, the field each chart is on (1p is
+  Left, 2p Right), whether the matrix decides it, and the map's stored side beside it - read only so a
+  disagreement goes on the owner's list, never to decide and never applied.
 
 **`extract_holds.py "<chart>" [offset]`**
 The per-chart extraction survey: scans the whole certified video, derives the offset from the

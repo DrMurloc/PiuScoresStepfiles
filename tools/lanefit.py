@@ -38,6 +38,10 @@
 #   lanefit.py bands [--write]             per-template pitch bands and the receptor library, from the sample
 #   lanefit.py sensitivity [--out F]       the bands and library without the band-sample videos that
 #                                          carry a held-out song family (never writes a band)
+#   lanefit.py promotecheck --scratch D   the promoted receptors.field() against every cached .inset fit
+#                   [--against F..] [--plans P..] [--decode]   and rule 1's own outputs (a scratch folder)
+#   lanefit.py libeffect [--out F]         rule 1's tune-side singles verdicts under that library
+#                                          against the frozen one (measures, never writes a library)
 #   lanefit.py register r1-oob-sym-respan  register a rule's code stamp and pre-registered effect
 #   lanefit.py rule1 [--partitions P]      rule 1 over the finished part of the cache: the tune side by
 #                   [--heldout-look WHAT]  default; a held-out half only with --heldout-look (logged,
@@ -1096,6 +1100,69 @@ def cmd_sensitivity(a):
     return 0
 
 
+def cmd_libeffect(a):
+    """The library side of verification round 1's finding 4: the receptor library rebuilt without the
+    band-sample videos that carry a held-out song family (as `sensitivity` rebuilds it), and rule 1's
+    tune-side singles verdicts graded once with the frozen library and once with that one. The rule's
+    code and parameters are the registered ones; only the library it grades singles re-fits by
+    differs. Measures, never writes a library or a band."""
+    census_v1 = read_frozen(CENSUS_V1)
+    sample = read_frozen(SAMPLE)
+    bf = read_frozen(BANDS)
+    parts = read_frozen(PARTITIONS)
+    census = read_frozen(CENSUS)
+    frozen = load_library()
+    if library_sha() != bf["library"]["sha256"]:
+        print("the receptor library does not match the frozen bands' record of it")
+        return 2
+    ex = set(split_overlap(parts, census, sample)["band_sample_videos_carrying_a_heldout_family"])
+    base = compute_bands(census_v1, sample, a.workers, verbose=False)
+    if libs_sha(base["libs"]) != bf["library"]["sha256"] or base["uncached"]:
+        print("FAIL: the rebuild with nothing excluded does not reproduce the frozen library")
+        return 1
+    alt = compute_bands(census_v1, sample, a.workers, exclude=ex, verbose=False)
+    print("library sources: frozen %s, without the %d videos %s" % (dict(base["lib_n"]), len(ex), dict(alt["lib_n"])))
+    rows = [r for r in census["rows"] if r["partition"] in DEV_PARTITIONS and r["ncols"] == 5]
+    res = {}
+    for name, libs in (("frozen", frozen), ("without", alt["libs"])):
+        items = [(v, rs, bf["bands"], libs) for v, rs in by_video(rows)]
+        res[name] = {x["key"]: x for xs in pmap(_w_rule1, items, a.workers) for x in xs}
+    keys = sorted(res["frozen"])
+    flips = [(k, res["frozen"][k]["verdict"], res["without"][k]["verdict"]) for k in keys
+             if res["frozen"][k]["verdict"] != res["without"][k]["verdict"]]
+    diffs = defaultdict(list)
+    for k in keys:
+        for f in ("invariant", "inv_before", "inv_after"):
+            x, y = res["frozen"][k].get(f), res["without"][k].get(f)
+            if isinstance(x, float) and isinstance(y, float):
+                diffs[f].append(y - x)
+    counts = {n: dict(Counter(x["verdict"] for x in res[n].values())) for n in res}
+    print("tune-side singles rows %d (not cached %d)" % (len(keys), counts["frozen"].get("not-cached", 0)))
+    for n in ("frozen", "without"):
+        print("  %-8s %s" % (n, "  ".join("%s %d" % kv for kv in sorted(counts[n].items()))))
+    for f, d in sorted(diffs.items()):
+        d = np.array(d)
+        print("  NCC change (%s): %d fits, median %+.4f, max |change| %.4f" % (f, len(d), float(np.median(d)),
+                                                                           float(np.abs(d).max())))
+    # how near the acceptance edges a verdict sits under either library
+    near = [k for k in keys if res["frozen"][k]["verdict"].endswith(("accepted", "invariant-not-met"))
+            and any(abs((res[n][k].get("inv_after") or 0) - R1_INVARIANT_MIN) < 0.02 for n in res)]
+    print("verdicts that flip: %d%s; re-fits within 0.02 of the 0.80 acceptance under either library: %d"
+          % (len(flips), "".join("\n    %s %s -> %s" % f for f in flips), len(near)))
+    if a.out:
+        A.write_json(a.out, dict(what="rule 1's tune-side singles verdicts under the frozen receptor library and under "
+                                      "the library rebuilt without the band-sample videos carrying a held-out family",
+                                 date=time.strftime("%Y-%m-%dT%H:%M:%S"), excluded=sorted(ex),
+                                 library_sources=dict(frozen=base["lib_n"], without=alt["lib_n"]),
+                                 library_sha256=dict(frozen=bf["library"]["sha256"], without=libs_sha(alt["libs"])),
+                                 counts=counts, flips=flips, near_edge=near,
+                                 ncc_change={f: dict(n=len(d), median=float(np.median(d)), max_abs=float(np.abs(d).max()))
+                                             for f, d in diffs.items()}),
+                     encoding="utf-8", indent=1)
+        print("wrote", a.out)
+    return 0
+
+
 def cmd_bands(a):
     """Compute (and with --write, freeze once) the bands and the library from the band sample. They
     were frozen from census v1, whose tune-side rows census v2 leaves unchanged."""
@@ -1311,6 +1378,91 @@ def _w_rule1(item):
     return out
 
 
+# ---------------------------------------------------------------- the promoted rule (receptors.field)
+#
+# receptors.field() asks promoted_fit() whether its BEFORE fit stands. The rule is rule 1 as
+# registered and validated, run through its own registered code path (_w_rule1 over the video's
+# median-band picture: the same 64 frames _fit_field decodes, which laneband's preflight proves), never
+# a copy of it. In band: None, and nothing is read but the frozen tables. Out of band, or raised: the
+# verdict is cached under the rule's own name beside the .inset fit, never over it.
+
+_PROMO = {}
+
+
+def _promo_tables():
+    if not _PROMO:
+        bf = read_frozen(BANDS)
+        if library_sha() != bf["library"]["sha256"]:
+            raise RuntimeError("the receptor library does not match the frozen bands' record of it")
+        reg = registered(RULE1)
+        if reg is None or reg["code"] != r1_code():
+            raise RuntimeError("rule %s is not registered with code %s" % (RULE1, r1_code()))
+        vmap = {e["vid"]: e for e in load_json(os.path.join(ROOT, "work", "corpus-video-map.json"))}
+        _PROMO.update(bands=bf["bands"], bands_sha=bf["sha256"], libs=load_library(), lib_sha=bf["library"]["sha256"],
+                      vmap=vmap)
+    return _PROMO
+
+
+def promoted_template(vid, band, ncols):
+    t = _promo_tables()
+    return template_of(chgroup((t["vmap"].get(vid) or {}).get("channel")), band, ncols)
+
+
+def promoted_path(vid, band, ncols, side, n, before, folder):
+    """Where the rule's verdict on this field is cached: beside the .inset fit (`folder`), under the
+    rule's name, keyed by everything it depends on - the rule's code, the frozen bands and library,
+    the median-band picture's parameters and the BEFORE fit's bytes."""
+    t = _promo_tables()
+    params = dict(cache="field-rule", vid=vid, band=band, ncols=int(ncols), side=side, n=int(n), rule=RULE1,
+                  code=r1_code(), bands=t["bands_sha"], library=t["lib_sha"], medband=cachekey.digest(LB.params(n)),
+                  before=None if before is None else hashlib.sha256(LB.fit_bytes(before).encode("utf-8")).hexdigest()[:16])
+    return os.path.join(folder, "%s.%s.%d.%s.%s.k%s.field.json" % (vid, band, ncols, side, RULE1,
+                                                                   cachekey.digest(params))), params
+
+
+def promoted_fit(vid, band, ncols, side, n, before, folder, cached_only=False, write=True):
+    """The rule's re-fit of this field - {y0, y1, xs, pitch, band, side, rule, floor, mode, key} - or
+    None where the BEFORE fit stands: inside its template's band, a template with no band, a re-fit
+    the invariant did not accept, or a frame count the rule was not validated on (n != 64)."""
+    if n != LB.N:
+        return None
+    t = _promo_tables()
+    tmpl = promoted_template(vid, band, ncols)
+    b = t["bands"].get(tmpl) or {}
+    if "lo" not in b:
+        return None
+    if before is not None and b["lo"] <= before["pitch"] <= b["hi"]:
+        return None
+    path, params = promoted_path(vid, band, ncols, side, n, before, folder)
+    rec = A.load_json(path, required=("verdict",), quiet=True)
+    if rec is None:
+        if cached_only:
+            raise RuntimeError("%s %s %d %s: the lane rule's verdict is not cached (receptors.field() makes it)"
+                               % (vid, band, ncols, side))
+        if LB.load(vid, n) is None:
+            got = LB.build_one(vid, n)
+            if not got.startswith(("built", "cached")):
+                raise RuntimeError("%s: no median-band picture for the lane rule: %s" % (vid, got))
+        mb = LB.load(vid, n)
+        row = dict(vid=vid, band=band, ncols=int(ncols), side=side, partition="promoted", template=tmpl, charts=[])
+        if before is not None and LB.fit_bytes(before) != LB.fit_bytes(LB.fit_from_cache(mb, band, ncols, side)):
+            raise RuntimeError("%s: the median-band BEFORE fit is not the fit in use - the rule would judge another fit"
+                               % row_key(row))
+        x = _w_rule1((vid, [row], t["bands"], t["libs"]))[0]
+        rec = dict(verdict=x["verdict"], template=tmpl, band=[b["lo"], b["hi"]], inv_before=x.get("inv_before"),
+                   inv_after=x.get("inv_after"), before_pitch=x.get("before_pitch"))
+        if x["verdict"].endswith("accepted"):
+            fit = dict(y0=mb["y0"], y1=mb["y1"], xs=[int(v) for v in x["xs_after"]], pitch=x["after_pitch"], band=band,
+                       side=side, rule=RULE1, floor=x["floor"], mode=x["mode"])
+            fit["key"] = derived_key(fit, RULE1)
+            rec["fit"] = fit
+        if write:
+            os.makedirs(folder, exist_ok=True)
+            A.write_json(path, rec)
+            A.write_meta(path, **params)
+    return rec.get("fit")
+
+
 HELDOUT_DIR = os.path.join(WORK, "heldout")      # rule output on held-out rows: never a development input
 DEV_PARTITIONS = ("tune", "seen")
 
@@ -1450,6 +1602,108 @@ def cmd_split(a):
           "moved to %s" % (dict(moved), len(dev), len(e1), os.path.relpath(src, ROOT), len(ho), len(e2),
                            os.path.relpath(HELDOUT_DIR, ROOT)))
     return 0
+
+
+def _reference(a):
+    """{row key: (verdict, xs the rule hands out or None)} from rule 1's outputs (--against) and
+    lanef1 plans (--plans), made before the promotion by the unpromoted code."""
+    ref = {}
+    for p in a.against or []:
+        for x in load_json(p)["rows"]:
+            ref[x["key"]] = (x["verdict"], x.get("xs_after") if x["verdict"].endswith("accepted") else None)
+    for p in a.plans or []:
+        plan = load_json(p)
+        for k, x in plan["rows"].items():
+            if "verdict" in x:
+                xs = plan["lanesets"][x["after"]]["xs"] if x["verdict"].endswith("accepted") and x.get("after") else None
+                ref.setdefault(k, (x["verdict"], xs))
+    return ref
+
+
+def cmd_promotecheck(a):
+    """The promotion's identity check, through the promoted receptors.field() and field_key()
+    themselves, in a scratch folder so no shared cache is written (atomicio.forbid_writes). Every
+    census row with a cached .inset fit: its .inset file is copied in, field() is asked for it (the
+    fit is on disk, so nothing is decoded), and then: a fit the rule leaves (in band, or out of band
+    and not accepted) must come back as the .inset lanes with field_key "" and the .inset file's
+    bytes untouched; an accepted re-fit must come back as the lanes rule 1 handed out before the
+    promotion (its outputs, --against, and the lanef1 plans, --plans) with a field_key naming the rule.
+    With --decode, the eight preflight videos are also fitted from a fresh decode into an empty
+    folder, whose .inset bytes must equal the shared ones."""
+    if not hasattr(R, "lane_rule"):
+        print("receptors.field() is not the promoted one (no receptors.lane_rule)")
+        return 2
+    census = read_frozen(CENSUS)
+    ref = _reference(a)
+    rows = [r for r in census["rows"] if r["before"]["pitch"] is not None]
+    scratch = os.path.abspath(a.scratch)
+    rec = os.path.join(scratch, "cached", "work", "receptor")
+    if os.path.exists(scratch) and os.listdir(scratch):
+        print("REFUSED: %s is not empty" % scratch)
+        return 2
+    os.makedirs(rec)
+    orig = {}
+    for r in rows:
+        t = LB.inset_text(r["vid"], r["band"], r["ncols"], r["side"])
+        orig[row_key(r)] = t
+        with open(os.path.join(rec, os.path.basename(LB.inset_path(r["vid"], r["band"], r["ncols"], r["side"]))), "w",
+                  encoding="utf-8", newline="") as f:
+            f.write(t)
+    fresh = os.path.join(scratch, "fresh", "work", "receptor")
+    os.makedirs(fresh)
+    A.forbid_writes(allow=[scratch])
+    os.chdir(os.path.join(scratch, "cached"))
+    res, bad = Counter(), []
+    for r in rows:
+        k = row_key(r)
+        want = ref.get(k)
+        before = json.loads(orig[k])
+        try:
+            y0, y1, xs = R.field(None, r["vid"], r["band"], r["ncols"], r["side"])
+            fk = R.field_key(r["vid"], r["band"], r["ncols"], r["side"])
+        except Exception as ex:
+            res["raised"] += 1
+            bad.append("%s raised %s: %s" % (k, type(ex).__name__, ex))
+            continue
+        with open(os.path.join(rec, os.path.basename(LB.inset_path(r["vid"], r["band"], r["ncols"], r["side"]))),
+                  encoding="utf-8", newline="") as f:
+            untouched = f.read() == orig[k]
+        if want is None:
+            res["no reference"] += 1
+            continue
+        if want[1] is None:
+            ok = (list(xs) == before["xs"] and (y0, y1) == (before["y0"], before["y1"]) and fk == "" and untouched)
+            res[("stands " if ok else "STANDS-MISMATCH ") + want[0].split(":")[0]] += 1
+        else:
+            ok = list(xs) == list(want[1]) and fk.startswith(RULE1 + ":") and untouched
+            res["re-fit" if ok else "RE-FIT-MISMATCH"] += 1
+        if not ok:
+            bad.append("%s: %s -> xs %s key %r untouched %s (reference %s)" % (k, want[0], xs, fk, untouched, want[1]))
+    print("promoted receptors.field() over %d cached .inset fits: %s" % (len(rows), dict(sorted(res.items()))))
+    for b in bad[:20]:
+        print("  ", b)
+    if a.decode:
+        import supervise
+        os.chdir(os.path.join(scratch, "fresh"))
+        with supervise.decode_slot():
+            for vid, band, ncols, side in LB.PREFLIGHT:
+                cap = cv2.VideoCapture(os.path.join(ROOT, "videos", vid + ".mp4"))
+                y0, y1, xs = R.field(cap, vid, band, ncols, side)
+                cap.release()
+                k = "%s.%s.%d.%s" % (vid, band, ncols, side)
+                with open(os.path.join(fresh, os.path.basename(LB.inset_path(vid, band, ncols, side))),
+                          encoding="utf-8", newline="") as f:
+                    same = f.read() == orig.get(k)
+                want = ref.get(k)
+                lanes_ok = want is not None and (list(xs) == list(want[1]) if want[1] is not None
+                                                 else list(xs) == json.loads(orig[k])["xs"])
+                print("  fresh decode %s: .inset bytes %s, lanes %s (%s)" % (k, "same" if same else "DIFFER",
+                                                                            "as the rule" if lanes_ok else "DIFFER",
+                                                                            want[0] if want else "no reference"))
+                if not (same and lanes_ok):
+                    bad.append("fresh %s" % k)
+    print("VERDICT: %s" % ("PROMOTION_IDENTICAL" if not bad else "PROMOTION_MISMATCH"))
+    return 0 if not bad else 1
 
 
 # ---------------------------------------------------------------- the rule registry and held-out looks
@@ -1607,6 +1861,14 @@ def main(argv=None):
     p.add_argument("--workers", type=int, default=WORKERS)
     p.add_argument("--also-v1", action="store_true", help="also exclude the videos v1's partitions name")
     p.add_argument("--out")
+    p = sub.add_parser("promotecheck")
+    p.add_argument("--scratch", required=True, help="an empty folder: the promoted field() writes only here")
+    p.add_argument("--against", nargs="*", help="rule 1 outputs made before the promotion (tune side, held-out)")
+    p.add_argument("--plans", nargs="*", help="lanef1 plans made before the promotion")
+    p.add_argument("--decode", action="store_true", help="also fit the 8 preflight videos from a fresh decode")
+    p = sub.add_parser("libeffect")
+    p.add_argument("--workers", type=int, default=WORKERS)
+    p.add_argument("--out")
     p = sub.add_parser("register")
     p.add_argument("rule")
     p = sub.add_parser("rule1")
@@ -1625,7 +1887,8 @@ def main(argv=None):
     a = ap.parse_args(argv)
     return {"partitions": cmd_partitions, "census": cmd_census, "recompute": cmd_recompute, "bands": cmd_bands,
             "sensitivity": cmd_sensitivity, "register": cmd_register, "rule1": cmd_rule1, "split": cmd_split,
-            "look": cmd_look, "sample": cmd_sample}[a.cmd](a)
+            "look": cmd_look, "sample": cmd_sample, "libeffect": cmd_libeffect,
+            "promotecheck": cmd_promotecheck}[a.cmd](a)
 
 
 if __name__ == "__main__":
