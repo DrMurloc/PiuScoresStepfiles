@@ -739,6 +739,77 @@ holds tune-side rows only (3 of the 4). Which pad is which on the official split
 decided here and will not be taken from the map's stored sides: it needs a 2x2 column+time F1 matrix
 from extractions of both fields.
 
+## Lane geometry, the held-out F1 gate (2026-09-28)
+
+Bucket 4 again, on `loops/lanes-1`. Still nothing changes a stepfile, the extractor or
+`receptors.field()`; the snapshot is exactly as far behind as at `f27b6ef`.
+
+**The cache.** The last AV1 video, HQPXvKtFDtA, which ran past its hour on 2026-09-27, built in 668 s
+when it had a slot of its own. At this report 1,606 of 2,019 videos are cached, 2 recorded fails (the
+two moov-less downloads); the rest, 411 h264 videos, are building (`lanes-1-medband-h264b`, one slot:
+the original run was paused so the F1 runs could have its slots). The recompute over what is cached:
+**1,777 fits recomputed, 990 cached `.inset` fits byte-identical, 0 differ**, 2 raised (rows with no
+cached fit), 785 with no `.inset` file to compare. The full recompute, the tune-side rule-1 run over
+census v3 and the library effect wait for the rest of the cache.
+
+**The library side of round 1's finding 4** (`lanefit.py libeffect`). Rebuilt without the 7
+band-sample videos that carry a held-out song family, only the NEVSISTER library changes (40 source
+fits to 38; NOT_IN_MAP 40, OFFICIAL 30, OTHER 13 unchanged), after a rebuild with nothing left out
+reproduced the frozen library. Rule 1's tune-side singles verdicts graded under each library, over
+the 912 cached rows of 1,115: **0 verdicts flip** (in band 728, accepted 180, the same 4 exceptions);
+NCC moves by at most 0.0008 on the BEFORE fits and 0.0003 on the re-fits; one re-fit sits within 0.02
+of the 0.80 acceptance under either library. The other 203 rows wait for the cache.
+
+**The scorer** (`lanef1.py`, TOOLS.md). Per chart, the extraction's F1 at 45 ms against the
+count-exact file, through the BEFORE lanes (recomputed from the cache) and through the lanes rule 1
+hands out, with `note_extract._read` itself as the extractor: only the lanes are injected
+(`receptors.field` returns the lane set, `field_key` names it by its derived key), the anchors'
+96-seek picture is taken once per video, and the scoring process may write nothing outside its own
+cache folder. Matching is `extract_repair`'s alignment and one-to-one matching. Official singles
+uploads are scored on the field their video's summed-F1 assignment gives each chart, made separately
+through each lane set; the map's stored side is never read. Registered in `rules.jsonl`
+(`f1-45ms-v1`, stamp `e88a6f0ca624e933`) before any held-out look.
+
+Checked against production on two tune videos (supervised, `lanes-1-f1-selfcheck`), a doubles C field
+(XGPPsVQbl0Q) and a singles L field (-1UnSaF-7jA): the memoised anchors equal
+`sprites._anchor_templates` array for array; the extraction through the injected lanes equals
+`note_extract._read`'s own through the cached `.inset` fit (230 and 224 notes, same floor); a second
+extraction is identical. On XGPPsVQbl0Q the F1 against its file is 1.000 (230 of 230).
+
+**Sanity on seen charts** (development data, `lanes-1-f1-seen2`, 8 charts, 14 lane sets). The
+bucket's baseline gave hand-set-lane numbers for three of them; the scorer reproduces its BEFORE
+numbers exactly and lands on the hand-set AFTER numbers through the rule's own lanes:
+
+| chart | layout | BEFORE recall / precision (F1) | rule 1 recall / precision (F1) | baseline, hand-set lanes |
+|---|---|---|---|---|
+| QUATTUORUX D24 | official doubles | 78.9 / 57.7 (0.667) | 97.8 / 95.6 (0.967) | 78.9/57.7 -> 98.0/96.0 |
+| OVERNIGHT FLOWER D26 | official doubles | 27.4 / 14.3 (0.188) | 92.1 / 93.9 (0.930) | 27.4/14.3 -> 92.1/93.9 |
+| Ultimatum D27 | certified misfit | 38.8 / 23.8 (0.295) | 95.4 / 90.3 (0.928) | |
+| Love is a Danger Zone S19 | certified misfit | 87.9 / 51.9 (0.653) | 99.3 / 99.8 (0.996) | |
+| Punishment Restaurant S8 | official singles, 1 chart | 65.6 / 22.7 (0.337) | 100.0 / 96.2 (0.981) | |
+| Do the Dance S17 | official singles, 1 chart | 99.8 / 97.4 (0.986), in band | unchanged | right pad 26.0/29.7 -> 99.8/97.7 |
+| QUATTUORUX S15 | official singles, 2 charts | 99.9 / 99.5 (0.997), in band | unchanged | |
+| QUATTUORUX S19 | official singles, 2 charts | 99.1 / 99.1 (0.991), in band | unchanged | |
+
+The five re-fitted charts all rise (median +0.633); the three whose lanes the rule left alone do not
+move. Do the Dance S17's "right pad" note is the side question in miniature: through the same in-band
+lanes its left field scores 0.277 (the baseline's 26.0/29.7) and its right field 0.986, and the 2x2
+matrix puts it on the right with a margin of 0.71. QUATTUORUX S15 and S19 sit on the left and right
+fields (margin 0.73); Punishment Restaurant S8 on the right (its left field's fit raised and the rule
+could not rescue it, so that field scores 0).
+
+**The validation look** is under way: planned at 01:31 (logged in `heldout-looks.jsonl`: rule 1 on
+the half's 42 scorable charts, 47 census rows, 11 re-fitted and accepted, 36 in band), 58 lane sets on
+33 videos, run `lanes-1-f1-validate`. No held-out extraction has been scored or looked at; the score
+step logs the look once, with counts only, and refuses a second. The sealed half is planned only if
+the validation half passes.
+
+**Prepared, not wired.** `lanefit.promoted_fit` and `lanefit.py promotecheck` - the promoted
+`receptors.field()`'s rule decision (in band: the `.inset` fit stands with `field_key` "", nothing
+read beyond the frozen tables; out of band: the rule's verdict cached beside the `.inset` fit under the
+rule's name, a re-fit keyed by its derived key) and its identity check - are in the tree but nothing
+calls them: `receptors.py` is unchanged until both looks pass.
+
 ## Beyond the census (sized 2026-09-06, listed in full 2026-09-08)
 
 The census was the *blatantly* wrong 121 — its cut was narrow on purpose: taps above the
