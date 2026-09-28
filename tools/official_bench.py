@@ -734,9 +734,395 @@ def cmd_jobs(args):
     return 0
 
 
+# ---------------------------------------------------------------- the gate, frozen before the baseline
+
+TOL = 0.045           # s: an authored arrow this close to a file arrow in its column is that arrow
+TOLS = (0.030, 0.045, 0.060)
+TAIL_TOL = 0.060      # s: a release this close to the file's is the same release (extract_repair.TAIL_TOL)
+WINDOW_PAD = 0.10     # s: the window a hold region's events are counted over, beyond its ends
+GATE = dict(
+    version="v1",
+    headline=["closure_free_exact: the authored file derives the truth count with no tuner hold, no region priced "
+              "by closure and no anchor on the final counter (the stage's own provenance says so)",
+              "note F1 kind-aware at 45 ms (a tap written as a hold head, or the reverse, is a miss AND an extra), with "
+              "the tap/hold-head confusion matrix; kind-blind F1 beside it",
+              "hold-tail F1: a hold whose head matched and whose release is within 60 ms",
+              "per-hold-tick exact rate over the union of file and authored hold regions (regions joined by overlap; a "
+              "unit is exact when it is one file region and one authored region with equal ticks)",
+              "absorbed regions: units whose ticks differ while their ticks plus tap rows over the unit agree - a tick "
+              "count that absorbed a tap error; must not rise"],
+    zero_rule="a failure, refusal, abstain or missing output scores zero: no authored notes, every file arrow a miss, "
+              "every file region an inexact unit, not count-exact",
+    chart_pass=dict(closure_free_exact=True, kind_aware_f1=0.98, hold_tail_f1=0.90, hold_tick_exact=0.90),
+    accept_tune="a candidate is accepted on tune when chart passes or closure-free exact charts rise, kind-aware F1 "
+                "falls by no more than 0.1 pt, absorbed regions do not rise, and real file arrows lost (matched before, "
+                "missed after) are at most max(3, 0.02%) in all and 1 per chart",
+    validate="the held-out look: rejected when the songs that got worse outnumber the songs that got better by 2 or "
+             "more, or a one-sided sign test over songs says worse at p < 0.05; Phoenix 2 uploads gated on their own",
+    canaries="an extractor change also keeps the 15 published charts within 0.1 pt of F1 (bench.py's canary)",
+    caps=dict(validate_looks=20, sealed_looks=1, iterations=30, hours=72, rejections_in_a_row=5),
+    stop="30 iterations or 72 h, 5 rejections in a row, or 80% of held-out charts passing",
+    tolerances=dict(TOL=TOL, TOLS=list(TOLS), TAIL_TOL=TAIL_TOL, WINDOW_PAD=WINDOW_PAD))
+
+
+def gate_path(version="v1"):
+    return os.path.join(SRC_DIR, "gate-%s.json" % version)
+
+
+def cmd_gate(args):
+    dest = gate_path(GATE["version"])
+    if os.path.exists(dest):
+        g = A.load_json(dest)
+        same = digest(g) == digest(GATE)
+        print("%s exists (%s the code's GATE)" % (os.path.relpath(dest, ROOT), "equal to" if same else "DIFFERENT from"))
+        return 0 if same else 2
+    if any(r.get("kind") in ("baseline", "look") for r in ledger_rows()):
+        die("the ledger already holds a baseline or a look: a gate written after results is not pre-registered")
+    A.write_json(dest, GATE, indent=1, sort_keys=True)
+    append_ledger(dict(kind="gate", version=GATE["version"], gate_sha256=digest(GATE), note="frozen before any baseline"))
+    print("wrote %s" % os.path.relpath(dest, ROOT))
+    return 0
+
+
+def cmd_register(args):
+    import official_author as OA
+    h, files = OA.stage_code(args.stage)
+    for r in ledger_rows():
+        if r.get("kind") == "register" and r.get("stage") == args.stage and r.get("code_hash") == h:
+            print("stage %s already registered at code %s (ledger row %d)" % (args.stage, h, r["n"]))
+            return 0
+    row = append_ledger(dict(kind="register", stage=args.stage, code_hash=h, files=files,
+                             note=args.note or "registered by code hash before it is graded"))
+    print("registered stage %s code %s (ledger row %d)" % (args.stage, h, row["n"]))
+    return 0
+
+
+def registered(stage, code_hash):
+    return any(r.get("kind") == "register" and r.get("stage") == stage and r.get("code_hash") == code_hash
+               for r in ledger_rows())
+
+
+# ---------------------------------------------------------------- grading one chart
+
+def _events(blk):
+    import extract_repair as E
+    notes, holds = E.file_events(blk["rows"], blk["ncols"])
+    arrows = [(c, t, ch) for c, v in notes.items() for (t, b, ch) in v]
+    taprows = sorted({round(r["t"], 5) for r in blk["rows"] if "1" in r["line"][:blk["ncols"]]})
+    return arrows, holds, taprows
+
+
+def _shift(truth, auth):
+    """s with authored chart time + s = file chart time: the mode of same-column differences (10 ms
+    bins, within 120 s), then to the millisecond by the most arrows within TOL and the least median error."""
+    by = defaultdict(list)
+    for c, t, ch in truth:
+        by[c].append(t)
+    diffs = []
+    for c, t, ch in auth:
+        f = np.asarray(by.get(c, []))
+        if len(f):
+            d = f - t
+            diffs.append(d[np.abs(d) < 120.0])
+    if not diffs:
+        return 0.0
+    d = np.concatenate(diffs)
+    if not len(d):
+        return 0.0
+    hist = Counter(np.round(d / 0.01).astype(int).tolist())
+    best = None
+    for b, _ in hist.most_common(3):
+        for k in range(-15, 16):
+            s = b * 0.01 + k * 0.001
+            n, med = _hits(truth, auth, s)
+            if best is None or (n, -med) > (best[0], -best[1]):
+                best = (n, med, s)
+    return best[2]
+
+
+def _hits(truth, auth, s):
+    m = _match(truth, auth, s, TOL)
+    errs = [abs(e) for _, _, e in m]
+    return len(m), (float(np.median(errs)) if errs else 9.9)
+
+
+def _match(truth, auth, s, tol):
+    """Greedy nearest pairs per column: [(truth index, authored index, error)]."""
+    pairs = []
+    by_t, by_a = defaultdict(list), defaultdict(list)
+    for i, (c, t, ch) in enumerate(truth):
+        by_t[c].append((t, i))
+    for j, (c, t, ch) in enumerate(auth):
+        by_a[c].append((t + s, j))
+    for c in by_t:
+        ft = sorted(by_t[c])
+        fts = np.array([x for x, _ in ft])
+        for ta, j in by_a.get(c, []):
+            lo, hi = np.searchsorted(fts, ta - tol), np.searchsorted(fts, ta + tol, side="right")
+            for k in range(lo, hi):
+                pairs.append((abs(fts[k] - ta), ft[k][1], j, fts[k] - ta))
+    pairs.sort()
+    ut, ua, out = set(), set(), []
+    for e, i, j, sgn in pairs:
+        if i in ut or j in ua:
+            continue
+        ut.add(i)
+        ua.add(j)
+        out.append((i, j, sgn))
+    return out
+
+
+def _units(treg, areg, s):
+    """Hold regions joined by overlap into units: [(truth regions, authored regions)]."""
+    items = [("t", i, a, b) for i, (a, b, k) in enumerate(treg)] + [("a", j, a + s, b + s) for j, (a, b, k) in enumerate(areg)]
+    items.sort(key=lambda x: (x[2], x[3]))
+    units, cur, end = [], None, None
+    for it in items:
+        if cur is not None and it[2] < end - 1e-6:
+            cur.append(it)
+            end = max(end, it[3])
+        else:
+            if cur:
+                units.append(cur)
+            cur, end = [it], it[3]
+    if cur:
+        units.append(cur)
+    return [([i for kind, i, a, b in u if kind == "t"], [j for kind, j, a, b in u if kind == "a"]) for u in units]
+
+
+def grade_chart(row, out_dir):
+    """Every metric for one chart; a chart with no usable authored file scores zero."""
+    import extract_repair as E
+    truth = E.load_block(truth_file(row), row["tag"])
+    tarrows, tholds, ttaprows = _events(truth)
+    treg = truth["regions"]
+    aj = A.load_json(os.path.join(out_dir, "author.json")) if out_dir else None
+    rec = dict(id=row["id"], chart=row["chart"], vid=row["vid"], split=row["split"], mix=row["mix"], classes=row["classes"],
+               song=song_of(row["chart"]), truth_implied=truth["implied"], truth_arrows=len(tarrows), truth_holds=len(tholds),
+               truth_regions=len(treg))
+    rec["outcome"] = (aj or {}).get("outcome", "MISSING")
+    rec["why"] = (aj or {}).get("why")
+    rec["counter_final"] = ((aj or {}).get("counter") or {}).get("final")
+    rec["code_hash"] = (aj or {}).get("code_hash")
+    blk = None
+    ap = os.path.join(out_dir, "authored.ssc") if out_dir else None
+    if rec["outcome"] == "AUTHORED" and ap and os.path.exists(ap):
+        if (aj or {}).get("authored_sha256") and _sha256(ap) != aj["authored_sha256"]:
+            rec.update(outcome="FAIL", why="authored.ssc is not the file author.json recorded")
+        else:
+            tag = "%s%d_ARCADE" % ("D" if row["ncols"] == 10 else "S", row["level"])
+            blk = E.load_block(ap, tag)
+            if blk is None or "error" in blk:
+                rec.update(outcome="FAIL", why="the authored file does not convert: %s" % ((blk or {}).get("error") or "no block"))
+                blk = None
+    if blk is None:
+        aarrows, aholds, ataprows, areg, s = [], [], [], [], 0.0
+        rec.update(implied=None, count_exact=False, closure_free=False, closure_free_exact=False)
+    else:
+        aarrows, aholds, ataprows = _events(blk)
+        areg = blk["regions"]
+        s = _shift(tarrows, aarrows)
+        rec["implied"] = blk["implied"]
+        rec["authored_taps"], rec["authored_ticks"] = blk["taps"], blk["ticks"]
+        rec["count_exact"] = blk["implied"] == truth["implied"]
+        prov = (aj or {}).get("provenance") or {}
+        rec["closure_free"] = not (prov.get("tuner") or prov.get("closure_regions") or prov.get("final_anchor"))
+        rec["closure_free_exact"] = rec["count_exact"] and rec["closure_free"]
+    rec["shift"] = round(s, 4)
+    rec["authored_arrows"] = len(aarrows)
+    rec["authored_holds"] = len(aholds)
+    # arrows
+    for tol in TOLS:
+        m = _match(tarrows, aarrows, s, tol)
+        rec["match_%d" % round(tol * 1000)] = len(m)
+        if tol == TOL:
+            conf = Counter()
+            for i, j, e in m:
+                conf[("tap" if tarrows[i][2] == "1" else "head") + "->" + ("tap" if aarrows[j][2] == "1" else "head")] += 1
+            mt, ma = {i for i, j, e in m}, {j for i, j, e in m}
+            for i, x in enumerate(tarrows):
+                if i not in mt:
+                    conf[("tap" if x[2] == "1" else "head") + "->miss"] += 1
+            for j, x in enumerate(aarrows):
+                if j not in ma:
+                    conf["extra->" + ("tap" if x[2] == "1" else "head")] += 1
+            rec["confusion"] = dict(conf)
+            rec["kind_match"] = conf["tap->tap"] + conf["head->head"]
+            rec["matched_truth"] = sorted(mt)
+            errs = sorted(abs(e) for i, j, e in m)
+            rec["timing_median_ms"] = round(1000 * errs[len(errs) // 2], 2) if errs else None
+            rec["timing_p90_ms"] = round(1000 * errs[int(0.9 * (len(errs) - 1))], 2) if errs else None
+    # holds: head matched and release within TAIL_TOL
+    hm = 0
+    if aholds:
+        th = [(h["col"], h["head"], "2") for h in tholds]
+        ah = [(h["col"], h["head"], "2") for h in aholds]
+        for i, j, e in _match(th, ah, s, TOL):
+            if abs(tholds[i]["tail"] - (aholds[j]["tail"] + s)) <= TAIL_TOL:
+                hm += 1
+    rec["hold_tail_match"] = hm
+    # hold regions: units over the union
+    units = _units(treg, areg, s)
+    exact = absorbed = 0
+    for ti, aj_ in units:
+        if len(ti) == 1 and len(aj_) == 1:
+            tk, ak = treg[ti[0]][2], areg[aj_[0]][2]
+            if tk == ak:
+                exact += 1
+            else:
+                lo = min(treg[ti[0]][0], areg[aj_[0]][0] + s) - WINDOW_PAD
+                hi = max(treg[ti[0]][1], areg[aj_[0]][1] + s) + WINDOW_PAD
+                trows = sum(1 for t in ttaprows if lo <= t <= hi)
+                arows = sum(1 for t in ataprows if lo <= t + s <= hi)
+                if tk + trows == ak + arows:
+                    absorbed += 1
+    rec["units"], rec["units_exact"], rec["absorbed"] = len(units), exact, absorbed
+    rec.update(_chart_scores(rec))
+    return rec
+
+
+def _f1(p, r):
+    return 2 * p * r / (p + r) if p + r else 0.0
+
+
+def _chart_scores(rec):
+    na, nt = rec["authored_arrows"], rec["truth_arrows"]
+    kp = rec["kind_match"] / na if na else 0.0
+    kr = rec["kind_match"] / nt if nt else 0.0
+    bp = rec["match_45"] / na if na else 0.0
+    br = rec["match_45"] / nt if nt else 0.0
+    hp = rec["hold_tail_match"] / rec["authored_holds"] if rec["authored_holds"] else 0.0
+    hr = rec["hold_tail_match"] / rec["truth_holds"] if rec["truth_holds"] else (1.0 if not rec["authored_holds"] else 0.0)
+    ht = rec["units_exact"] / rec["units"] if rec["units"] else 1.0
+    out = dict(kind_f1=round(_f1(kp, kr), 5), blind_f1=round(_f1(bp, br), 5), hold_tail_f1=round(_f1(hp, hr), 5),
+               hold_tick_exact=round(ht, 5))
+    cp = GATE["chart_pass"]
+    out["chart_pass"] = bool(rec.get("closure_free_exact") and out["kind_f1"] >= cp["kind_aware_f1"] and
+                             out["hold_tail_f1"] >= cp["hold_tail_f1"] and out["hold_tick_exact"] >= cp["hold_tick_exact"])
+    return out
+
+
+def _sha256(p):
+    h = hashlib.sha256()
+    with open(p, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def summarize(recs):
+    """The headline over a fixed denominator (every chart in `recs`, whatever its outcome)."""
+    n = len(recs)
+    s = dict(charts=n, outcomes=dict(Counter(r["outcome"] for r in recs)))
+    s["closure_free_exact"] = sum(1 for r in recs if r.get("closure_free_exact"))
+    s["count_exact_any"] = sum(1 for r in recs if r.get("count_exact"))
+    s["chart_pass"] = sum(1 for r in recs if r["chart_pass"])
+    ta, aa = sum(r["truth_arrows"] for r in recs), sum(r["authored_arrows"] for r in recs)
+    km = sum(r["kind_match"] for r in recs)
+    s["kind_f1"] = round(100 * _f1(km / aa if aa else 0.0, km / ta if ta else 0.0), 3)
+    for tol in TOLS:
+        k = "match_%d" % round(tol * 1000)
+        m = sum(r[k] for r in recs)
+        s["blind_f1_%d" % round(tol * 1000)] = round(100 * _f1(m / aa if aa else 0.0, m / ta if ta else 0.0), 3)
+    s["recall_45"] = round(100 * sum(r["match_45"] for r in recs) / ta, 3) if ta else 0.0
+    s["precision_45"] = round(100 * sum(r["match_45"] for r in recs) / aa, 3) if aa else 0.0
+    conf = Counter()
+    for r in recs:
+        conf.update(r["confusion"])
+    s["confusion"] = dict(sorted(conf.items()))
+    th, ah = sum(r["truth_holds"] for r in recs), sum(r["authored_holds"] for r in recs)
+    hm = sum(r["hold_tail_match"] for r in recs)
+    s["hold_tail_f1"] = round(100 * _f1(hm / ah if ah else 0.0, hm / th if th else 0.0), 3)
+    u, ue = sum(r["units"] for r in recs), sum(r["units_exact"] for r in recs)
+    s["hold_tick_exact"] = round(100 * ue / u, 3) if u else 0.0
+    s["units"], s["units_exact"] = u, ue
+    s["absorbed"] = sum(r["absorbed"] for r in recs)
+    s["median_chart_kind_f1"] = round(float(np.median([r["kind_f1"] for r in recs])), 5) if recs else 0.0
+    s["count_error"] = dict(Counter(("abstain/fail" if r.get("implied") is None else
+                                     "exact" if r["implied"] == r["truth_implied"] else
+                                     "under" if r["implied"] < r["truth_implied"] else "over") for r in recs))
+    s["counter_final_right"] = sum(1 for r in recs if r.get("counter_final") == r["truth_implied"])
+    s["counter_final_read"] = sum(1 for r in recs if r.get("counter_final") is not None)
+    return s
+
+
+def cmd_grade(args):
+    m = load_manifest()
+    rows = scope_rows(m, args.split, args.phase, anchor=False)
+    if args.split != "tune":
+        looks = [r for r in ledger_rows() if r.get("kind") == "look" and r.get("split") == args.split]
+        cap = GATE["caps"]["validate_looks" if args.split == "validate" else "sealed_looks"]
+        if len(looks) >= cap:
+            die("the %s split has had its %d looks" % (args.split, cap))
+        if not args.look:
+            die("a held-out grade is a look: pass --look (it is logged, capped at %d)" % cap)
+    rd = run_dir(args.run)
+    recs = []
+    hashes = Counter()
+    for r in rows:
+        d = os.path.join(rd, r["id"])
+        rec = grade_chart(r, d if os.path.isdir(d) else None)
+        hashes[rec.get("code_hash")] += 1
+        recs.append(rec)
+    known = {h for h in hashes if h and registered(args.stage, h)}
+    unregistered = {h: c for h, c in hashes.items() if h and h not in known}
+    if unregistered and args.split != "tune":
+        die("outputs made by unregistered code for stage %s: %s" % (args.stage, unregistered))
+    anchor = [r for r in m["charts"] if r["anchor"]]
+    arec = None
+    if anchor and args.split == "tune":
+        d = os.path.join(rd, anchor[0]["id"])
+        arec = grade_chart(anchor[0], d if os.path.isdir(d) else None)
+    summ = dict(run=args.run, stage=args.stage, split=args.split, phase=args.phase, manifest_sha256=m["sha256"],
+                gate_sha256=digest(GATE), code_hashes=dict(hashes), unregistered=unregistered, all=summarize(recs),
+                p1=summarize([r for r in recs if r["mix"] != "P2"]), p2=summarize([r for r in recs if r["mix"] == "P2"]),
+                classes={k: summarize([r for r in recs if k in r["classes"]]) for k in m["classes"]["definitions"]
+                         if any(k in r["classes"] for r in recs)},
+                anchor=arec and {k: v for k, v in arec.items() if k != "matched_truth"})
+    if args.split != "tune":
+        append_ledger(dict(kind="look", split=args.split, run=args.run, stage=args.stage, code_hashes=sorted(known),
+                           summary_sha256=digest(summ)))
+    dest = os.path.join(rd, "grade-%s.json" % args.split)
+    A.write_json(dest, dict(summary=summ, charts=recs), indent=1, ensure_ascii=False)
+    a = summ["all"]
+    print("%s %s %s: %d charts %s" % (args.run, args.stage, args.split, a["charts"], a["outcomes"]))
+    print("  closure-free exact %d, count-exact (any) %d, chart pass %d" % (a["closure_free_exact"], a["count_exact_any"], a["chart_pass"]))
+    print("  kind-aware F1 %.3f, kind-blind F1 %.3f (R %.3f P %.3f) @45ms; @30 %.3f @60 %.3f; median chart kind F1 %.4f" % (
+        a["kind_f1"], a["blind_f1_45"], a["recall_45"], a["precision_45"], a["blind_f1_30"], a["blind_f1_60"], a["median_chart_kind_f1"]))
+    print("  hold-tail F1 %.3f; per-hold-tick exact %.3f (%d of %d units); absorbed regions %d" % (
+        a["hold_tail_f1"], a["hold_tick_exact"], a["units_exact"], a["units"], a["absorbed"]))
+    print("  confusion %s" % a["confusion"])
+    print("  counts %s; counter final read %d, equal to the file %d" % (a["count_error"], a["counter_final_read"], a["counter_final_right"]))
+    if arec:
+        print("  anchor %s: %s implied %s vs %s, kind F1 %.4f, blind F1 %.4f, hold ticks %d/%d exact, absorbed %d" % (
+            arec["chart"], arec["outcome"], arec.get("implied"), arec["truth_implied"], arec["kind_f1"], arec["blind_f1"],
+            arec["units_exact"], arec["units"], arec["absorbed"]))
+    if args.record:
+        if unregistered:
+            die("not recorded: outputs made by unregistered code %s" % unregistered)
+        row = append_ledger(dict(kind="baseline" if args.stage == "baseline" else "result", split=args.split, run=args.run,
+                                 stage=args.stage, code_hashes=sorted(known), summary_sha256=digest(summ),
+                                 headline={k: a[k] for k in ("charts", "closure_free_exact", "chart_pass", "kind_f1", "blind_f1_45",
+                                                             "hold_tail_f1", "hold_tick_exact", "absorbed")}))
+        print("recorded as ledger row %d" % row["n"])
+    print("-> %s" % os.path.relpath(dest, ROOT))
+    return 0
+
+
 def main():
     p = argparse.ArgumentParser(prog="official_bench.py")
     sub = p.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("gate")
+    rg = sub.add_parser("register")
+    rg.add_argument("--stage", required=True)
+    rg.add_argument("--note")
+    gr = sub.add_parser("grade")
+    gr.add_argument("--run", required=True)
+    gr.add_argument("--stage", required=True)
+    gr.add_argument("--split", default="tune")
+    gr.add_argument("--phase", type=int, default=1)
+    gr.add_argument("--look", action="store_true")
+    gr.add_argument("--record", action="store_true")
     f = sub.add_parser("freeze")
     f.add_argument("--version", default="v1")
     f.add_argument("--dry-run", action="store_true")
@@ -751,6 +1137,12 @@ def main():
     args = p.parse_args()
     if args.cmd == "jobs":
         return cmd_jobs(args)
+    if args.cmd == "gate":
+        return cmd_gate(args)
+    if args.cmd == "register":
+        return cmd_register(args)
+    if args.cmd == "grade":
+        return cmd_grade(args)
     if args.cmd == "freeze":
         return cmd_freeze(args)
     if args.cmd == "chain":

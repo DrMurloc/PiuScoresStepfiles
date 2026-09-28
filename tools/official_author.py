@@ -168,6 +168,26 @@ class DecodeRefused(Exception):
     pass
 
 
+# The code a stage runs, by file: what `official_bench.py register` hashes before the stage is graded,
+# and what every author.json records, so a grade can refuse outputs of code nobody registered.
+BASE_FILES = ("official_author.py", "author_new.py", "note_extract.py", "quantize.py", "author_notes.py", "receptors.py",
+              "sprites.py", "combo_check.py", "combo_reader.py", "tick_verify.py", "cachekey.py", "atomicio.py",
+              "edit_notes.py", "corpus_map.py")
+STAGE_FILES = {"baseline": BASE_FILES, "v1": BASE_FILES + ("official_stages.py", "price_ticks.py")}
+
+
+def stage_code(stage):
+    """(hash, {file: sha256}) of the files `stage` runs - LF-normalised, so a checkout's line endings do
+    not move it."""
+    if stage not in STAGE_FILES:
+        raise SystemExit("unknown stage %r (known: %s)" % (stage, ", ".join(sorted(STAGE_FILES))))
+    files = {}
+    for f in STAGE_FILES[stage]:
+        p = os.path.join(TOOLS, f)
+        files[f] = hashlib.sha256(open(p, "rb").read().replace(b"\r\n", b"\n")).hexdigest() if os.path.exists(p) else None
+    return hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()[:16], files
+
+
 def no_decode():
     """For the rest of this process a frame read raises DecodeRefused: opening a video for its frame
     count is fine, reading a frame is a decode, and a replay never decodes."""
@@ -320,6 +340,7 @@ def cmd_author(vid, o):
                started=time.strftime("%Y-%m-%dT%H:%M:%S"))
     no_decode()
     rec["ns"], rec["ns_parts"] = namespace(atlas)
+    rec["code_hash"], rec["code_files"] = stage_code(stage)
     t0 = time.time()
     final, finfo = final_counter(vid, band, atlas)
     rec["counter"] = finfo
@@ -355,6 +376,12 @@ def cmd_author(vid, o):
         import traceback
         rec.update(outcome="FAIL", why="%s: %s" % (type(ex).__name__, str(ex)[:300]), trace=traceback.format_exc()[-2000:])
     rec["seconds"] = round(time.time() - t0, 1)
+    try:     # which pass the stage read (cached fits only: no frame is read here)
+        pf, _ = pass_file(vid, band, ncols, side, video_dur(vid))
+        rec["pass_file"] = os.path.relpath(pf, ROOT).replace(os.sep, "/")
+        rec["pass_sha256"] = sha256_file(pf) if os.path.exists(pf) else None
+    except Exception as ex:
+        rec["pass_file"] = "unknown: %s" % str(ex)[:120]
     A.write_text(os.path.join(out, "author.log"), log.getvalue(), encoding="utf-8")
     if os.path.exists(dest):
         rec["authored_sha256"] = sha256_file(dest)

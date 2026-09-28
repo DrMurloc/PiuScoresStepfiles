@@ -1281,7 +1281,31 @@ confident reads' longest non-decreasing run, believed only with 8 or more reads 
 and ABSTAINS without one (the total target is the video's own counter, and a failure, refusal or
 abstain scores zero). Stage `baseline` is `author_new.py` exactly as it stands, written to
 `--out`, so the D27 artifact in `work/authored-new/` is never touched; on the D27 it reproduces
-1102 + 344 = 1446 against the file's 1500.
+1102 + 344 = 1446 against the file's 1500. Every `author.json` records the stage's code hash (the
+files the stage runs, LF-normalised) and the pass it read, by sha256.
+
+**`official_bench.py gate`** / **`register --stage S`** / **`grade --run R --stage S --split tune|validate|sealed [--look] [--record]`**
+`gate` writes `sources/official-bench/gate-v1.json` (the metrics, the zero rule, the chart-pass
+floors, the acceptance and validation rules, the look caps) and refuses once a baseline or a look is
+in the ledger. `register` puts a stage's code hash in the ledger; a held-out grade refuses outputs of
+unregistered code, and `--record` refuses them on any split. `grade` scores every chart of the split's
+phase against its pinned truth, with the fixed denominator (a chart with no usable authored file
+scores zero): the authored file and the truth both through the pinned converter; the authored chart
+time shifted onto the file's by the mode of same-column differences, then to the millisecond by the
+most arrows matched; arrows matched per column, greedy nearest, at 30/45/60 ms. **Closure-free
+exact** is count-exact with no tuner hold, no region priced by closure and no anchor on the final
+counter, by the stage's own provenance. **Kind-aware F1** counts a tap written as a hold head (or the
+reverse) as a miss and an extra, with the tap/hold-head confusion matrix beside it. **Hold-tail F1**:
+head matched and release within 60 ms. **Per-hold-tick exact rate**: file and authored hold regions
+joined by overlap into units over their union; a unit is exact when it is one file region and one
+authored region with equal ticks. **Absorbed regions**: units whose ticks differ while ticks plus tap
+rows over the unit agree - a tick count that absorbed a tap error. A chart **passes** when it is
+closure-free exact with kind-aware F1 >= 0.98, hold-tail F1 >= 0.90 and hold-tick exact >= 0.90.
+Results go to `work/official-bench/runs/<run>/grade-<split>.json` with the summary over all, P1, P2
+and each hard class; a validate or sealed grade needs `--look` and writes a capped look row first
+(20 validate, 1 sealed). The D27 under the baseline: 1446 of 1500, kind-aware F1 0.9787 (18 taps
+written as holds, 9 taps and 1 head missed, 8 extras), kind-blind 0.9929, hold-tail F1 0.797, 37 of
+68 hold units exact, 0 absorbed.
 
 ## Verifying
 

@@ -1,0 +1,38 @@
+{
+ "accept_tune": "a candidate is accepted on tune when chart passes or closure-free exact charts rise, kind-aware F1 falls by no more than 0.1 pt, absorbed regions do not rise, and real file arrows lost (matched before, missed after) are at most max(3, 0.02%) in all and 1 per chart",
+ "canaries": "an extractor change also keeps the 15 published charts within 0.1 pt of F1 (bench.py's canary)",
+ "caps": {
+  "hours": 72,
+  "iterations": 30,
+  "rejections_in_a_row": 5,
+  "sealed_looks": 1,
+  "validate_looks": 20
+ },
+ "chart_pass": {
+  "closure_free_exact": true,
+  "hold_tail_f1": 0.9,
+  "hold_tick_exact": 0.9,
+  "kind_aware_f1": 0.98
+ },
+ "headline": [
+  "closure_free_exact: the authored file derives the truth count with no tuner hold, no region priced by closure and no anchor on the final counter (the stage's own provenance says so)",
+  "note F1 kind-aware at 45 ms (a tap written as a hold head, or the reverse, is a miss AND an extra), with the tap/hold-head confusion matrix; kind-blind F1 beside it",
+  "hold-tail F1: a hold whose head matched and whose release is within 60 ms",
+  "per-hold-tick exact rate over the union of file and authored hold regions (regions joined by overlap; a unit is exact when it is one file region and one authored region with equal ticks)",
+  "absorbed regions: units whose ticks differ while their ticks plus tap rows over the unit agree - a tick count that absorbed a tap error; must not rise"
+ ],
+ "stop": "30 iterations or 72 h, 5 rejections in a row, or 80% of held-out charts passing",
+ "tolerances": {
+  "TAIL_TOL": 0.06,
+  "TOL": 0.045,
+  "TOLS": [
+   0.03,
+   0.045,
+   0.06
+  ],
+  "WINDOW_PAD": 0.1
+ },
+ "validate": "the held-out look: rejected when the songs that got worse outnumber the songs that got better by 2 or more, or a one-sided sign test over songs says worse at p < 0.05; Phoenix 2 uploads gated on their own",
+ "version": "v1",
+ "zero_rule": "a failure, refusal, abstain or missing output scores zero: no authored notes, every file arrow a miss, every file region an inexact unit, not count-exact"
+}
