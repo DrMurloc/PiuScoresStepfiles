@@ -4,9 +4,14 @@
 tree by `tools/rebuild_repairs.py`, so it cannot go stale. This file is the working ledger
 for what is **left**, and it is hand-kept: re-derive the counts before trusting them.
 
-As of 2026-09-23: **107 of the 121 census charts derive their judged count exactly**, graded by
+As of 2026-11-24: **113 of the 121 census charts derive their judged count exactly**, graded by
 the converter's tick lattice (below, "Hold ticks are counted by the tick lattice") - 104 of them
-our repairs, three exact with their upstream block untouched. 14 remain. (As of 2026-09-06 the
+our repairs, three exact with their upstream block untouched, and six taken from The
+Resistance's Phoenix Recompilation Pack on the owner's ruling of that day (God Mode feat. skizzo
+S4, Ignis Fatuus(DM Ashura Mix) - SHORT CUT - D21, Leather D22, Mental Rider D22, Mr. Larpus S15,
+She Likes Pizza D18; below, "Upstream, as of 2026-11-24"). Eight remain: An Interesting View S6,
+Blaze Emotion S2, Final Audition S7, First Love S6, Mission Possible S7, Point Break S6, Slam D24
+(on owner-revisit, held) and We will meet again S13. (As of 2026-09-23 it was 107 of 121.) (As of 2026-09-06 the
 count was 106 of 121 under the old arithmetic; twenty-nine of the thirty before that came
 through the extraction pipeline in two days, group A.)
 
@@ -325,9 +330,25 @@ never shows, and Solitary S17 and S18 paired with a different chart of theirs th
 reach the count (21% of its notes on screen). A count alone is not a repair.
 
 Landed: the one T1, K.O.A: Alice in Wonderworld - SHORT CUT - S9, 262 -> 502 (`e77452e`; the
-gate: GAINED 1, ship audit FLAT, PASS). T2, T2b and T3 wait on the owner, since the rails do not
-ship an edit whose interior the counter cannot see; T4 waits on footage; the rejects are not taken.
-The extraction survey's proofs are scratch (`work/phyrebird/`), as are the candidate files.
+gate: GAINED 1, ship audit FLAT, PASS). Then, **on the owner's ruling the same day** ("1 yeah" to
+landing T2 and T3 though the counter cannot see their interiors), 562 of the 564 T2 and T3 blocks,
+in 307 commits, one per file, each naming its block's evidence (`8d4203e..297b0a4`): an upstream
+block exact at the reference count whose arrows the footage prefers, or which leaves our arrows
+where they are, is taken even though no counter read vouches for how its hold ticks fall. The gate
+over them: exact 780 -> 1,229, PROTECTED 659 -> 659, GAINED 449 (the other 113 are uncertified),
+and nothing else - no chart lost, no OFF; every one of the 449 fails on its ship audit alone
+(UNCOVERED), the one bar the ruling waives. Six of them are census charts (the opening of this
+file), among them Ignis Fatuus D21, one of the three charts whose own repair was reverted for an
+interior it could not defend.
+
+Held from that landing: **Slam D24**, on `sources/owner-revisit.json` ("open; grid_screen says
+MISMATCH against Phoenix 1 footage (re-step pile)"; Phoenix 2 lists 704 notes) - their block
+converts to 456 taps + 548 ticks = 1004, the Phoenix 1 count, and the extraction survey finds 763
+of its 765 notes on the certified footage against 746 of our 771, so it is the owner's to take; and
+**Adrenaline Blaster D23**, in the ORACLE_CONFLICT set (our D23 block is a twin of our D22), which
+the gate would halt on. T2b and T4 wait on footage that can separate them; the rejects are not
+taken. The extraction survey's proofs and the candidate files are scratch (`work/phyrebird/`, the
+drivers in `work/phyrebird/scripts/`).
 
 ## Upstream, as of 2026-09-21
 

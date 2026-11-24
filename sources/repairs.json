@@ -561,6 +561,17 @@
   "commit": "abcf274"
  },
  {
+  "chart": "God Mode feat. skizzo S4",
+  "key": "God_Mode_feat._skizzo_-_Nato_S4_ARCADE",
+  "ssc_rel": "13 - PRIME 2/1507 - God Mode feat. skizzo/1507 - God Mode feat. skizzo.ssc",
+  "video": "https://youtu.be/DB6hN86sfCM",
+  "judged": 208,
+  "taps": 208,
+  "ticks": 0,
+  "upstream_exact": false,
+  "commit": "dcc685a"
+ },
+ {
   "chart": "Gun Rock D24",
   "key": "Gun_Rock_-_Banya_Production_D24_ARCADE",
   "ssc_rel": "05 - NX~NX2/(2) D16 - Gun Rock/D16 - Gun Rock.ssc",
@@ -603,6 +614,17 @@
   "ticks": 660,
   "upstream_exact": false,
   "commit": "b967fe5"
+ },
+ {
+  "chart": "Ignis Fatuus(DM Ashura Mix) - SHORT CUT - D21",
+  "key": "Ignis_Fatuus(DM_Ashura_Mix)_-_SHORT_CUT_-_-_DM_Ashura_D21_SHORTCUT",
+  "ssc_rel": "10 - FIESTA 2/(1) 13E2 - [Short Cut] Ignis Fatuus/13E2 - [Short Cut] Ignis Fatuus.ssc",
+  "video": "https://youtu.be/p32HHIkF_OE",
+  "judged": 1000,
+  "taps": 270,
+  "ticks": 730,
+  "upstream_exact": false,
+  "commit": "98d1abe"
  },
  {
   "chart": "Imagination S18",
@@ -649,6 +671,17 @@
   "commit": "0f6801e"
  },
  {
+  "chart": "Leather D22",
+  "key": "Leather_-_Doin_D22_REMIX",
+  "ssc_rel": "13 - PRIME 2/15D3 - [Remix] Leather/15D3 - [Remix] Leather.ssc",
+  "video": "https://youtu.be/7NSEVRpGnG0",
+  "judged": 1450,
+  "taps": 830,
+  "ticks": 620,
+  "upstream_exact": false,
+  "commit": "c26f782"
+ },
+ {
   "chart": "Like Me S14",
   "key": "Like_Me_-_SHK_S14_ARCADE",
   "ssc_rel": "12 - PRIME/1499 - Like Me/1499 - Like Me.ssc",
@@ -693,6 +726,17 @@
   "commit": "e500200"
  },
  {
+  "chart": "Mental Rider D22",
+  "key": "Mental_Rider_-_SQUAR_D22_ARCADE",
+  "ssc_rel": "10 - FIESTA 2/(1) 1390 - Mental Rider/1390 - Mental Rider.ssc",
+  "video": "https://youtu.be/QQMvHsiTpFQ",
+  "judged": 1200,
+  "taps": 506,
+  "ticks": 694,
+  "upstream_exact": false,
+  "commit": "b26d568"
+ },
+ {
   "chart": "Moonlight - SHORT CUT - S19",
   "key": "Moonlight_-_SHORT_CUT_-_-_Banya_S19_SHORTCUT",
   "ssc_rel": "08 - FIESTA/1057 - [Short Cut] Moonlight/1057 - [Short Cut] Moonlight.ssc",
@@ -724,6 +768,17 @@
   "ticks": 174,
   "upstream_exact": false,
   "commit": "3a845fb"
+ },
+ {
+  "chart": "Mr. Larpus S15",
+  "key": "Mr._Larpus_-_BanYa_S15_INFOBAR_TITLE_ARCADE",
+  "ssc_rel": "02 - S.E.~EXTRA/(4) 405 - Mr. Larpus/405 - Mr. Larpus.ssc",
+  "video": "https://youtu.be/LU_aZhier0o",
+  "judged": 500,
+  "taps": 453,
+  "ticks": 47,
+  "upstream_exact": false,
+  "commit": "c35aaea"
  },
  {
   "chart": "My Way D16",
@@ -878,6 +933,17 @@
   "ticks": 57,
   "upstream_exact": false,
   "commit": "f0e67be"
+ },
+ {
+  "chart": "She Likes Pizza D18",
+  "key": "She_Likes_Pizza_-_BanYa_D18_ARCADE",
+  "ssc_rel": "01 - 1ST~3RD/(1) 310 - She Likes Pizza/310 - She Likes Pizza.ssc",
+  "video": "https://youtu.be/VUGBxQx8wic",
+  "judged": 653,
+  "taps": 383,
+  "ticks": 270,
+  "upstream_exact": false,
+  "commit": "463df4f"
  },
  {
   "chart": "She Likes Pizza S10",
