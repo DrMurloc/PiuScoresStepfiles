@@ -276,8 +276,9 @@ charts) and The Resistance's three v1.01.0 fixes; then again the same evening as
 four charts taken from their current files (the census, below). Since then, `092326` (the tick
 lattice) and, on the owner's word on 2026-11-24, `piucenter-snapshot-112426.zip` (release
 `p2-112426`): the six Phoenix 2 v1.02 songs (50 charts) and K.O.A: Alice in Wonderworld - SHORT
-CUT - S9 from The Resistance's Phoenix Recompilation Pack (below). The snapshot is current. It is
-regenerated only when the owner asks.
+CUT - S9 from The Resistance's Phoenix Recompilation Pack (below); then, the same day,
+`piucenter-snapshot-112526.zip` (release `p2-112526`) with the recompilation's 562 fixes landed on
+the owner's ruling. The snapshot is current. It is regenerated only when the owner asks.
 
 ## Upstream, as of 2026-11-24
 
