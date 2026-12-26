@@ -61,7 +61,8 @@ SIMFILES=/c/Users/jonec/repos/PiuScoresStepfiles/simfiles/ ./run-pipeline-union.
     artifacts/accessible-stepcharts/050726-arroweclipse.json \
     artifacts/accessible-stepcharts/p2-phoenix2-082626.json \
     artifacts/accessible-stepcharts/p2-phoenix2-v101-092126.json \
-    artifacts/accessible-stepcharts/p2-phoenix2-v102-112426.json
+    artifacts/accessible-stepcharts/p2-phoenix2-v102-112426.json \
+    artifacts/accessible-stepcharts/p2-phoenix2-v103-122526.json
 
 python package_snapshot.py p2-<name> <MMDDYY> \
     C:\Users\jonec\repos\PiuScoresStepfiles\snapshots\piucenter-snapshot-<MMDDYY>.zip
@@ -107,7 +108,8 @@ comes out without it. Each game content update therefore adds one small list bes
 above. `p2-phoenix2-v101-092126.json` is the first — the six Phoenix 2 v1.01 songs, 59 rows —
 built from the `/Admin/BulkAddCharts` batch JSON that put those songs in the site's catalog;
 `p2-phoenix2-v102-112426.json` the second, the six v1.02 songs' 50 rows, two of them RISE songs
-whose Phoenix 2 charts came into the catalog by SQL rather than the batch.
+whose Phoenix 2 charts came into the catalog by SQL rather than the batch;
+`p2-phoenix2-v103-122526.json` the third, the seven v1.03 songs' 60 rows, three of them RISE songs.
 Its `id` and `imagePath` are null on purpose: the matcher
 (`piu_annotate/formats/arroweclipse.py`) reads only the song's name and type and the chart's
 type and level. A chart that existed in Phoenix 1 goes in at its **Phoenix 1** level, because

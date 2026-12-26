@@ -39,7 +39,8 @@ SIMFILES=/c/Users/jonec/repos/PiuScoresStepfiles/simfiles/ ./run-pipeline-union.
     artifacts/accessible-stepcharts/050726-arroweclipse.json \
     artifacts/accessible-stepcharts/p2-phoenix2-082626.json \
     artifacts/accessible-stepcharts/p2-phoenix2-v101-092126.json \
-    artifacts/accessible-stepcharts/p2-phoenix2-v102-112426.json
+    artifacts/accessible-stepcharts/p2-phoenix2-v102-112426.json \
+    artifacts/accessible-stepcharts/p2-phoenix2-v103-122526.json
 python package_snapshot.py p2-<MMDDYY> <MMDDYY> \
     C:\Users\jonec\repos\PiuScoresStepfiles\snapshots\piucenter-snapshot-<MMDDYY>.zip
 ```

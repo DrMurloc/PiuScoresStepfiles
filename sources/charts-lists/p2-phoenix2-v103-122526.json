@@ -1,0 +1,668 @@
+{
+ "page": 1,
+ "count": 60,
+ "totalResults": 60,
+ "note": "Phoenix 2 v1.03 additions (the 2026-11-24 catalog batch: ::POINT_NEMO::, I DONT CARE, Passacaglia II and Storm Chaser from the /Admin/BulkAddCharts JSON, Bamboo, ELEVATE and ULTRA SYNERGY MATRIX from the RISE-songs SQL; seven songs, 60 charts, co-ops left out), in the api/charts shape. id and imagePath are null - the ingest reads only song name, song type, chart type and level.",
+ "results": [
+  {
+   "id": null,
+   "type": "Single",
+   "shorthand": "S17",
+   "level": 17,
+   "song": {
+    "name": "Bamboo",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Single",
+   "shorthand": "S19",
+   "level": 19,
+   "song": {
+    "name": "Bamboo",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Single",
+   "shorthand": "S21",
+   "level": 21,
+   "song": {
+    "name": "Bamboo",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Single",
+   "shorthand": "S23",
+   "level": 23,
+   "song": {
+    "name": "Bamboo",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Double",
+   "shorthand": "D18",
+   "level": 18,
+   "song": {
+    "name": "Bamboo",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Double",
+   "shorthand": "D22",
+   "level": 22,
+   "song": {
+    "name": "Bamboo",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Double",
+   "shorthand": "D25",
+   "level": 25,
+   "song": {
+    "name": "Bamboo",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Single",
+   "shorthand": "S4",
+   "level": 4,
+   "song": {
+    "name": "ELEVATE",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Single",
+   "shorthand": "S7",
+   "level": 7,
+   "song": {
+    "name": "ELEVATE",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Single",
+   "shorthand": "S11",
+   "level": 11,
+   "song": {
+    "name": "ELEVATE",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Single",
+   "shorthand": "S16",
+   "level": 16,
+   "song": {
+    "name": "ELEVATE",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Single",
+   "shorthand": "S18",
+   "level": 18,
+   "song": {
+    "name": "ELEVATE",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Single",
+   "shorthand": "S21",
+   "level": 21,
+   "song": {
+    "name": "ELEVATE",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Double",
+   "shorthand": "D13",
+   "level": 13,
+   "song": {
+    "name": "ELEVATE",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Double",
+   "shorthand": "D18",
+   "level": 18,
+   "song": {
+    "name": "ELEVATE",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Double",
+   "shorthand": "D20",
+   "level": 20,
+   "song": {
+    "name": "ELEVATE",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Double",
+   "shorthand": "D23",
+   "level": 23,
+   "song": {
+    "name": "ELEVATE",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Single",
+   "shorthand": "S2",
+   "level": 2,
+   "song": {
+    "name": "I DONT CARE",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Single",
+   "shorthand": "S4",
+   "level": 4,
+   "song": {
+    "name": "I DONT CARE",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Single",
+   "shorthand": "S7",
+   "level": 7,
+   "song": {
+    "name": "I DONT CARE",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Single",
+   "shorthand": "S10",
+   "level": 10,
+   "song": {
+    "name": "I DONT CARE",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Single",
+   "shorthand": "S16",
+   "level": 16,
+   "song": {
+    "name": "I DONT CARE",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Single",
+   "shorthand": "S18",
+   "level": 18,
+   "song": {
+    "name": "I DONT CARE",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Single",
+   "shorthand": "S21",
+   "level": 21,
+   "song": {
+    "name": "I DONT CARE",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Double",
+   "shorthand": "D6",
+   "level": 6,
+   "song": {
+    "name": "I DONT CARE",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Double",
+   "shorthand": "D14",
+   "level": 14,
+   "song": {
+    "name": "I DONT CARE",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Double",
+   "shorthand": "D19",
+   "level": 19,
+   "song": {
+    "name": "I DONT CARE",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Double",
+   "shorthand": "D23",
+   "level": 23,
+   "song": {
+    "name": "I DONT CARE",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Single",
+   "shorthand": "S13",
+   "level": 13,
+   "song": {
+    "name": "Passacaglia II",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Single",
+   "shorthand": "S16",
+   "level": 16,
+   "song": {
+    "name": "Passacaglia II",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Single",
+   "shorthand": "S19",
+   "level": 19,
+   "song": {
+    "name": "Passacaglia II",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Single",
+   "shorthand": "S22",
+   "level": 22,
+   "song": {
+    "name": "Passacaglia II",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Double",
+   "shorthand": "D16",
+   "level": 16,
+   "song": {
+    "name": "Passacaglia II",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Double",
+   "shorthand": "D20",
+   "level": 20,
+   "song": {
+    "name": "Passacaglia II",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Double",
+   "shorthand": "D24",
+   "level": 24,
+   "song": {
+    "name": "Passacaglia II",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Single",
+   "shorthand": "S15",
+   "level": 15,
+   "song": {
+    "name": "::POINT_NEMO::",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Single",
+   "shorthand": "S17",
+   "level": 17,
+   "song": {
+    "name": "::POINT_NEMO::",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Single",
+   "shorthand": "S21",
+   "level": 21,
+   "song": {
+    "name": "::POINT_NEMO::",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Single",
+   "shorthand": "S23",
+   "level": 23,
+   "song": {
+    "name": "::POINT_NEMO::",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Double",
+   "shorthand": "D19",
+   "level": 19,
+   "song": {
+    "name": "::POINT_NEMO::",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Double",
+   "shorthand": "D23",
+   "level": 23,
+   "song": {
+    "name": "::POINT_NEMO::",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Double",
+   "shorthand": "D26",
+   "level": 26,
+   "song": {
+    "name": "::POINT_NEMO::",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Single",
+   "shorthand": "S7",
+   "level": 7,
+   "song": {
+    "name": "Storm Chaser",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Single",
+   "shorthand": "S10",
+   "level": 10,
+   "song": {
+    "name": "Storm Chaser",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Single",
+   "shorthand": "S15",
+   "level": 15,
+   "song": {
+    "name": "Storm Chaser",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Single",
+   "shorthand": "S18",
+   "level": 18,
+   "song": {
+    "name": "Storm Chaser",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Single",
+   "shorthand": "S22",
+   "level": 22,
+   "song": {
+    "name": "Storm Chaser",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Double",
+   "shorthand": "D11",
+   "level": 11,
+   "song": {
+    "name": "Storm Chaser",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Double",
+   "shorthand": "D16",
+   "level": 16,
+   "song": {
+    "name": "Storm Chaser",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Double",
+   "shorthand": "D20",
+   "level": 20,
+   "song": {
+    "name": "Storm Chaser",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Double",
+   "shorthand": "D24",
+   "level": 24,
+   "song": {
+    "name": "Storm Chaser",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Single",
+   "shorthand": "S4",
+   "level": 4,
+   "song": {
+    "name": "ULTRA SYNERGY MATRIX",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Single",
+   "shorthand": "S7",
+   "level": 7,
+   "song": {
+    "name": "ULTRA SYNERGY MATRIX",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Single",
+   "shorthand": "S10",
+   "level": 10,
+   "song": {
+    "name": "ULTRA SYNERGY MATRIX",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Single",
+   "shorthand": "S16",
+   "level": 16,
+   "song": {
+    "name": "ULTRA SYNERGY MATRIX",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Single",
+   "shorthand": "S18",
+   "level": 18,
+   "song": {
+    "name": "ULTRA SYNERGY MATRIX",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Single",
+   "shorthand": "S21",
+   "level": 21,
+   "song": {
+    "name": "ULTRA SYNERGY MATRIX",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Double",
+   "shorthand": "D15",
+   "level": 15,
+   "song": {
+    "name": "ULTRA SYNERGY MATRIX",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Double",
+   "shorthand": "D20",
+   "level": 20,
+   "song": {
+    "name": "ULTRA SYNERGY MATRIX",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  },
+  {
+   "id": null,
+   "type": "Double",
+   "shorthand": "D23",
+   "level": 23,
+   "song": {
+    "name": "ULTRA SYNERGY MATRIX",
+    "type": "Arcade",
+    "imagePath": null
+   }
+  }
+ ]
+}
