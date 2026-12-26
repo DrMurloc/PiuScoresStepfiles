@@ -17,8 +17,8 @@
 ```
 version.txt                    the release stamp, compared by the importer
 page-content/                  chart-table, stepchart-skills, tierlists
-<CHART_KEY>.json               one per chart, at the zip root (4,641 currently)
-stepfiles/<pack>/<song>/*.ssc  the 664-file corpus the release was generated from
+<CHART_KEY>.json               one per chart, at the zip root (4,751 currently)
+stepfiles/<pack>/<song>/*.ssc  the 677-file corpus the release was generated from
 ```
 
 Exactly one current zip lives at HEAD; superseded ones are deleted (history keeps them).

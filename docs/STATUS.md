@@ -278,7 +278,30 @@ lattice) and, on the owner's word on 2026-11-24, `piucenter-snapshot-112426.zip`
 `p2-112426`): the six Phoenix 2 v1.02 songs (50 charts) and K.O.A: Alice in Wonderworld - SHORT
 CUT - S9 from The Resistance's Phoenix Recompilation Pack (below); then, the same day,
 `piucenter-snapshot-112526.zip` (release `p2-112526`) with the recompilation's 562 fixes landed on
-the owner's ruling. The snapshot is current. It is regenerated only when the owner asks.
+the owner's ruling. Then, on the owner's word on 2026-12-25, `piucenter-snapshot-122526.zip` (release
+`p2-122526`): the seven Phoenix 2 v1.03 songs, 60 charts. The snapshot is current. It is regenerated
+only when the owner asks.
+
+## Upstream, as of 2026-12-25
+
+Read the same way as in November. The Resistance re-uploaded the PRIME 2, XX, PHOENIX, PHOENIX 2 and
+M packs on 2026-12-11; the recompilation and STEPP1 packs had not changed. The PHOENIX and XX file
+pages answered with the bot challenge again (HTTP 403), which is not forced, so their September
+copies still stand.
+
+- **Phoenix 2 v1.03.0** (their changelog: "v1.03.0 update - 11 December 2026"): seven songs, 60
+  official charts, in the mirror at `b4b57e90` and imported here (`fb99f5a`). The game's other four
+  v1.03.0 songs (Eagle Strike, Time wanderer, untitled, Whitemare: RISE Steam Link tracks) and the
+  fifteen of v1.02.0 are still in neither source, and v1.04.0 (2026-12-23) came out after the upload.
+- **No fix to a chart already here.** The changelog lists new community UCS, a banner and BPM change
+  to The Festival of Ghost2 (Sneak), a Death Moon banner fix and new noteskins for the PRIME 2, XX and
+  PHOENIX packs. The files agree: 53 pack copies of our files changed or are new. In the 40 that had
+  an earlier copy, no official block's judged events or converter tags moved. Against ours, over all
+  53, no block of theirs reaches or comes closer to the reference count where ours is off; ours is
+  exact where theirs is off on 36 charts. This was a comparison of the changed copies only, not a
+  whole-corpus census, so there is no `resistance-diff` file for this date.
+- **Enjoy the Show D25** still differs from the pack by one arrow (ours `0001020100`, theirs
+  `0001021100`, beat 38), as in both earlier censuses. No reference count judges it: a video would.
 
 ## Upstream, as of 2026-11-24
 
