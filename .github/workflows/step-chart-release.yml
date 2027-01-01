@@ -1,0 +1,102 @@
+# Takes in the step files Phoenix 2 got since the last release, works every step chart out and publishes a release.
+# The admin home of PIU Scores starts it ("Work them out") and reads the names of its steps: keep them as they are.
+name: Step chart release
+on:
+  workflow_dispatch:
+    inputs:
+      anyway:
+        description: Build even when there is no new step file, for charts repaired since the last release
+        type: boolean
+        default: false
+      publish:
+        description: Off builds and compares, and leaves the result with the run
+        type: boolean
+        default: true
+permissions:
+  contents: write
+concurrency: step-chart-release
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 170
+    env:
+      PYTHONUTF8: "1"
+      GH_REPO: ${{ github.repository }}
+      SIMFILES: ${{ github.workspace }}/stepfiles/simfiles/
+      SIMFILES_DIR: ${{ github.workspace }}/stepfiles/simfiles
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: stepfiles, ref: main, persist-credentials: false }
+      - uses: actions/checkout@v4
+        with: { repository: DrMurloc/piu-annotate, ref: piuscores-windows-port, path: piu-annotate, persist-credentials: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Take the new step files
+        id: take
+        working-directory: stepfiles
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          DAY=$(TZ=America/New_York date +%m%d%y); echo "day=$DAY" >> "$GITHUB_OUTPUT"
+          echo "built_from=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          if [ "${{ inputs.publish }}" = true ] && gh release view "snapshot-$DAY" > /dev/null 2>&1; then echo "::error::Snapshot $DAY is published already. A release is named after its day, so the next one waits for tomorrow."; exit 1; fi
+          python -I .github/step-release/take_in.py take --list "sources/charts-lists/p2-phoenix2-$DAY.json" | tee "$RUNNER_TEMP/taken.json"
+          N=$(python -I -c "import json,sys; print(json.load(open(sys.argv[1], encoding='utf-8'))['charts'])" "$RUNNER_TEMP/taken.json"); echo "charts=$N" >> "$GITHUB_OUTPUT"
+          if [ "$N" = 0 ] && [ "${{ inputs.anyway }}" != true ]; then echo "::error::No new step files. Nothing to work out."; exit 1; fi
+      - name: Get the pipeline ready
+        working-directory: piu-annotate
+        run: |
+          pip install -q -e . hackerargs==1.1.1 lightgbm==4.7.0 loguru==0.7.3 numpy==2.5.2 pandas==2.2.3 ruptures==1.1.10 scikit-learn==1.9.0 scipy==1.17.1 tqdm==4.70.0
+          grep -q "HOLD_TICK_MODEL = 'lattice'" piu_annotate/formats/ssc_to_chartstruct.py
+          sed "s#^model.dir:.*#model.dir: $PWD/artifacts/models/120524/#" artifacts/models/120524/model-config.yaml > artifacts/models/120524/model-config.local.yaml
+          sed -i 's#^PY=.*#PY=python#' run-pipeline-union.sh
+          cp ../stepfiles/sources/charts-lists/*.json artifacts/accessible-stepcharts/
+          # the pipeline writes below its first author's home folder, and into folders git doesn't keep
+          mkdir -p output/logs output/problematic-df output/problematic-ssc artifacts/analysis artifacts/skills artifacts/difficulty/segments artifacts/difficulty/full-stepcharts/datasets artifacts/models artifacts/notecounts
+          sudo mkdir -p /home/maxwshen && sudo ln -s "$PWD" /home/maxwshen/piu-annotate
+      - name: Work out feet, skills and lookalikes
+        working-directory: piu-annotate
+        env:
+          # each folder is read by name, as Windows does
+          PYTHONPATH: ${{ github.workspace }}/stepfiles/.github/step-release
+        run: |
+          L=artifacts/accessible-stepcharts
+          # PIU Center's own list first, then ours, oldest first
+          LISTS="$L/050726-arroweclipse.json $(cd ../stepfiles && for f in sources/charts-lists/*.json; do n=$(basename "$f" .json); d=${n##*-}; echo "${d:4:2}${d:0:4} $L/$n.json"; done | sort | cut -d' ' -f2 | tr '\n' ' ')"
+          echo "$LISTS"
+          bash run-pipeline-union.sh release $LISTS > pipeline.log 2>&1 || { tr '\r' '\n' < pipeline.log | tail -80; exit 1; }
+          python package_snapshot.py release "${{ steps.take.outputs.day }}" "$RUNNER_TEMP/piucenter-snapshot-${{ steps.take.outputs.day }}.zip"
+      - name: Compare with the release before
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          mkdir before && (gh release download --pattern 'piucenter-snapshot-*.zip' --dir before || cp stepfiles/snapshots/piucenter-snapshot-*.zip before/)
+          python -I stepfiles/.github/step-release/compare.py before/*.zip "$RUNNER_TEMP"/piucenter-snapshot-*.zip | tee -a "$GITHUB_STEP_SUMMARY"
+          python -I stepfiles/.github/step-release/summary.py before/*.zip "$RUNNER_TEMP"/piucenter-snapshot-*.zip "$RUNNER_TEMP/taken.json" "$RUNNER_TEMP/summary.json"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: step-chart-release
+          path: |
+            ${{ runner.temp }}/piucenter-snapshot-*.zip
+            ${{ runner.temp }}/summary.json
+            piu-annotate/pipeline.log
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Publish the release
+        if: inputs.publish
+        working-directory: stepfiles
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          DAY=${{ steps.take.outputs.day }}
+          REPO="https://x-access-token:$GITHUB_TOKEN@github.com/$GH_REPO.git"
+          if [ -n "$(git status --porcelain -- simfiles sources/charts-lists)" ]; then
+            git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            # main may have moved in the hour this took. Everything taken in is a new file, so it goes on top of what's there now
+            git fetch -q --depth 1 "$REPO" main && git checkout -q --detach FETCH_HEAD
+            git add simfiles sources/charts-lists
+            git commit -qm "Take in $(python -I -c "import json,sys; print(', '.join(json.load(open(sys.argv[1], encoding='utf-8'))['songs']))" "$RUNNER_TEMP/taken.json")" -m "Unmodified from the public mirror, by the step chart release workflow."
+            git push -q "$REPO" HEAD:main
+          fi
+          gh release create "snapshot-$DAY" "$RUNNER_TEMP/piucenter-snapshot-$DAY.zip" "$RUNNER_TEMP/summary.json" --target "$(git rev-parse HEAD)" --title "Snapshot $DAY" --notes-file <(python -I -c "import json,sys; s=json.load(open(sys.argv[1], encoding='utf-8')); print(f\"{s['charts']} charts. New: {', '.join(s['songs']) or 'no song'}, {s['new']} charts. Built from {sys.argv[2][:7]}.\")" "$RUNNER_TEMP/summary.json" "${{ steps.take.outputs.built_from }}")
