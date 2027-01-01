@@ -21,7 +21,35 @@ page-content/                  chart-table, stepchart-skills, tierlists
 stepfiles/<pack>/<song>/*.ssc  the 677-file corpus the release was generated from
 ```
 
-Exactly one current zip lives at HEAD; superseded ones are deleted (history keeps them).
+Exactly one current zip lives at HEAD; superseded ones are deleted (history keeps them). A release
+made on GitHub (below) lives under the repository's Releases instead, and the newest of the two by
+date is the one the site should have.
+
+## On GitHub, when a patch's step files are out
+
+`.github/workflows/step-chart-release.yml`, "Step chart release", does a whole release in about an
+hour on a GitHub machine. Only the owner starts it: from the Actions tab, or with "Work them out" on
+the site's admin page. It
+
+1. takes in every `.ssc` the public mirror has under `17 - PHOENIX 2/` and this repository doesn't
+   (`.github/step-release/take_in.py`). **A file that's here is never touched**, changed upstream or
+   not: it may have been repaired. The new songs' charts list comes out of the files' own headers
+   and goes into `sources/charts-lists/`;
+2. runs the union pipeline from nothing, over every charts list, and packages the zip;
+3. compares it with the release before and stops if a chart is missing;
+4. commits the new files to `main` and publishes `snapshot-<MMDDYY>` with the zip and a
+   `summary.json`.
+
+`anyway` builds without new step files, for charts repaired since the last release. `publish` off
+builds and compares, and leaves the result with the run for a week.
+
+**Same result as this machine.** Release 122526, rebuilt twice on GitHub on 2026-12-31: all 4,751
+charts, the same notes, and the same foot on all 2,695,109 arrows. What differs is which of equally
+close sections `Closest sections` names, on 310 charts, and a few entries of the practice lists.
+
+**What it leaves to you:** the counts in the READMEs, `sources/corpus-manifest.json`, and comparing
+the new files with The Resistance's own packs. New step files that came in this way have not been
+checked against footage.
 
 ## Setting up the clone
 

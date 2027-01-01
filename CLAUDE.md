@@ -12,6 +12,8 @@ Read [README.md](README.md) for the layout. This file holds the working rules.
    A regeneration is a ~90-minute unattended pipeline run plus a 32 MB commit, and it is the
    owner who uploads the result. Land repairs as commits and say the snapshot is now N charts
    behind; do not start the pipeline on your own initiative. See [docs/SNAPSHOT.md](docs/SNAPSHOT.md).
+   Starting the `Step chart release` workflow is the owner's second way of asking, and just as much
+   theirs alone: never start it for them.
 2. **A repair is not real until it is verified against the video.** Every fix must make
    piu-annotate's own converter derive exactly the judged note count from the certified
    result screen: `taps + ticks == judged`. `tools/tick_verify.py` is that gate.

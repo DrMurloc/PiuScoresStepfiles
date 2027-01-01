@@ -1,6 +1,8 @@
 # Snapshots
 
-The zip here is the **current** full annotated batch for `/Admin/PiuCenter` upload.
+The zip here is the **current** full annotated batch for `/Admin/PiuCenter` upload that was made on
+the owner's machine. Releases made by the `Step chart release` workflow are under the repository's
+Releases (docs/SNAPSHOT.md, "On GitHub").
 
 | Current | Generated | Contents | Notes |
 |---|---|---|---|

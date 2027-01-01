@@ -30,6 +30,7 @@ Start with [CLAUDE.md](CLAUDE.md) — the working rules — then:
 | `tools/` | Operator scripts: footage downloader, result-screen certifier, extraction tooling. Run with the `../piu-annotate/.venv` Python. |
 | `videos/` | Downloaded source footage. **Gitignored** — footage is never committed. |
 | `work/` | Extraction scratch (frames, intermediate JSON). Gitignored. Also the loops' shared state — slot pool, commit lock, `STOP`, run ledgers under `work/runs/` (see "Running loops unattended" in [docs/TOOLS.md](docs/TOOLS.md)). |
+| `.github/` | The `Step chart release` workflow and its scripts: takes a patch's step files in and publishes a snapshot. Only the owner starts it ([docs/SNAPSHOT.md](docs/SNAPSHOT.md)). |
 | `.githooks/` | `pre-push`: refuses pushes while `work/.main.lock` is held (a merge into main in progress). Enable per clone with `git config core.hooksPath .githooks`. |
 
 ## The repair loop
